@@ -1,10 +1,9 @@
 package frc.robot.subsystems.intake;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -16,11 +15,9 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 
 public class IntakeIOTalonFX implements IntakeIO {
-  private TalonFX talon;
-  private TalonFX follower;
-  private VoltageOut voltageOut = new VoltageOut(0.0).withEnableFOC(true).withUpdateFreqHz(0);
+  private final TalonFX talon;
+  private final TalonFXConfiguration cfg;
   private double reduction;
-
   private StatusSignal<Angle> position;
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
@@ -29,21 +26,25 @@ public class IntakeIOTalonFX implements IntakeIO {
   private StatusSignal<Temperature> tempCelsius;
 
   public IntakeIOTalonFX(
-      int canID,
+      int canId,
       String canBus,
       int currentLimitAmps,
       boolean invert,
       boolean brake,
       double reduction) {
-    this.reduction = reduction;
-    talon = new TalonFX(canID, canBus);
-    TalonFXConfiguration config = new TalonFXConfiguration();
-    config.MotorOutput.Inverted =
+    talon = new TalonFX(canId, new CANBus(canBus));
+    cfg = new TalonFXConfiguration();
+
+    cfg.MotorOutput.Inverted =
         invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
-    config.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
-    config.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
-    config.CurrentLimits.SupplyCurrentLimitEnable = true;
-    talon.getConfigurator().apply(config);
+    cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
+    cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
+    cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+
+    talon.getConfigurator().apply(cfg);
 
     position = talon.getPosition();
     velocity = talon.getVelocity();
@@ -51,34 +52,14 @@ public class IntakeIOTalonFX implements IntakeIO {
     supplyCurrent = talon.getSupplyCurrent();
     torqueCurrent = talon.getTorqueCurrent();
     tempCelsius = talon.getDeviceTemp();
+    this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
-
-    talon.optimizeBusUtilization(0, 1.0);
-  }
-
-  public IntakeIOTalonFX(
-      int canID,
-      String canBus,
-      int currentLimitAmps,
-      boolean invert,
-      boolean brake,
-      double reduction,
-      int followerCanID,
-      String followerCanBus,
-      boolean followerOpposeLeader) {
-    this(canID, canBus, currentLimitAmps, invert, brake, reduction);
-    follower = new TalonFX(followerCanID, followerCanBus);
-    follower.setControl(new Follower(canID, followerOpposeLeader));
-  }
-
-  public void stop() {
-    talon.setControl(voltageOut.withOutput(0));
-  }
-
-  public void setVoltage(double voltage) {
-    talon.setControl(voltageOut.withOutput(voltage));
+        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
+        // cancoderPosition,
+        // cancoderAbsPosition
+        );
+    talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(IntakeIOInputs inputs) {
@@ -92,9 +73,21 @@ public class IntakeIOTalonFX implements IntakeIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.rotationCount = talon.getPosition().getValueAsDouble();
   }
 
-  public void setNeutralMode(NeutralModeValue mode) {
-    talon.setNeutralMode(mode);
+  @Override
+  public void setVoltage(double voltage) {
+    talon.setVoltage(voltage);
+  }
+
+  @Override
+  public void stop() {
+    talon.set(0);
+  }
+
+  @Override
+  public void resetRotationCount() {
+    talon.setPosition(0);
   }
 }

@@ -1,11 +1,9 @@
-ity package frc.robot.subsystems.intake;
+package frc.robot.subsystems.intake;
 
-import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import frc.robot.Constants;
 
 public class IntakeIOSim implements IntakeIO {
   private final DCMotorSim sim;
@@ -18,12 +16,6 @@ public class IntakeIOSim implements IntakeIO {
   }
 
   @Override
-  public void stop() {
-    // TODO Auto-generated method stub
-    setVoltage(0.0);
-  }
-
-  @Override
   public void setVoltage(double volts) {
     appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
     sim.setInputVoltage(appliedVoltage);
@@ -31,19 +23,21 @@ public class IntakeIOSim implements IntakeIO {
 
   @Override
   public void updateInputs(IntakeIOInputs inputs) {
-    // TODO Auto-generated method stub
     inputs.connected = true;
-    sim.update(Constants.loopPeriodSecs);
+    sim.update(0.25);
     inputs.positionRads = sim.getAngularPositionRad();
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
 
-  @Override
-  public void setNeutralMode(NeutralModeValue mode) {
-    // TODO Auto-generated method stub
+  public void setInitPosition() {}
+
+  public void resetRotationCount() {
+    sim.setAngle(0);
   }
 
-  public void setInitPosition() {}
+  public void stop() {
+    sim.setInputVoltage(0);
+  }
 }
