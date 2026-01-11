@@ -19,6 +19,7 @@ public class RobotContainer {
 
   private void configureBindings() {
     leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
+    // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
   public Command getAutonomousCommand() {
