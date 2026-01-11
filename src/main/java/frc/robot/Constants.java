@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
+import edu.wpi.first.wpilibj.RobotBase;
 
 /**
  * The Constants class provides a convenient place for teams to hold robot-wide
@@ -17,5 +18,12 @@ package frc.robot;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : Mode.SIM;
+
+  public static enum Mode {
+    SIM,
+    MILANO,
+  }
+
   public static boolean tuningMode = false;
 }

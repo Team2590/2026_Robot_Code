@@ -7,6 +7,10 @@ public class Intake extends SubsystemBase {
   public IntakeIO intakeIO;
   private IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
 
+  public Intake(IntakeIO intakeIO) {
+    this.intakeIO = intakeIO;
+  }
+
   @Override
   public void periodic() {
     intakeIO.updateInputs(inputs);
