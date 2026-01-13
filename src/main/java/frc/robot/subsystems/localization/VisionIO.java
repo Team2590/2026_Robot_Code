@@ -42,7 +42,6 @@ public interface VisionIO {
   public static enum PoseObservationType {
     MEGATAG_1,
     MEGATAG_2,
-    PHOTONVISION,
     QUESTNAV
   }
 

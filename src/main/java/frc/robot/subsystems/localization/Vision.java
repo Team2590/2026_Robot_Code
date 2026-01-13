@@ -26,6 +26,8 @@ import edu.wpi.first.math.numbers.N3;
 // import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.localization.VisionIO.PoseObservationType;
+import frc.robot.subsystems.localization.VisionIO.VisionIOInputs;
+
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
@@ -34,7 +36,7 @@ public class Vision extends SubsystemBase {
   private final VisionConsumer consumer;
   private final VisionIOQuestNav questNavIO;
   private final VisionIO[] io;
-  private final VisionIOInputsAutoLogged[] inputs;
+  private final VisionIOInputs[] inputs;
 
   public Vision(VisionConsumer consumer, VisionIOQuestNav questNavIO, VisionIO... cameraIOs) {
     this.consumer = consumer;
@@ -55,23 +57,14 @@ public class Vision extends SubsystemBase {
     }
 
     // Initialize inputs
-    this.inputs = new VisionIOInputsAutoLogged[io.length];
+    this.inputs = new VisionIOInputs[io.length];
     for (int i = 0; i < inputs.length; i++) {
-      inputs[i] = new VisionIOInputsAutoLogged();
+      inputs[i] = new VisionIOInputs();
     }
   }
 
   public Vision(VisionConsumer consumer, VisionIO... io) {
     this(consumer, null, io);
-  }
-
-  /**
-   * Returns the X angle to the best target, which can be used for simple servoing with vision.
-   *
-   * @param cameraIndex The index of the camera to use.
-   */
-  public Rotation2d getTargetX(int cameraIndex) {
-    return inputs[cameraIndex].latestTargetObservation.tx();
   }
 
   @Override
