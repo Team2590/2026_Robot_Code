@@ -1,23 +1,25 @@
 package frc.robot;
 
-import static frc.robot.subsystems.localization.VisionConstants.PHOTON_TEST_CAMERA;
-import static frc.robot.subsystems.localization.VisionConstants.robotToPhotonTestCamera;
-
-import java.util.List;
-
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.system.plant.DCMotor;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Vision;
 import frc.robot.subsystems.localization.VisionIOQuestNav;
+import lombok.Getter;
 
 public class RobotState {
-
-    private Vision vision;
+    @Getter
+    private static Intake intake;
+    @Getter
+    private static Vision vision;
 
     public RobotState() {
-        vision =
-            new Vision(
+        switch (Constants.currentMode) {
+            case MILANO:
+                intake = null;
+            case SIM:
+                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+                vision = new Vision(
                 // new Vision.VisionConsumer() {
                 //   @Override
                 //   public void accept(
@@ -37,5 +39,6 @@ public class RobotState {
                 null,
                 new VisionIOQuestNav("questnav"),
                 null);
+        }
     }
 }
