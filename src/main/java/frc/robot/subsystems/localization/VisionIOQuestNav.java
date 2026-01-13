@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
-public class VisionIOQuestNav implements VisionIO {
+public class VisionIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
   // Pose of the Quest when the pose was reset
@@ -66,7 +66,7 @@ public class VisionIOQuestNav implements VisionIO {
   }
 
   @Override
-  public void updateInputs(VisionIOInputs inputs) {
+  public void updateInputs(LocalizationIOInputs inputs) {
     questNav.commandPeriodic();
     inputs.connected = questNav.isConnected();
 
@@ -138,7 +138,7 @@ public class VisionIOQuestNav implements VisionIO {
               0.0, // Ambiguity is not provided by QuestNav directly, set to 0
               1, // Assume 1 tag, as it's a single pose source
               0.0, // Average tag distance not applicable
-              VisionIO.PoseObservationType.QUESTNAV));
+              LocalizationIO.PoseObservationType.QUESTNAV));
       inputs.poseObservations = observations.toArray(new PoseObservation[0]);
       inputs.latestTargetObservation =
           new TargetObservation(new Rotation2d(), new Rotation2d()); // Dummy

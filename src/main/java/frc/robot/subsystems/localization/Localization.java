@@ -13,7 +13,7 @@
 
 package frc.robot.subsystems.localization;
 
-import static frc.robot.subsystems.localization.VisionConstants.*;
+import static frc.robot.subsystems.localization.LocalizationConstants.*;
 
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
@@ -25,29 +25,29 @@ import edu.wpi.first.math.numbers.N3;
 // import edu.wpi.first.wpilibj.Alert;
 // import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.subsystems.localization.VisionIO.PoseObservationType;
-import frc.robot.subsystems.localization.VisionIO.VisionIOInputs;
+import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
+import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
 
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
-public class Vision extends SubsystemBase {
+public class Localization extends SubsystemBase {
   private final VisionConsumer consumer;
   private final VisionIOQuestNav questNavIO;
-  private final VisionIO[] io;
-  private final VisionIOInputs[] inputs;
+  private final LocalizationIO[] io;
+  private final LocalizationIOInputsAutoLogged[] inputs;
 
-  public Vision(VisionConsumer consumer, VisionIOQuestNav questNavIO, VisionIO... cameraIOs) {
+  public Localization(VisionConsumer consumer, VisionIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
     this.questNavIO = questNavIO;
 
     // Create a new array to hold all VisionIO objects
-    this.io = new VisionIO[cameraIOs.length + (questNavIO != null ? 1 : 0)];
+    this.io = new LocalizationIO[cameraIOs.length + (questNavIO != null ? 1 : 0)];
     int ioIndex = 0;
 
     // Add camera IOs to the array
-    for (VisionIO cameraIO : cameraIOs) {
+    for (LocalizationIO cameraIO : cameraIOs) {
       this.io[ioIndex++] = cameraIO;
     }
 
@@ -57,13 +57,13 @@ public class Vision extends SubsystemBase {
     }
 
     // Initialize inputs
-    this.inputs = new VisionIOInputs[io.length];
+    this.inputs = new LocalizationIOInputsAutoLogged[io.length];
     for (int i = 0; i < inputs.length; i++) {
-      inputs[i] = new VisionIOInputs();
+      inputs[i] = new LocalizationIOInputsAutoLogged();
     }
   }
 
-  public Vision(VisionConsumer consumer, VisionIO... io) {
+  public Localization(VisionConsumer consumer, LocalizationIO... io) {
     this(consumer, null, io);
   }
 
