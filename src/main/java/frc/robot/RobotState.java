@@ -5,7 +5,9 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
+import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
@@ -26,38 +28,27 @@ public class RobotState extends SubsystemBase {
     private static Drive drive;
 
     public RobotState() {
-        // switch (Constants.currentMode) {
-        //     case MILANO:
-        //         localization = new Localization(
-        //                 // new Vision.VisionConsumer() {
-        //                 // @Override
-        //                 // public void accept(
-        //                 // Pose2d visionRobotPoseMeters,
-        //                 // double timestampSeconds,
-        //                 // Matrix<N3, N1> visionMeasurementStdDevs) {
-        //                 // drive.addVisionMeasurement(
-        //                 // visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
-        //                 // }
-        //                 // @Override
-        //                 // public void updateOdometryFromQuestNav(
-        //                 // Pose2d questNavPose, double timestampSeconds) {
-        //                 // drive.updateOdometryFromQuestNav(questNavPose, timestampSeconds);
-        //                 // }
-        //                 // }
-        //                 null,
-        //                 new VisionIOQuestNav("questnav"));
-        //         drive = new Drive(
-        //                 new GyroIOPigeon2(),
-        //                 new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
-        //                 new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
-        //                 new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
-        //                 new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
-        //                 constantsWrapper);
-        //         intake = null;
-        //     case SIM:
-        //         localization = null;
-        //         intake = null;
         constantsWrapper = new TunerConstantsWrapper();
+        switch (Constants.currentMode) {
+            case MILANO:
+                localization = new Localization(
+                        // new Vision.VisionConsumer() {
+                        // @Override
+                        // public void accept(
+                        // Pose2d visionRobotPoseMeters,
+                        // double timestampSeconds,
+                        // Matrix<N3, N1> visionMeasurementStdDevs) {
+                        // drive.addVisionMeasurement(
+                        // visionRobotPoseMeters, timestampSeconds, visionMeasurementStdDevs);
+                        // }
+                        // @Override
+                        // public void updateOdometryFromQuestNav(
+                        // Pose2d questNavPose, double timestampSeconds) {
+                        // drive.updateOdometryFromQuestNav(questNavPose, timestampSeconds);
+                        // }
+                        // }
+                        null,
+                        new VisionIOQuestNav("questnav"));
                 drive = new Drive(
                         new GyroIOPigeon2(),
                         new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
@@ -65,10 +56,23 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-        //     default:
+                intake = null;
+            case SIM:
                 localization = null;
                 intake = null;
-        // }
+                drive = new Drive(
+                        new GyroIO() {
+                        },
+                        new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
+                        constantsWrapper);
+            default:
+                localization = null;
+                intake = null;
+                break;
+        }
 
         RobotContainer.configureBindings();
     }
