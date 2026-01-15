@@ -1,7 +1,6 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
@@ -10,9 +9,11 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.VisionIOQuestNav;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.shooter.ShooterIOSim;
+import frc.robot.subsystems.shooter.ShooterIOTalonFX;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -26,6 +27,8 @@ public class RobotState extends SubsystemBase {
     private static Pose2d targetRobotPose;
     @Getter
     private static Drive drive;
+    @Getter
+    private static Shooter shooter;
 
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
@@ -57,9 +60,14 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 intake = null;
+                // Shooter: CAN IDs 20 (flywheel), 21 (feeder), 1.5:1 and 3:1 reductions
+                shooter = new Shooter(
+                        new ShooterIOTalonFX(20, 21, "canivore", 1.5, 3.0));
+                break;
             case SIM:
                 localization = null;
                 intake = null;
+                shooter = new Shooter(new ShooterIOSim());
                 drive = new Drive(
                         new GyroIO() {
                         },
@@ -68,9 +76,11 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                break;
             default:
                 localization = null;
                 intake = null;
+                shooter = null;
                 break;
         }
 
@@ -80,5 +90,8 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         drive.periodic();
+        if (shooter != null) {
+            shooter.periodic();
+        }
     }
 }
