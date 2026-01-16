@@ -1,11 +1,9 @@
-package frc.robot.subsystems.Turret;
+package frc.robot.subsystems.turret;
 
-import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import frc.robot.Constants;
 
 public class TurretIOSim implements TurretIO {
   private final DCMotorSim sim;
@@ -19,7 +17,6 @@ public class TurretIOSim implements TurretIO {
 
   @Override
   public void stop() {
-    // TODO Auto-generated method stub
     setVoltage(0.0);
   }
 
@@ -31,13 +28,16 @@ public class TurretIOSim implements TurretIO {
 
   @Override
   public void updateInputs(TurretIOInputs inputs) {
-    inputs.connected = true;
-    sim.update(Constants.loopPeriodSecs);
     inputs.positionRads = sim.getAngularPositionRad();
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
+    inputs.tempCelsius = 25.0; // assume room temp for simulation
   }
 
-  public void setInitPosition() {}
+  @Override
+  public void resetRotationCount() {
+    sim.setAngle(0);
+  }
 }

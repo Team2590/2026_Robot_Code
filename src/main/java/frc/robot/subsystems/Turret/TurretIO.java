@@ -1,11 +1,10 @@
-package frc.robot.subsystems.Turret;
+package frc.robot.subsystems.turret;
 
-import com.ctre.phoenix6.signals.NeutralModeValue;
 import org.littletonrobotics.junction.AutoLog;
 
 public interface TurretIO {
   @AutoLog
-  static class TurretOInputs {
+  static class TurretIOInputs {
     public boolean connected = false;
     public double positionRads = 0.0;
     public double velocityRadsPerSec = 0.0;
@@ -13,14 +12,14 @@ public interface TurretIO {
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
+    public double rotationCount = 0.0;
   }
 
   public void stop();
 
   public void setVoltage(double voltage);
 
-  public void updateInputs(TurretIO io);
+  public void updateInputs(TurretIOInputs inputs);
 
-
-  public void setInitPosition();
+  public void resetRotationCount();
 }
