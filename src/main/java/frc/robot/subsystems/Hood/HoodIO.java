@@ -1,4 +1,4 @@
-package frc.robot.subsystems.Hood;
+package frc.robot.subsystems.hood;
 
 import org.littletonrobotics.junction.AutoLog;
 
@@ -16,18 +16,15 @@ public interface HoodIO {
     public double statorCurrentAmps = 0.0;
   }
 
-  public default void updateInputs(HoodIOInputs inputs) {}
-  ;
+  public void updateInputs(HoodIOInputs inputs);
 
-  public default void setVoltage(double voltage) {}
-  ;
+  public void setVoltage(double voltage);
 
-  public default void setVelocity(double speed) {}
-  ;
+  public void setVelocity(double speed);
 
-  public default void stop() {}
-  ;
+  public void stop();
 
-  public default void resetRotationCount() {}
-  ;
+  public void resetRotationCount();
+
+  public void setPosition(double position);
 }

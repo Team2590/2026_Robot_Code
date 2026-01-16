@@ -1,9 +1,13 @@
-package frc.robot.subsystems.Hood;
+package frc.robot.subsystems.hood;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.StatusSignal;
+import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.math.util.Units;
@@ -12,6 +16,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.LoggedTunableNumber;
 
 public class HoodIOTalonFX implements HoodIO {
   private final TalonFX talon;
@@ -23,6 +28,20 @@ public class HoodIOTalonFX implements HoodIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
+  private LoggedTunableNumber kS =
+      new LoggedTunableNumber("Elevator/kS", 0);
+  private LoggedTunableNumber kV =
+      new LoggedTunableNumber("Elevator/kV", 0);
+  private LoggedTunableNumber kG = new LoggedTunableNumber("Elevator/kG", 0);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Elevator/kP", 10);
+  private LoggedTunableNumber kI = new LoggedTunableNumber("Elevator/kI", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Elevator/kD", 0);
+  private LoggedTunableNumber cruiseVelocity =
+      new LoggedTunableNumber("Elevator/cruiseVelocity", 3000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Elevator/acceleration", 150);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Elevator/jerk", 1500);
+  private Slot0Configs slot0Configs;
+  private MotionMagicConfigs motionMagicConfigs;
 
   public HoodIOTalonFX(
       int canId,
@@ -33,6 +52,8 @@ public class HoodIOTalonFX implements HoodIO {
       double reduction) {
     talon = new TalonFX(canId, canBus);
     cfg = new TalonFXConfiguration();
+    slot0Configs = cfg.Slot0;
+    motionMagicConfigs = cfg.MotionMagic;
 
     cfg.MotorOutput.Inverted =
         invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
@@ -42,6 +63,18 @@ public class HoodIOTalonFX implements HoodIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+
+    slot0Configs.kS = kS.get();
+    slot0Configs.kV = kV.get();
+    slot0Configs.kG = kG.get();
+    slot0Configs.kP = kP.get();
+    slot0Configs.kI = kI.get();
+    slot0Configs.kD = kD.get();
+    slot0Configs.GravityType = GravityTypeValue.Elevator_Static;
+
+    motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+    motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+    motionMagicConfigs.MotionMagicJerk = jerk.get();
 
     talon.getConfigurator().apply(cfg);
 
@@ -93,5 +126,11 @@ public class HoodIOTalonFX implements HoodIO {
   @Override
   public void resetRotationCount() {
     talon.setPosition(0);
+  }
+
+  @Override
+  public void setPosition(double position) {
+      MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+      talon.setControl(mmv.withPosition(position));
   }
 }
