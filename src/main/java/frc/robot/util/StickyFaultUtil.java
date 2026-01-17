@@ -13,7 +13,6 @@ public class StickyFaultUtil {
       }
       if (cancoder.getStickyFault_BootDuringEnable().getValue()) {
         System.out.println("Clearing Sticky Fault - Boot During Enable on " + cancoderName);
-
       }
       if (cancoder.getStickyFault_Hardware().getValue()) {
         System.out.println("Clearing Sticky Fault - Hardware on " + cancoderName);

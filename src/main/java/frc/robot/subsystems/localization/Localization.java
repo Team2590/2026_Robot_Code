@@ -74,8 +74,13 @@ public class Localization extends SubsystemBase {
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[1]);
-    Logger.recordOutput("Vision/questActive", inputs[1].connected);
+
+    // Update QuestNav if present (it's the last IO if it exists)
+    int questNavIndex = questNavIO != null ? io.length - 1 : -1;
+    if (questNavIO != null && questNavIndex >= 0 && questNavIndex < inputs.length) {
+      questNavIO.updateInputs(inputs[questNavIndex]);
+      Logger.recordOutput("Vision/questActive", inputs[questNavIndex].connected);
+    }
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
@@ -99,18 +104,16 @@ public class Localization extends SubsystemBase {
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
         // Check whether to reject pose
-        boolean rejectPose =
-            observation.tagCount() == 0 // Must have at least one tag
-                || (observation.tagCount() == 1
-                    && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
-                || Math.abs(observation.pose().getZ())
-                    > maxZError // Must have realistic Z coordinate
+        boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
+            || (observation.tagCount() == 1
+                && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
+            || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
 
-                // Must be within the field boundaries
-                || observation.pose().getX() < 0.0
-                || observation.pose().getX() > aprilTagLayout.getFieldLength()
-                || observation.pose().getY() < 0.0
-                || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+            // Must be within the field boundaries
+            || observation.pose().getX() < 0.0
+            || observation.pose().getX() > aprilTagLayout.getFieldLength()
+            || observation.pose().getY() < 0.0
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
         // Add pose to log
         robotPoses.add(observation.pose());
         if (rejectPose) {
@@ -125,30 +128,30 @@ public class Localization extends SubsystemBase {
         }
 
         // If QuestNav observation, directly update odometry
-        // For other vision observations (e.g., PhotonVision), calculate standard deviations and
-        // send as corrections
-        double stdDevFactor =
-            Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
-        double linearStdDev = linearStdDevBaseline * stdDevFactor;
-        double angularStdDev = angularStdDevBaseline * stdDevFactor;
-        if (observation.type() == PoseObservationType.MEGATAG_2) {
-          linearStdDev *= linearStdDevMegatag2Factor;
-          angularStdDev *= angularStdDevMegatag2Factor;
-        } else if (cameraIndex < cameraStdDevFactors.length) {
-          linearStdDev *= cameraStdDevFactors[cameraIndex];
-          angularStdDev *= cameraStdDevFactors[cameraIndex];
-        }
+        if (observation.type() == PoseObservationType.QUESTNAV) {
+          consumer.updateOdometryFromQuestNav(
+              observation.pose().toPose2d(), observation.timestamp());
+        } else {
+          // For other vision observations (e.g., PhotonVision), calculate standard
+          // deviations and
+          // send as corrections
+          double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+          double linearStdDev = linearStdDevBaseline * stdDevFactor;
+          double angularStdDev = angularStdDevBaseline * stdDevFactor;
+          if (observation.type() == PoseObservationType.MEGATAG_2) {
+            linearStdDev *= linearStdDevMegatag2Factor;
+            angularStdDev *= angularStdDevMegatag2Factor;
+          } else if (cameraIndex < cameraStdDevFactors.length) {
+            linearStdDev *= cameraStdDevFactors[cameraIndex];
+            angularStdDev *= cameraStdDevFactors[cameraIndex];
+          }
 
-        if(observation.type() == PoseObservationType.QUESTNAV){
-          linearStdDev = 0.001;
-          angularStdDev = 0.001;
+          // Send vision observation as correction
+          consumer.accept(
+              observation.pose().toPose2d(),
+              observation.timestamp(),
+              VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
         }
-
-        // Send vision observation as correction
-        consumer.accept(
-            observation.pose().toPose2d(),
-            observation.timestamp(),
-            VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
       }
 
       // Log camera datadata
@@ -167,13 +170,12 @@ public class Localization extends SubsystemBase {
         "Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
   }
 
-  @FunctionalInterface
   public static interface VisionConsumer {
     public void accept(
         Pose2d visionRobotPoseMeters,
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
 
-    // public void updateOdometryFromQuestNav(Pose2d questNavPose, double timestampSeconds);
+    public void updateOdometryFromQuestNav(Pose2d questNavPose, double timestampSeconds);
   }
 }
