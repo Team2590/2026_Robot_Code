@@ -1,8 +1,8 @@
 package frc.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -13,21 +13,13 @@ import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.generated.TunerConstantsWrapper;
-import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.drive.GyroIO;
-import frc.robot.subsystems.drive.GyroIOPigeon2;
-import frc.robot.subsystems.drive.ModuleIOSim;
-import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
-import frc.robot.subsystems.localization.Localization;
-import frc.robot.subsystems.localization.LocalizationIO;
-import frc.robot.subsystems.localization.VisionIOQuestNav;
-import lombok.Getter;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
+import frc.robot.subsystems.localization.FuelIOPhotonVision;
+import frc.robot.subsystems.localization.Localization;
+import frc.robot.subsystems.localization.VisionIOQuestNav;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import lombok.Getter;
@@ -62,6 +54,9 @@ public class RobotState extends SubsystemBase {
                 localization = new Localization(
                     drive::addVisionMeasurement,
                     new VisionIOQuestNav("questnav"),
+                    new FuelIOPhotonVision(
+                        new String[]{"cam1", "cam2", "cam3"}, 
+                        new Transform3d[]{new Transform3d(), new Transform3d(), new Transform3d()}),
                     null);
                 intake = null;
                 intakeArm = null;

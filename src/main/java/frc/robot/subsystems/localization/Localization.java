@@ -27,20 +27,26 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
+import frc.robot.subsystems.localization.FuelDetectionIO.FuelDetectionIOInputs;
 
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 public class Localization extends SubsystemBase {
   private final VisionConsumer consumer;
   private final VisionIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
+  private final FuelDetectionIO fuelDetectionIO;
+  private final FuelDetectionIOInputsAutoLogged fuelDetectionInputs
+    = new FuelDetectionIOInputsAutoLogged();
 
-  public Localization(VisionConsumer consumer, VisionIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
+  public Localization(VisionConsumer consumer, VisionIOQuestNav questNavIO, FuelIOPhotonVision fuelDetectionIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
     this.questNavIO = questNavIO;
+    this.fuelDetectionIO = fuelDetectionIO;
 
     // Create a new array to hold all VisionIO objects
     this.io = new LocalizationIO[cameraIOs.length + (questNavIO != null ? 1 : 0)];
@@ -64,7 +70,7 @@ public class Localization extends SubsystemBase {
   }
 
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
-    this(consumer, null, io);
+    this(consumer, null, null, io);
   }
 
   @Override
@@ -149,6 +155,9 @@ public class Localization extends SubsystemBase {
             observation.pose().toPose2d(),
             observation.timestamp(),
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+
+        Logger.processInputs("Vision/FuelDetection", fuelDetectionInputs);
+        fuelDetectionIO.updateInputs(fuelDetectionInputs);
       }
 
       // Log camera datadata
@@ -160,6 +169,8 @@ public class Localization extends SubsystemBase {
       allRobotPoses.addAll(robotPoses);
       allRobotPosesAccepted.addAll(robotPosesAccepted);
       allRobotPosesRejected.addAll(robotPosesRejected);
+
+      Logger.processInputs("Vision/FuelDetection", (LoggableInputs) fuelDetectionInputs);
     }
 
     // Log summary data
