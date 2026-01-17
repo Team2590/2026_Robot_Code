@@ -30,8 +30,8 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
     private Slot0Configs slot0Configs = talonFXConfig.Slot0;
     private MotionMagicConfigs motionMagicConfigs = talonFXConfig.MotionMagic;
-    private StatusSignal<Angle> position;
-    private StatusSignal<AngularVelocity> velocity;
+    private StatusSignal<Angle> positionRotations;
+    private StatusSignal<AngularVelocity> velocityRoPS;
     private StatusSignal<Voltage> appliedVoltage;
     private StatusSignal<Current> supplyCurrent;
     private StatusSignal<Current> torqueCurrent;
@@ -65,8 +65,8 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
 
         leader.getConfigurator().apply(talonFXConfig);
 
-        position = leader.getPosition();
-        velocity = leader.getVelocity();
+        positionRotations = leader.getPosition();
+        velocityRoPS = leader.getVelocity();
         appliedVoltage = leader.getMotorVoltage();
         supplyCurrent = leader.getSupplyCurrent();
         torqueCurrent = leader.getTorqueCurrent();
@@ -74,17 +74,17 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         this.reduction = reduction;
 
         BaseStatusSignal.setUpdateFrequencyForAll(
-                50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
+                50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
         leader.optimizeBusUtilization(0, 1);
     }
 
     @Override
     public void updateInputs(IntakeArmIOInputs inputs) {
         inputs.connected = BaseStatusSignal.refreshAll(
-                position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
                 .isOK();
-        inputs.positionRads = Units.rotationsToRadians(position.getValueAsDouble()) / reduction;
-        inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+        inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
+        inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
         inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
