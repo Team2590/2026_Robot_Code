@@ -54,14 +54,32 @@ public class TunerConstantsWrapper {
                     Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
                     Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
+    case MILANO:
+        kCANBus = TunerConstantsMarvin.kCANBus;
+        kSpeedAt12Volts = TunerConstantsMarvin.kSpeedAt12Volts;
+        DrivetrainConstants = TunerConstantsMarvin.DrivetrainConstants;
+        FrontLeft = TunerConstantsMarvin.FrontLeft;
+        FrontRight = TunerConstantsMarvin.FrontRight;
+        BackLeft = TunerConstantsMarvin.BackLeft;
+        BackRight = TunerConstantsMarvin.BackRight;
+        odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
+        driveBaseRadius =
+            Math.max(
+                Math.max(
+                    Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                    Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+                Math.max(
+                    Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                    Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+        break;
       default:
-        kCANBus = TunerConstantsLeonidas.kCANBus;
-        kSpeedAt12Volts = TunerConstantsLeonidas.kSpeedAt12Volts;
-        DrivetrainConstants = TunerConstantsLeonidas.DrivetrainConstants;
-        FrontLeft = TunerConstantsLeonidas.FrontLeft;
-        FrontRight = TunerConstantsLeonidas.FrontRight;
-        BackLeft = TunerConstantsLeonidas.BackLeft;
-        BackRight = TunerConstantsLeonidas.BackRight;
+       kCANBus = TunerConstantsMarvin.kCANBus;
+        kSpeedAt12Volts = TunerConstantsMarvin.kSpeedAt12Volts;
+        DrivetrainConstants = TunerConstantsMarvin.DrivetrainConstants;
+        FrontLeft = TunerConstantsMarvin.FrontLeft;
+        FrontRight = TunerConstantsMarvin.FrontRight;
+        BackLeft = TunerConstantsMarvin.BackLeft;
+        BackRight = TunerConstantsMarvin.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
         driveBaseRadius =
             Math.max(
