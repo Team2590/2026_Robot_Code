@@ -35,6 +35,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 intake = null;
+                break;
             case SIM:
                 intake = null;
                 drive = new Drive(
@@ -45,6 +46,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                break;
             default:
                 intake = null;
                 break;
