@@ -73,7 +73,6 @@ public class IntakeIOTalonFX implements IntakeIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.rotationCount = talon.getPosition().getValueAsDouble();
   }
 
   @Override

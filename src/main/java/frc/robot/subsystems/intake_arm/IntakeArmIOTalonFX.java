@@ -90,17 +90,12 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
         inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
         inputs.tempCelsius = tempCelsius.getValueAsDouble();
-        inputs.rotationCount = leader.getPosition().getValueAsDouble();
     }
 
     @Override
     public void setPosition(double positionRotations) {
         MotionMagicDutyCycle request = new MotionMagicDutyCycle(0);
         leader.setControl(request.withPosition(positionRotations));
-    }
-
-    public void setInitPosition() {
-        leader.setPosition(0);
     }
 
     @Override

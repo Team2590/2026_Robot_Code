@@ -30,10 +30,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
-    inputs.rotationCount = sim.getAngularPositionRotations();
   }
-
-  public void setInitPosition() {}
 
   public void resetRotationCount() {
     sim.setAngle(0);
