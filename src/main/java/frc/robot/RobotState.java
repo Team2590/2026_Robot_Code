@@ -11,6 +11,8 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
+import frc.robot.subsystems.intake_arm.IntakeArm;
+import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -18,6 +20,8 @@ public class RobotState extends SubsystemBase {
     private static TunerConstantsWrapper constantsWrapper;
     @Getter
     private static Intake intake;
+    @Getter
+    private static IntakeArm intakeArm;
     @Getter
     private static Pose2d targetRobotPose;
     @Getter
@@ -35,9 +39,13 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 intake = null;
+                intakeArm = null;
                 break;
             case SIM:
-                intake = null;
+                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 drive = new Drive(
                         new GyroIO() {
                         },
