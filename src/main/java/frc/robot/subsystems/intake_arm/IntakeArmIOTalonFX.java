@@ -1,6 +1,7 @@
 package frc.robot.subsystems.intake_arm;
 
 import com.ctre.phoenix6.BaseStatusSignal;
+import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
@@ -45,7 +46,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
             boolean invert,
             boolean brake,
             double reduction) {
-        leader = new TalonFX(canID, canBus);
+        leader = new TalonFX(canID, new CANBus(canBus));
 
         talonFXConfig.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive
                 : InvertedValue.CounterClockwise_Positive;
