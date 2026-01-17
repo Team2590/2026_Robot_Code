@@ -22,12 +22,6 @@ public class FlywheelIOSim implements FlywheelIO {
   }
 
   @Override
-  public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
-    sim.setInputVoltage(appliedVoltage);
-  }
-
-  @Override
   public void updateInputs(FlywheelIOInputs inputs) {
     inputs.connected = true;
     sim.update(0.25);
@@ -45,8 +39,6 @@ public class FlywheelIOSim implements FlywheelIO {
   public void setRPM(double rpm){
     sim.setAngularVelocity(Units.rotationsPerMinuteToRadiansPerSecond(rpm));
   }
-
-  public void setInitPosition() {}
 
   public void stop() {
     sim.setInputVoltage(0);

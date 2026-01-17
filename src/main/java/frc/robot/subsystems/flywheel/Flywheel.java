@@ -21,13 +21,13 @@ public class Flywheel extends SubsystemBase {
 
   }
 
-  public Command runFlywheelVoltage(double voltage) {
-    return runEnd(() -> flywheelIO.setVoltage(voltage), flywheelIO::stop)
-        .withName("Run Flywheel Voltage");
+  public Command runFlywheelRPM(double rpm) {
+    return runEnd(() -> flywheelIO.setRPM(rpm), flywheelIO::stop)
+        .withName("Run Flywheel RPM");
   }
 
   public double getRPM(){
-    return Units.rotationsPerMinuteToRadiansPerSecond(inputs.velocityRadsPerSec);
+    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRadsPerSec);
   }
 }
 

@@ -16,8 +16,6 @@ public interface FlywheelIO {
   }
 
   public void stop();
-
-  public void setVoltage(double voltage);
   
   public void updateInputs(FlywheelIOInputs io);
 
