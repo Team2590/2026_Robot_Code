@@ -20,4 +20,7 @@ public interface FlywheelIO {
   public void setVoltage(double voltage);
   
   public void updateInputs(FlywheelIOInputs io);
+
+  public void setRPM(double rpm);
+
 }

@@ -7,9 +7,9 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -33,20 +33,20 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private StatusSignal<Temperature> tempCelsius;
 
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Elevator/kS", 0);
+      new LoggedTunableNumber("Flywheel/kS", 0);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Elevator/kV", 0);
-  private LoggedTunableNumber kG = new LoggedTunableNumber("Elevator/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Elevator/kP", 10);
-  private LoggedTunableNumber kI = new LoggedTunableNumber("Elevator/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Elevator/kD", 0);
+      new LoggedTunableNumber("Flywheel/kV", 0);
+  private LoggedTunableNumber kG = new LoggedTunableNumber("Flywheel/kG", 0);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 10);
+  private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Elevator/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Elevator/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Elevator/jerk", 1500);
+      new LoggedTunableNumber("Flywheel/cruiseVelocity", 3000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Flywheel/acceleration", 150);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Flywheel/jerk", 1500);
 
   private double reduction;
-  TalonFXConfiguration cfg;
+  TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
   private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
 
@@ -66,9 +66,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     leader = new TalonFX(leaderCanId, new CANBus(leaderCanBus));
     follower = new TalonFX(followerCanId, new CANBus(followerCanBus));
 
-    leader.getConfigurator().apply(cfg);
-    follower.getConfigurator().apply(cfg);
-
     follower.setControl(
         new Follower(leaderCanId, followerOpposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
 
@@ -78,11 +75,13 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     slot0Configs.kP = kP.get();
     slot0Configs.kI = kI.get();
     slot0Configs.kD = kD.get();
-    slot0Configs.GravityType = GravityTypeValue.Elevator_Static;
 
     motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
     motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
     motionMagicConfigs.MotionMagicJerk = jerk.get();
+
+  leader.getConfigurator().apply(cfg);
+  follower.getConfigurator().apply(cfg);
 
     position = leader.getPosition();
     velocity = leader.getVelocity();
@@ -112,6 +111,11 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.rotationCount = leader.getPosition().getValueAsDouble();
   }
+
+  public void setRPM(double rpm){
+    leader.setControl(new VelocityVoltage(Units.rotationsPerMinuteToRadiansPerSecond(rpm)));
+  }
+
 
   @Override
   public void setVoltage(double volts) {
