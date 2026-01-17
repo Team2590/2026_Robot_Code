@@ -25,7 +25,6 @@ public class SpindexerIOSim implements SpindexerIO {
   public void updateInputs(SpindexerIOInputs inputs) {
     inputs.connected = true;
     sim.update(0.25);
-    inputs.positionRads = sim.getAngularPositionRad();
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();

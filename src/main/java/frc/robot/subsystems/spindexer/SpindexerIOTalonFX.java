@@ -56,8 +56,6 @@ public class SpindexerIOTalonFX implements SpindexerIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, positionRotations, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-        // cancoderPosition,
-        // cancoderAbsPosition
         );
     talon.optimizeBusUtilization(0, 1);
   }
@@ -67,13 +65,11 @@ public class SpindexerIOTalonFX implements SpindexerIO {
         BaseStatusSignal.refreshAll(
                 positionRotations, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
-    inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.rotationCount = talon.getPosition().getValueAsDouble();
   }
 
   @Override
