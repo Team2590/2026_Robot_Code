@@ -30,6 +30,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    inputs.rotationCount = sim.getAngularPositionRotations();
   }
 
   public void setInitPosition() {}
@@ -43,7 +44,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
   }
 
   @Override
-  public void setPosition(double position) {
-      sim.setState(Units.rotationsToRadians(position), 0);
+  public void setPosition(double positionRotations) {
+      sim.setState(Units.rotationsToRadians(positionRotations), 0);
   }
 }

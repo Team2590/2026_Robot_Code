@@ -93,9 +93,9 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     }
 
     @Override
-    public void setPosition(double position) {
+    public void setPosition(double positionRotations) {
         MotionMagicDutyCycle request = new MotionMagicDutyCycle(0);
-        leader.setControl(request.withPosition(position));
+        leader.setControl(request.withPosition(positionRotations));
     }
 
     public void setInitPosition() {

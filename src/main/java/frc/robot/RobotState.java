@@ -19,11 +19,13 @@ public class RobotState {
             case MILANO:
                 intake = null;
                 intakeArm = null;
+                break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
                 intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                break;
         }
     }
 }

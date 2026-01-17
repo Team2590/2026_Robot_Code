@@ -20,21 +20,25 @@ public class IntakeArm extends SubsystemBase {
   public void periodic() {
     intakeArmIO0.updateInputs(inputs0);
     intakeArmIO1.updateInputs(inputs1);
-    Logger.processInputs("Intake0", inputs0);
-    Logger.processInputs("Intake1", inputs1);
+    Logger.processInputs("IntakeArm0", inputs0);
+    Logger.processInputs("IntakeArm1", inputs1);
   }
 
-  public Command runIntake0Voltage(double voltage) {
+  public Command runIntakeArm0Voltage(double voltage) {
     return runEnd(() -> intakeArmIO0.setVoltage(voltage), intakeArmIO0::stop)
         .withName("Run IntakeArm0 Voltage");
   }
 
-  public Command runIntake1Voltage(double voltage) {
+  public Command runIntakeArm1Voltage(double voltage) {
     return runEnd(() -> intakeArmIO1.setVoltage(voltage), intakeArmIO1::stop)
         .withName("Run IntakeArm1 Voltage");
   }
 
-  public Command setIntake0Position(double position) {
+  public Command setIntakeArm0Position(double position) {
     return runOnce(() -> intakeArmIO0.setPosition(position));
+  }
+
+  public Command setIntakeArm1Position(double position) {
+    return runOnce(() -> intakeArmIO1.setPosition(position));
   }
 }

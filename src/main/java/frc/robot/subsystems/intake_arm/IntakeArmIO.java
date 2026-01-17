@@ -19,7 +19,7 @@ public interface IntakeArmIO {
 
   public void setVoltage(double voltage);
 
-  public void setPosition(double position);
+  public void setPosition(double positionRotations);
 
   public void updateInputs(IntakeArmIOInputs io);
 
