@@ -18,13 +18,11 @@ public interface HoodIO {
 
   public void updateInputs(HoodIOInputs inputs);
 
-  public void setVoltage(double voltage);
-
-  public void setVelocity(double speed);
-
   public void stop();
 
   public void resetRotationCount();
 
-  public void setPosition(double position);
+  public void setPositionDegrees(double degrees);
+
+  public double getPositionDegrees();
 }

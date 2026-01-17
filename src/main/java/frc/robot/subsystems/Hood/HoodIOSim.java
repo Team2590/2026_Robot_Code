@@ -16,11 +16,11 @@ public class HoodIOSim implements HoodIO {
             LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
-  @Override
-  public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
-    sim.setInputVoltage(appliedVoltage);
-  }
+  // @Override
+  // public void setVoltage(double volts) {
+  //   appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
+  //   sim.setInputVoltage(appliedVoltage);
+  // }
 
   @Override
   public void updateInputs(HoodIOInputs inputs) {
@@ -43,12 +43,17 @@ public class HoodIOSim implements HoodIO {
   }
 
   @Override
-  public void setPosition(double position) {
-      sim.setState(Units.rotationsToRadians(position), 0);
+  public void setPositionDegrees(double degrees) {
+      sim.setState(Units.rotationsToDegrees(degrees), 0);
   }
 
+  // @Override
+  // public void setVelocity(double speed) {
+  //     sim.setAngularVelocity(Units.rotationsPerMinuteToRadiansPerSecond(speed));
+  // }
+
   @Override
-  public void setVelocity(double speed) {
-      sim.setAngularVelocity(Units.rotationsPerMinuteToRadiansPerSecond(speed));
+  public double getPositionDegrees(){
+      return sim.getAngularPositionRad();
   }
 }

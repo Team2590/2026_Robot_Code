@@ -19,8 +19,8 @@ public class Hood extends SubsystemBase {
     Logger.processInputs("Hood", inputs);
   }
 
-  public Command runHoodVoltage(double voltage) {
-    return runEnd(() -> io.setVoltage(voltage), io::stop);
+  public Command setPositionDegrees(double degrees) {
+    return runEnd(() -> io.setPositionDegrees(degrees), io::stop);
   }
 
   public double getRotationCount() {

@@ -30,17 +30,17 @@ public class HoodIOTalonFX implements HoodIO {
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Elevator/kS", 0);
+      new LoggedTunableNumber("Hood/kS", 0);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Elevator/kV", 0);
-  private LoggedTunableNumber kG = new LoggedTunableNumber("Elevator/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Elevator/kP", 10);
-  private LoggedTunableNumber kI = new LoggedTunableNumber("Elevator/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Elevator/kD", 0);
+      new LoggedTunableNumber("Hood/kV", 0);
+  private LoggedTunableNumber kG = new LoggedTunableNumber("Hood/kG", 0);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 10);
+  private LoggedTunableNumber kI = new LoggedTunableNumber("Hood/kI", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Elevator/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Elevator/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Elevator/jerk", 1500);
+      new LoggedTunableNumber("Hood/cruiseVelocity", 3000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 150);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
 
@@ -110,18 +110,8 @@ public class HoodIOTalonFX implements HoodIO {
   }
 
   @Override
-  public void setVoltage(double voltage) {
-    talon.setVoltage(voltage);
-  }
-
-  @Override
   public void stop() {
     talon.set(0);
-  }
-
-  @Override
-  public void setVelocity(double velocity) {
-    talon.set(velocity);
   }
 
   @Override
@@ -130,8 +120,12 @@ public class HoodIOTalonFX implements HoodIO {
   }
 
   @Override
-  public void setPosition(double position) {
-      MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
-      talon.setControl(mmd.withPosition(position));
+  public void setPositionDegrees(double degrees) {
+      MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+      talon.setControl(mmv.withPosition(degrees));
+  }
+
+  public double getPositionDegrees(){
+      return talon.getPosition().getValueAsDouble();
   }
 }
