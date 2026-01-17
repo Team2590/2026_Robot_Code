@@ -34,6 +34,18 @@ public class RobotState extends SubsystemBase {
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
         switch (Constants.currentMode) {
+            case MARVIN:
+                drive = new Drive(
+                        new GyroIOPigeon2(),
+                        new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
+                        new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
+                        new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
+                        new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
+                        constantsWrapper);
+                intake = null;
+                intakeArm = null;
+                spindexer = null;
+                break;
             case MILANO:
                 drive = new Drive(
                         new GyroIOPigeon2(),
