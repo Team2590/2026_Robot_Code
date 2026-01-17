@@ -13,6 +13,8 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
+import frc.robot.subsystems.spindexer.Spindexer;
+import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -26,6 +28,8 @@ public class RobotState extends SubsystemBase {
     private static Pose2d targetRobotPose;
     @Getter
     private static Drive drive;
+    @Getter
+    private static Spindexer spindexer;
 
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
@@ -40,6 +44,7 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 intake = null;
                 intakeArm = null;
+                spindexer = null;
                 break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -54,6 +59,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 break;
             default:
                 intake = null;
