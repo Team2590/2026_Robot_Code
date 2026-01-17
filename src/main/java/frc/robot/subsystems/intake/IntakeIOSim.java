@@ -31,7 +31,6 @@ public class IntakeIOSim implements IntakeIO {
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
 
-  public void setInitPosition() {}
 
   public void resetRotationCount() {
     sim.setAngle(0);
