@@ -70,7 +70,7 @@ public class HoodIOTalonFX implements HoodIO {
     slot0Configs.kP = kP.get();
     slot0Configs.kI = kI.get();
     slot0Configs.kD = kD.get();
-    slot0Configs.GravityType = GravityTypeValue.Elevator_Static;
+    slot0Configs.GravityType = GravityTypeValue.Arm_Cosine;
 
     motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
     motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
