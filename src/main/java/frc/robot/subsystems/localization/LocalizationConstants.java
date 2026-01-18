@@ -83,7 +83,7 @@ public class LocalizationConstants {
           0.035
           );
 
-  public static String[] FUEL_DETECTION_CAMERA_NAMES = new String[]{"cam1", "cam2", "cam3"};
+  public static String[] FUEL_DETECTION_CAMERA_NAMES = new String[]{"1mp_arducam_device_8"};
 
-  public static Transform3d[] FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS = new Transform3d[]{new Transform3d(), new Transform3d(), new Transform3d()};
+  public static Transform3d[] FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS = new Transform3d[]{new Transform3d(0.305, 0, 0.44, new Rotation3d(0, Units.degreesToRadians(28), 0))};
 }

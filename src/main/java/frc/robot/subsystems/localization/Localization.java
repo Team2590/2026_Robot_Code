@@ -81,8 +81,8 @@ public class Localization extends SubsystemBase {
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[1]);
-    Logger.recordOutput("Vision/questActive", inputs[1].connected);
+    questNavIO.updateInputs(inputs[inputs.length-1]);
+    Logger.recordOutput("Vision/questActive", inputs[inputs.length-1].connected);
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {

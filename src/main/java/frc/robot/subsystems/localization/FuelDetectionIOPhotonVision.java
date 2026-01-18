@@ -9,6 +9,8 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import frc.robot.RobotState;
 import frc.robot.util.LoggedTunableNumber;
+
+import org.littletonrobotics.junction.Logger;
 import org.photonvision.PhotonCamera;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
@@ -125,10 +127,12 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
                   double realZ = robotToCamera.getZ() - Units.inchesToMeters(5.9/2);
                   Transform3d cameraToFuel = new Transform3d(realX, realY, realZ, new Rotation3d());
                   Transform3d robotToFuel = robotToCamera.plus(cameraToFuel);
+                  
                   fuelPose = new Pose3d(robotPose.getX(),robotPose.getY(),0,new Rotation3d(0,0,robotPose.getRotation().getRadians())).plus(robotToFuel).toPose2d();
                   if (robotToFuel.getX() != 0) {
                     fuelYaw = Math.tan(robotToFuel.getY()/robotToFuel.getX());
                   }
+                  Logger.recordOutput("Vision/"+FuelCam.getName()+"/Fuel Pose", fuelPose);
                 } else {
                   target = null;
                 }

@@ -60,7 +60,7 @@ public class RobotState extends SubsystemBase {
                     new FuelDetectionIOPhotonVision(
                         LocalizationConstants.FUEL_DETECTION_CAMERA_NAMES, 
                         LocalizationConstants.FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS),
-                    null);
+                    new LocalizationIO[0]);
                 intake = null;
                 intakeArm = null;
                 spindexer = null;
