@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
-public class VisionIOQuestNav implements LocalizationIO {
+public class LocalizationIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
   // Pose of the Quest when the pose was reset
@@ -34,8 +34,7 @@ public class VisionIOQuestNav implements LocalizationIO {
   private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
 
-  private final Transform2d robotToQuest =
-      new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
+  private final Transform2d robotToQuest = LocalizationConstants.ROBOT_TO_QUEST;
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -55,12 +54,12 @@ public class VisionIOQuestNav implements LocalizationIO {
   private DoubleSubscriber questBatteryPercent =
       nt4Table.getDoubleTopic("batteryPercent").subscribe(0.0f);
 
-  public VisionIOQuestNav(String name) {
+  public LocalizationIOQuestNav(String name) {
     this.name = name;
     this.questNav = new QuestNav();
   }
 
-  public VisionIOQuestNav(String name, QuestNav questNav) {
+  public LocalizationIOQuestNav(String name, QuestNav questNav) {
     this.name = name;
     this.questNav = questNav;
   }

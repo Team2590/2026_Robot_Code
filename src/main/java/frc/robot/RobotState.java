@@ -1,6 +1,10 @@
 package frc.robot;
 
+import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.generated.TunerConstantsWrapper;
@@ -12,7 +16,15 @@ import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
-import frc.robot.subsystems.localization.VisionIOQuestNav;
+import frc.robot.subsystems.localization.LocalizationConstants;
+import frc.robot.subsystems.localization.LocalizationIO;
+import frc.robot.subsystems.localization.LocalizationIOQuestNav;
+import lombok.Getter;
+import frc.robot.subsystems.intake_arm.IntakeArm;
+import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
+import frc.robot.subsystems.localization.FuelDetectionIOPhotonVision;
+import frc.robot.subsystems.spindexer.Spindexer;
+import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -56,6 +68,13 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                localization = new Localization(
+                    drive::addVisionMeasurement,
+                    new LocalizationIOQuestNav("questnav"),
+                    new FuelDetectionIOPhotonVision(
+                        LocalizationConstants.FUEL_DETECTION_CAMERA_NAMES, 
+                        LocalizationConstants.FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS),
+                    null);
                 intake = null;
             case SIM:
                 localization = null;
