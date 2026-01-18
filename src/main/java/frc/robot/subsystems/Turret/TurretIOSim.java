@@ -11,19 +11,23 @@ public class TurretIOSim implements TurretIO {
   private double appliedVoltage = 0;
 
   public TurretIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
+    sim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
   @Override
   public void stop() {
-      sim.setInputVoltage(0);
+    sim.setInputVoltage(0);
   }
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
     sim.setState(Units.degreesToRadians(positionDegrees), 0);
+  }
+
+  @Override
+  public double getPositionDegrees() {
+    return Units.radiansToDegrees(sim.getAngularPositionRad());
   }
 
   @Override

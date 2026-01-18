@@ -29,17 +29,14 @@ public class TurretIOTalonFX implements TurretIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
-  private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Hood/kS", 0);
-  private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Hood/kV", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 10);
-  private LoggedTunableNumber kI = new LoggedTunableNumber("Hood/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0);
-  private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Hood/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
+  private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0);
+  private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 0);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Turret/kP", 10);
+  private LoggedTunableNumber kI = new LoggedTunableNumber("Turret/kI", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Turret/kD", 0);
+  private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("Turret/cruiseVelocity", 3000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Turret/acceleration", 150);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Turret/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
 
@@ -55,8 +52,7 @@ public class TurretIOTalonFX implements TurretIO {
     slot0Configs = cfg.Slot0;
     motionMagicConfigs = cfg.MotionMagic;
 
-    cfg.MotorOutput.Inverted =
-        invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
@@ -86,17 +82,16 @@ public class TurretIOTalonFX implements TurretIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-        // cancoderPosition,
-        // cancoderAbsPosition
-        );
+    // cancoderPosition,
+    // cancoderAbsPosition
+    );
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(TurretIOInputs inputs) {
-    inputs.connected =
-        BaseStatusSignal.refreshAll(
-                position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
-            .isOK();
+    inputs.connected = BaseStatusSignal.refreshAll(
+        position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        .isOK();
     inputs.positionRads = Units.rotationsToRadians(position.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
@@ -118,7 +113,12 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-      MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
-      talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees)));
+    MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
+    talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+  }
+
+  @Override
+  public double getPositionDegrees() {
+    return Units.rotationsToDegrees(talon.getPosition().getValueAsDouble()) / reduction;
   }
 }

@@ -20,8 +20,8 @@ public class Turret extends SubsystemBase {
     Logger.processInputs("Turret", inputs);
   }
 
-  public Command setPosition(double position) {
-    return runOnce(() -> turretIO.setPositionDegrees(position));
+  public Command setPosition(double positionDegrees) {
+    return runOnce(() -> turretIO.setPositionDegrees(positionDegrees)).withName("Set Turret Position");
   }
 
   public double getPositionDegrees() {
