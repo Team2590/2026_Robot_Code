@@ -18,11 +18,34 @@ import edu.wpi.first.wpilibj.RobotBase;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : Mode.SIM;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : Mode.SIM;
 
   public static enum Mode {
     SIM,
+    MARVIN,
     MILANO,
+  }
+
+  public final class IntakeArm0ConstantsMilano {
+    public static final double INTAKE_HOME_POS = 0;
+    public static final double INTAKE_DOWN_POS = 0;
+  }
+
+  public final class IntakeArm1ConstantsMilano {
+    public static final double INTAKE_HOME_POS = 0;
+    public static final double INTAKE_DOWN_POS = 0;
+  }
+
+  public final class Intake0ConstantsMilano {
+    public static final double INTAKE_VOLTAGE = 3;
+  }
+
+  public final class Intake1ConstantsMilano {
+    public static final double INTAKE_VOLTAGE = 3;
+  }
+
+  public final class SpindexerConstants {
+    public static final double SPINDEXER_VOLTAGE = 3;
   }
 
   public static boolean tuningMode = false;
