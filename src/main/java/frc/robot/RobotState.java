@@ -34,6 +34,9 @@ import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.util.ShootingWhileMoving;
+import frc.robot.util.ShootingWhileMovingInputsAutoLogged;
+import frc.robot.util.ShootingWhileMoving.ShootingWhileMovingInputs;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -57,6 +60,8 @@ public class RobotState extends SubsystemBase {
     private static Flywheel flywheel;
     @Getter
     private static boolean automatic;
+    @Getter
+    private static ShootingWhileMovingInputsAutoLogged shootingInputs;
 
     private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
             new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
@@ -64,6 +69,7 @@ public class RobotState extends SubsystemBase {
     public RobotState() {
         automatic = true;
         constantsWrapper = new TunerConstantsWrapper();
+        shootingInputs = new ShootingWhileMovingInputsAutoLogged();
         switch (Constants.currentMode) {
             case MARVIN:
                 drive = new Drive(
@@ -86,6 +92,7 @@ public class RobotState extends SubsystemBase {
                 turret = new Turret(new TurretIO() {
                 });
                 flywheel = new Flywheel(new FlywheelIO() {
+                }, new FlywheelIO() {
                 });
                 break;
             case MILANO:
@@ -109,6 +116,7 @@ public class RobotState extends SubsystemBase {
                 turret = new Turret(new TurretIO() {
                 });
                 flywheel = new Flywheel(new FlywheelIO() {
+                }, new FlywheelIO() {
                 });
                 break;
             case SIM:
@@ -126,7 +134,8 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new FlywheelIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 break;
             default:
@@ -148,6 +157,7 @@ public class RobotState extends SubsystemBase {
                 turret = new Turret(new TurretIO() {
                 });
                 flywheel = new Flywheel(new FlywheelIO() {
+                }, new FlywheelIO() {
                 });
                 break;
         }
@@ -158,7 +168,18 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
-        CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
+
+        ShootingWhileMoving.updateInputs(shootingInputs);
+        Logger.processInputs("ShootingInputs", shootingInputs);
+        setShootingPositions(shootingInputs);
+
         drive.periodic();
+    }
+
+    private void setShootingPositions(ShootingWhileMovingInputs inputs) {
+        hood.setPositionMethod(inputs.hoodAngle);
+        turret.setPositionMethod(inputs.turretAngle);
+        flywheel.runFlywheelBackspinRPMMethod(inputs.backspinFlywheelRPM);
+        flywheel.runFlywheelTopspinRPMMethod(inputs.topspinFlywheelRPM);
     }
 }

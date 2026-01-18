@@ -24,7 +24,7 @@ public class Hood extends SubsystemBase {
         .withName("Set Position Degrees");
   }
 
-  public Command stop() {
-    return runOnce(io::stop);
+  public void setPositionMethod(double degrees) {
+    io.setPositionDegrees(degrees);
   }
 }

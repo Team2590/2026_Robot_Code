@@ -24,11 +24,11 @@ public class Turret extends SubsystemBase {
     return runOnce(() -> turretIO.setPositionDegrees(positionDegrees)).withName("Set Turret Position");
   }
 
-  public Command stop() {
-    return runOnce(turretIO::stop);
-  }
-
   public double getPositionDegrees() {
     return Units.radiansToDegrees(inputs.positionRads);
+  }
+
+  public void setPositionMethod(double positionDegrees) {
+    turretIO.setPositionDegrees(positionDegrees);
   }
 }

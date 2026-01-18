@@ -7,27 +7,48 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Flywheel extends SubsystemBase {
-  public FlywheelIO flywheelIO;
-  private FlywheelIOInputsAutoLogged inputs = new FlywheelIOInputsAutoLogged();
+  public FlywheelIO flywheelIOTopspin;
+  public FlywheelIO flywheelIOBackspin;
+  private FlywheelIOInputsAutoLogged inputsTopspin = new FlywheelIOInputsAutoLogged();
+  private FlywheelIOInputsAutoLogged inputsBackspin = new FlywheelIOInputsAutoLogged();
 
-  public Flywheel(FlywheelIO flywheelIO) {
-    this.flywheelIO = flywheelIO;
+
+  public Flywheel(FlywheelIO flywheelIOTopspin, FlywheelIO flywheelIOBackspin) {
+    this.flywheelIOTopspin = flywheelIOTopspin;
+    this.flywheelIOBackspin = flywheelIOBackspin;
   }
 
   @Override
   public void periodic() {
-    flywheelIO.updateInputs(inputs);  
-    Logger.processInputs("Flywheel", inputs);
-
+    flywheelIOTopspin.updateInputs(inputsTopspin);
+    Logger.processInputs("Flywheel0", inputsTopspin);
+    flywheelIOBackspin.updateInputs(inputsBackspin);
+    Logger.processInputs("Flywheel1", inputsBackspin);
   }
 
-  public Command runFlywheelRPM(double rpm) {
-    return runEnd(() -> flywheelIO.setRPM(rpm), flywheelIO::stop)
-        .withName("Run Flywheel RPM");
+  public Command runFlywheelTopspinRPM(double rpm) {
+    return runEnd(() -> flywheelIOTopspin.setRPM(rpm), flywheelIOTopspin::stop)
+        .withName("Run Flywheel Topspin RPM");
   }
 
-  public double getRPM(){
-    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRadsPerSec);
+  public Command runFlywheelBackspinRPM(double rpm) {
+    return runEnd(() -> flywheelIOBackspin.setRPM(rpm), flywheelIOBackspin::stop)
+        .withName("Run Flywheel Backspin RPM");
+  }
+
+  public double getRPMTopspin() {
+    return Units.radiansPerSecondToRotationsPerMinute(inputsTopspin.velocityRadsPerSec);
+  }
+  
+  public double getRPMBackspin() {
+    return Units.radiansPerSecondToRotationsPerMinute(inputsBackspin.velocityRadsPerSec);
+  }
+
+  public void runFlywheelTopspinRPMMethod(double rpm) {
+    flywheelIOTopspin.setRPM(rpm);
+  }
+
+  public void runFlywheelBackspinRPMMethod(double rpm) {
+    flywheelIOBackspin.setRPM(rpm);
   }
 }
-
