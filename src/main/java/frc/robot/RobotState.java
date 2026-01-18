@@ -7,13 +7,17 @@ import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
+import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIO;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake_arm.IntakeArm;
+import frc.robot.subsystems.intake_arm.IntakeArmIO;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.spindexer.Spindexer;
+import frc.robot.subsystems.spindexer.SpindexerIO;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import lombok.Getter;
 
@@ -42,9 +46,14 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                intake = null;
-                intakeArm = null;
-                spindexer = null;
+                intake = new Intake(new IntakeIO() {
+                }, new IntakeIO() {
+                });
+                intakeArm = new IntakeArm(new IntakeArmIO() {
+                }, new IntakeArmIO() {
+                });
+                spindexer = new Spindexer(new SpindexerIO() {
+                });
                 break;
             case MILANO:
                 drive = new Drive(
@@ -54,9 +63,14 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                intake = null;
-                intakeArm = null;
-                spindexer = null;
+                intake = new Intake(new IntakeIO() {
+                }, new IntakeIO() {
+                });
+                intakeArm = new IntakeArm(new IntakeArmIO() {
+                }, new IntakeArmIO() {
+                });
+                spindexer = new Spindexer(new SpindexerIO() {
+                });
                 break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -75,6 +89,18 @@ public class RobotState extends SubsystemBase {
                 break;
             default:
                 intake = null;
+                intakeArm = new IntakeArm(new IntakeArmIO() {
+                }, new IntakeArmIO() {
+                });
+                spindexer = new Spindexer(new SpindexerIO() {
+                });
+                drive = new Drive(new GyroIO() {
+
+                }, new ModuleIO() {
+                }, new ModuleIO() {
+                }, new ModuleIO() {
+                }, new ModuleIO() {
+                }, constantsWrapper);
                 break;
         }
 
