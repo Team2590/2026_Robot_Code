@@ -34,11 +34,11 @@ import org.littletonrobotics.junction.Logger;
 
 public class Localization extends SubsystemBase {
   private final VisionConsumer consumer;
-  private final VisionIOQuestNav questNavIO;
+  private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
 
-  public Localization(VisionConsumer consumer, VisionIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
+  public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
     this.questNavIO = questNavIO;
 
@@ -140,8 +140,8 @@ public class Localization extends SubsystemBase {
         }
 
         if(observation.type() == PoseObservationType.QUESTNAV){
-          linearStdDev = 0.001;
-          angularStdDev = 0.001;
+          linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
+          angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
         }
 
         // Send vision observation as correction

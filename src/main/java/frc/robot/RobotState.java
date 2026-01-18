@@ -2,7 +2,6 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -24,7 +23,7 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationIO;
-import frc.robot.subsystems.localization.VisionIOQuestNav;
+import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
@@ -61,7 +60,7 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 localization = new Localization(
                     drive::addVisionMeasurement,
-                    new VisionIOQuestNav("questnav"),
+                    new LocalizationIOQuestNav("questnav"),
                     null);
                 intake = null;
                 intakeArm = null;
