@@ -4,6 +4,8 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
@@ -36,6 +38,15 @@ public class RobotContainer {
   public static void configureBindings() {
     leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
+    rightJoystick.button(5)
+        .onTrue(
+            Commands.runOnce(
+                    () ->
+                        RobotState.getDrive().setPose(
+                            new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
+                    RobotState.getDrive())
+                .ignoringDisable(true)
+        );
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
