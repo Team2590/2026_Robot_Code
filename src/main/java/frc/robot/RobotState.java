@@ -16,6 +16,7 @@ import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
+import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIO;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
@@ -57,8 +58,8 @@ public class RobotState extends SubsystemBase {
                     drive::addVisionMeasurement,
                     new LocalizationIOQuestNav("questnav"),
                     new FuelDetectionIOPhotonVision(
-                        new String[]{"cam1", "cam2", "cam3"}, 
-                        new Transform3d[]{new Transform3d(), new Transform3d(), new Transform3d()}),
+                        LocalizationConstants.FUEL_DETECTION_CAMERA_NAMES, 
+                        LocalizationConstants.FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS),
                     null);
                 intake = null;
                 intakeArm = null;

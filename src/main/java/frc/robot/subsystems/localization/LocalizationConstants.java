@@ -17,7 +17,9 @@ import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform2d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
@@ -71,10 +73,17 @@ public class LocalizationConstants {
 
   public static double DISTANCE_THRESHOLD = Units.inchesToMeters(120); // TODO: TUNE VALUE FOR COMP
 
+  public final static Transform2d ROBOT_TO_QUEST =
+      new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
+
   public static Matrix<N3, N1> QUESTNAV_STD_DEVS =
       VecBuilder.fill(
           0.02,
           0.02,
           0.035
           );
+
+  public static String[] FUEL_DETECTION_CAMERA_NAMES = new String[]{"cam1", "cam2", "cam3"};
+
+  public static Transform3d[] FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS = new Transform3d[]{new Transform3d(), new Transform3d(), new Transform3d()};
 }

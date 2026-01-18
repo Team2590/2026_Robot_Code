@@ -34,8 +34,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
 
-  private final Transform2d robotToQuest =
-      new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
+  private final Transform2d robotToQuest = LocalizationConstants.ROBOT_TO_QUEST;
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
