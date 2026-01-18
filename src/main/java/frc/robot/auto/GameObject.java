@@ -10,30 +10,21 @@ import edu.wpi.first.math.geometry.Translation2d;
  * GameObjects are detected by vision systems and tracked by the WorldModel.
  * Each object has a type, position, confidence score, and timestamp.
  * 
- * @param type       The classification of this game object
- * @param position   Field-relative position of the object
- * @param confidence Detection confidence from 0.0 to 1.0
- * @param timestamp  FPGA timestamp when this detection occurred
+ * @param type
+ * @param position
+ * @param confidence
+ * @param timestamp
  */
 public record GameObject(
         ObjectType type,
         Translation2d position,
         double confidence,
         double timestamp) {
-    /**
-     * Types of game objects that can be detected.
-     * Extend this enum for game-specific objects.
-     */
     public enum ObjectType {
-        /** Generic game piece (e.g., ball, cube, cone) */
         GAME_PIECE,
-        /** Fuel cell (2017/2020 style ball) */
         FUEL,
-        /** Scoring target location */
         SCORING_TARGET,
-        /** Robot (ally or opponent) */
         ROBOT,
-        /** Unknown or unclassified object */
         UNKNOWN
     }
 
@@ -50,7 +41,7 @@ public record GameObject(
     /**
      * Calculates the distance from the robot to this object.
      * 
-     * @param robotPosition The robot's current position
+     * @param robotPosition
      * @return Distance in meters
      */
     public double getDistanceFrom(Translation2d robotPosition) {
@@ -70,8 +61,8 @@ public record GameObject(
     /**
      * Checks if this detection is still considered fresh.
      * 
-     * @param currentTime Current FPGA time
-     * @param maxAge      Maximum age in seconds before considered stale
+     * @param currentTime
+     * @param maxAge
      * @return true if detection is fresh
      */
     public boolean isFresh(double currentTime, double maxAge) {
@@ -81,7 +72,7 @@ public record GameObject(
     /**
      * Checks if this detection meets a minimum confidence threshold.
      * 
-     * @param threshold Minimum acceptable confidence (0.0 to 1.0)
+     * @param threshold
      * @return true if confidence >= threshold
      */
     public boolean meetsConfidence(double threshold) {

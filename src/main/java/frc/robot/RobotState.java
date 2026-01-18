@@ -14,7 +14,7 @@ import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 import frc.robot.subsystems.objectdetection.FuelDetectionIOPhotonVision;
-import frc.robot.subsystems.objectdetection.FuelDetectionIOSim;
+
 import frc.robot.subsystems.objectdetection.FuelDetection;
 
 public class RobotState extends SubsystemBase {
@@ -71,7 +71,7 @@ public class RobotState extends SubsystemBase {
                 intake = null;
             case SIM:
                 localization = null;
-                fuelDetection = new FuelDetection(new FuelDetectionIOSim());
+                fuelDetection = null;
                 intake = null;
                 drive = new Drive(
                         new GyroIO() {

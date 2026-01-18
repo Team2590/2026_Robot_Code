@@ -4,27 +4,15 @@
 
 package frc.robot;
 
-import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
-import frc.robot.auto.WorldModel;
-import frc.robot.auto.pathgen.NemesisAutoBuilder;
+import frc.robot.auto.NemesisAutoBuilder;
+
 import frc.robot.CommandFactories.DriveFactory;
-import frc.robot.generated.TunerConstantsWrapper;
 import java.util.ArrayList;
-import java.util.List;
-import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.drive.GyroIO;
-import frc.robot.subsystems.drive.GyroIOPigeon2;
-import frc.robot.subsystems.drive.ModuleIOSim;
-import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.IntakeIOSim;
-import frc.robot.subsystems.localization.Localization;
-import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -34,21 +22,10 @@ public class RobotContainer {
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
-  private final WorldModel worldModel;
-  private NemesisAutoBuilder autoBuilder;
+  private NemesisAutoBuilder nemesisAutoBuilder;
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
   public RobotContainer() {
-    worldModel = new WorldModel(
-        () -> {
-          var drive = RobotState.getDrive();
-          return drive != null ? drive.getPose() : new Pose2d();
-        },
-        () -> {
-          var fuelDet = RobotState.getFuelDetection();
-          return fuelDet != null ? fuelDet.getFuelDetections() : new ArrayList<>();
-        });
-
     initializeAuto();
   }
 
@@ -60,15 +37,19 @@ public class RobotContainer {
       return;
     }
 
-    autoBuilder = new NemesisAutoBuilder(worldModel, drive::getPose);
+    nemesisAutoBuilder = new NemesisAutoBuilder(
+        () -> {
+          var fuelDetection = RobotState.getFuelDetection();
+          return fuelDetection != null ? fuelDetection.getFuelDetections() : new ArrayList<>();
+        },
+        drive::getPose);
 
-    autoBuilder
-        .setDepotLocation(Constants.FieldConstants.Blue.DEPOT_X, Constants.FieldConstants.Blue.DEPOT_Y)
-        .setScoringLocation(Constants.FieldConstants.Blue.HUB_CENTER_X, Constants.FieldConstants.Blue.HUB_CENTER_Y)
-        .setClimbLocation(Constants.FieldConstants.Blue.CLIMB_CENTER_X, Constants.FieldConstants.Blue.CLIMB_CENTER_Y);
+    nemesisAutoBuilder
+        .setDepotLocation(FieldConstants.Blue.DEPOT_X, FieldConstants.Blue.DEPOT_Y)
+        .setScoringLocation(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y)
+        .setClimbLocation(FieldConstants.Blue.CLIMB_CENTER_X, FieldConstants.Blue.CLIMB_CENTER_Y);
 
-    autoChooser.setDefaultOption("Dynamic Score + Climb", autoBuilder.dynamicScoreAndClimb());
-    autoChooser.addOption("Full Field (Practice)", autoBuilder.fullFieldAuto());
+    autoChooser.setDefaultOption("Dynamic Score + Climb", nemesisAutoBuilder.dynamicScoreAndClimb());
     autoChooser.addOption("Do Nothing", Commands.none());
 
     SmartDashboard.putData("Auto Chooser", autoChooser);

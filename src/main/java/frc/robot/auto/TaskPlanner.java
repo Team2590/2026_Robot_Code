@@ -1,4 +1,4 @@
-package frc.robot.auto.pathgen;
+package frc.robot.auto;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
@@ -8,19 +8,18 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.auto.GameObject;
-import frc.robot.auto.WorldModel;
-import frc.robot.auto.constraints.FieldZone;
+import frc.robot.util.FieldZone;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.Logger;
-import static frc.robot.Constants.FieldConstants.*;
+import static frc.robot.FieldConstants.*;
 
 public class TaskPlanner {
 
-    private final WorldModel worldModel;
+    private final Supplier<List<GameObject>> detectionSupplier;
     private final Supplier<Pose2d> poseSupplier;
     private final PathConstraints pathConstraints;
 
@@ -35,13 +34,14 @@ public class TaskPlanner {
     private static final double HUB_WIDTH = 1.0;
     private static final double HUB_HEIGHT = 1.5;
 
-    public TaskPlanner(WorldModel worldModel, Supplier<Pose2d> poseSupplier) {
-        this(worldModel, poseSupplier,
+    public TaskPlanner(Supplier<List<GameObject>> detectionSupplier, Supplier<Pose2d> poseSupplier) {
+        this(detectionSupplier, poseSupplier,
                 new PathConstraints(4.0, 3.0, Units.degreesToRadians(540), Units.degreesToRadians(720)));
     }
 
-    public TaskPlanner(WorldModel worldModel, Supplier<Pose2d> poseSupplier, PathConstraints pathConstraints) {
-        this.worldModel = worldModel;
+    public TaskPlanner(Supplier<List<GameObject>> detectionSupplier, Supplier<Pose2d> poseSupplier,
+            PathConstraints pathConstraints) {
+        this.detectionSupplier = detectionSupplier;
         this.poseSupplier = poseSupplier;
         this.pathConstraints = pathConstraints;
 
@@ -83,7 +83,7 @@ public class TaskPlanner {
     }
 
     public void setScoringLocation(Translation2d location) {
-        /* Not used currently */ }
+    }
 
     public void setClimbLocation(Translation2d location) {
         this.climbLocation = location;
@@ -162,16 +162,13 @@ public class TaskPlanner {
         for (Translation2d passage : passages) {
             if (isBlocked(passage))
                 continue;
-            // Check if getting TO the passage is blocked
             if (pathCrossesObstacle(from, passage))
                 continue;
-            // Check if getting FROM passage to target is blocked
             if (pathCrossesObstacle(passage, to))
                 continue;
 
             double totalDist = from.getDistance(passage) + passage.getDistance(to);
 
-            // Prefer passages on same side (top/bottom)
             boolean sameSide = (from.getY() < FIELD_WIDTH / 2) == (passage.getY() < FIELD_WIDTH / 2);
             double sideBonus = sameSide ? 0.0 : 1.0;
 
@@ -190,7 +187,6 @@ public class TaskPlanner {
                 Commands.runOnce(() -> Logger.recordOutput("TaskPlanner/Mode", "OpportunisticPickup")),
                 Commands.repeatingSequence(
                         Commands.either(
-                                // Fuel detected - grab it
                                 Commands.sequence(
                                         Commands.runOnce(
                                                 () -> Logger.recordOutput("TaskPlanner/Status", "Deviating for fuel")),
@@ -214,18 +210,14 @@ public class TaskPlanner {
     }
 
     private Optional<GameObject> findOpportunisticFuel(Pose2d destination) {
-        List<GameObject> allFuel = worldModel.getDetectedObjectsByType(GameObject.ObjectType.FUEL);
-        Translation2d robotPos = poseSupplier.get().getTranslation();
-        Translation2d destPos = destination.getTranslation();
+        List<GameObject> allFuel = detectionSupplier.get();
+        Translation2d robotPosition = poseSupplier.get().getTranslation();
+        Translation2d destinationPosition = destination.getTranslation();
 
-        // Time Management
         double timeRemaining = edu.wpi.first.wpilibj.DriverStation.getMatchTime();
-        // If in simulation or teleop where match time might be -1, assume plenty of
-        // time
         if (timeRemaining < 0)
             timeRemaining = 15.0;
 
-        // Reserve 2.5s for climbing + buffer
         double timeToReturn = 2.5;
         if (timeRemaining < timeToReturn) {
             Logger.recordOutput("TaskPlanner/Logic", "Low Time: " + timeRemaining);
@@ -236,44 +228,35 @@ public class TaskPlanner {
         double maxScore = -Double.MAX_VALUE;
 
         for (GameObject fuel : allFuel) {
-            Translation2d fuelPos = fuel.position();
-            double distToFuel = robotPos.getDistance(fuelPos);
+            Translation2d fuelPosition = fuel.position();
+            double distanceToFuel = robotPosition.getDistance(fuelPosition);
 
-            // Calculate detour cost: (Robot->Fuel + Fuel->Dest) - (Robot->Dest)
-            double distFuelToDest = fuelPos.getDistance(destPos); // Additional path
-            double directDist = robotPos.getDistance(destPos);
-            double detourCost = (distToFuel + distFuelToDest) - directDist;
+            double distanceFuelToDestination = fuelPosition.getDistance(destinationPosition);
+            double directDistance = robotPosition.getDistance(destinationPosition);
+            double detourCost = (distanceToFuel + distanceFuelToDestination) - directDistance;
 
-            // Estimated time for this detour (Drive speed approx 3 m/s)
-            double extraTimeForDetour = (detourCost / 3.0) + 0.5; // +0.5s for intake alignment
+            double extraTimeForDetour = (detourCost / 3.0) + 0.5;
 
             if (timeRemaining - extraTimeForDetour < timeToReturn) {
-                // Not enough time for this specific fuel
                 continue;
             }
 
-            // Basic validity checks
-            if (distToFuel > MAX_PICKUP_DEVIATION ||
-                    worldModel.hasGamePiece() ||
-                    isBlocked(fuelPos)) {
+            if (distanceToFuel > MAX_PICKUP_DEVIATION ||
+                    isBlocked(fuelPosition)) {
                 continue;
             }
 
-            // Weighted Scoring:
-            // 1. Detour Score: Lower detour is better.
             double detourScore = -detourCost * 2.0;
 
-            // 2. Distance Score: Closer fuel is better (linear decay)
-            double distanceScore = -distToFuel * 1.0;
+            double distanceScore = -distanceToFuel * 1.0;
 
-            // 3. Density Score: Count neighbors within small radius (e.g. 0.75m)
             int neighbors = 0;
             for (GameObject other : allFuel) {
-                if (other != fuel && other.position().getDistance(fuelPos) < 0.75) {
+                if (other != fuel && other.position().getDistance(fuelPosition) < 0.75) {
                     neighbors++;
                 }
             }
-            double densityScore = neighbors * 1.5; // High value for clusters
+            double densityScore = neighbors * 1.5;
 
             double totalScore = detourScore + distanceScore + densityScore;
 
@@ -300,20 +283,6 @@ public class TaskPlanner {
                 Commands.print("[DynamicAuto] Driving to climb..."),
                 driveWithOpportunisticPickup(new Pose2d(climbLocation, new Rotation2d())),
                 Commands.print("[DynamicAuto] Climbing...")).withName("Dynamic Score+Climb");
-    }
-
-    public Command fullFieldAuto() {
-        return Commands.sequence(
-                Commands.print("[FullField] Testing full field"),
-                driveWithOpportunisticPickup(new Pose2d(
-                        Red.DEPOT_X,
-                        Red.DEPOT_Y,
-                        Rotation2d.fromDegrees(180))),
-                driveWithOpportunisticPickup(new Pose2d(
-                        Blue.DEPOT_X,
-                        Blue.DEPOT_Y,
-                        new Rotation2d())))
-                .withName("Full Field Auto");
     }
 
     private Rotation2d getHeadingTo(Translation2d target) {

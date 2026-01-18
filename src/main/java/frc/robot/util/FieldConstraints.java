@@ -1,10 +1,11 @@
-package frc.robot.auto.constraints;
+package frc.robot.util;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import frc.robot.auto.constraints.FieldZone.ZoneType;
+import frc.robot.util.FieldZone.ZoneType;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

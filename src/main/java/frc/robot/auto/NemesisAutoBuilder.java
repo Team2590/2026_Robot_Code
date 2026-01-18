@@ -1,11 +1,11 @@
-package frc.robot.auto.pathgen;
+package frc.robot.auto;
 
 import com.pathplanner.lib.path.PathConstraints;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.auto.WorldModel;
+
 import java.util.function.Supplier;
 import edu.wpi.first.math.geometry.Pose2d;
 
@@ -13,14 +13,16 @@ public class NemesisAutoBuilder {
 
     private final TaskPlanner planner;
 
-    public NemesisAutoBuilder(WorldModel worldModel, Supplier<Pose2d> poseSupplier) {
-        this(worldModel, poseSupplier,
+    public NemesisAutoBuilder(java.util.function.Supplier<java.util.List<GameObject>> detectionSupplier,
+            Supplier<Pose2d> poseSupplier) {
+        this(detectionSupplier, poseSupplier,
                 new PathConstraints(4.0, 3.0, Units.degreesToRadians(540), Units.degreesToRadians(720)));
     }
 
-    public NemesisAutoBuilder(WorldModel worldModel, Supplier<Pose2d> poseSupplier,
+    public NemesisAutoBuilder(java.util.function.Supplier<java.util.List<GameObject>> detectionSupplier,
+            Supplier<Pose2d> poseSupplier,
             PathConstraints pathConstraints) {
-        this.planner = new TaskPlanner(worldModel, poseSupplier, pathConstraints);
+        this.planner = new TaskPlanner(detectionSupplier, poseSupplier, pathConstraints);
     }
 
     public NemesisAutoBuilder setDepotLocation(double x, double y) {
@@ -40,10 +42,6 @@ public class NemesisAutoBuilder {
 
     public Command dynamicScoreAndClimb() {
         return planner.dynamicScoreAndClimb();
-    }
-
-    public Command fullFieldAuto() {
-        return planner.fullFieldAuto();
     }
 
     public Command driveTo(double x, double y, double headingDegrees) {
