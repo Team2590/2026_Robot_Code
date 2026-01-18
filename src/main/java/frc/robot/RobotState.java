@@ -1,9 +1,10 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.localization.LocalizationIO;
+
 import frc.robot.CommandFactories.SpindexerFactory;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
@@ -14,13 +15,10 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIO;
-import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIO;
-import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIO;
-import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
@@ -34,6 +32,10 @@ public class RobotState extends SubsystemBase {
     private static TunerConstantsWrapper constantsWrapper;
     @Getter
     private static Intake intake;
+    @Getter
+    private static IntakeArm intakeArm;
+    @Getter
+    private static Spindexer spindexer;
     @Getter
     private static Localization localization;
     @Getter
@@ -96,7 +98,7 @@ public class RobotState extends SubsystemBase {
                 localization = new Localization(
                         drive::addVisionMeasurement,
                         new LocalizationIOQuestNav("questnav"),
-                        null);
+                        (LocalizationIO[]) null);
                 intake = null;
                 intake = new Intake(new IntakeIO() {
                 }, new IntakeIO() {
