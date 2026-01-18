@@ -26,6 +26,8 @@ public final class Constants {
     MILANO,
   }
 
+  public static final double SIM_UPDATE_PERIOD = 0.02;
+
   public final class IntakeArm0ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
     public static final double INTAKE_DOWN_POS = 0;
