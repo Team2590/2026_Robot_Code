@@ -12,8 +12,6 @@ public interface HoodIO {
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
-    public double rotationCount = 0.0;
-    public double statorCurrentAmps = 0.0;
   }
 
   public void updateInputs(HoodIOInputs inputs);

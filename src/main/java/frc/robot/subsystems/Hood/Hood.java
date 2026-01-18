@@ -22,8 +22,4 @@ public class Hood extends SubsystemBase {
   public Command setPositionDegrees(double degrees) {
     return runEnd(() -> io.setPositionDegrees(degrees), io::stop);
   }
-
-  public double getRotationCount() {
-    return inputs.rotationCount;
-  }
 }

@@ -5,7 +5,6 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -106,7 +105,6 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.rotationCount = talon.getPosition().getValueAsDouble();
   }
 
   @Override
@@ -122,10 +120,10 @@ public class HoodIOTalonFX implements HoodIO {
   @Override
   public void setPositionDegrees(double degrees) {
       MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-      talon.setControl(mmv.withPosition(degrees));
+      talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
   }
 
   public double getPositionDegrees(){
-      return talon.getPosition().getValueAsDouble();
+      return (Units.rotationsToDegrees(talon.getPosition().getValueAsDouble()) / reduction);
   }
 }
