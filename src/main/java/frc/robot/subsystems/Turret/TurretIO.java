@@ -17,9 +17,7 @@ public interface TurretIO {
 
   public default void stop() {};
 
-  public default void setVoltage(double voltage) {};
-
-  public default void setPositionDegrees(double degrees) {};
+  public default void setPositionDegrees(double positionDegrees) {};
 
   public default void updateInputs(TurretIOInputs inputs) {};
 

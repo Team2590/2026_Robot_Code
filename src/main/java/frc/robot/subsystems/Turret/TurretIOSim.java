@@ -3,6 +3,7 @@ package frc.robot.subsystems.turret;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 public class TurretIOSim implements TurretIO {
@@ -17,13 +18,12 @@ public class TurretIOSim implements TurretIO {
 
   @Override
   public void stop() {
-    setVoltage(0.0);
+      sim.setInputVoltage(0);
   }
 
   @Override
-  public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
-    sim.setInputVoltage(appliedVoltage);
+  public void setPositionDegrees(double positionDegrees) {
+    sim.setState(Units.degreesToRadians(positionDegrees), 0);
   }
 
   @Override
