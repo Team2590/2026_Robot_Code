@@ -5,6 +5,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import frc.robot.RobotState;
 import frc.robot.util.LoggedTunableNumber;
@@ -30,7 +31,6 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
     synchronized (observationLock) {
       for(int i=0; i<threads.length; i++){
         inputs.fuelPoses[i] = threads[i].getFuelPose();
-        inputs.fuelRotations[i] = threads[i].getFuelRotation();
         inputs.fuelYaws[i] = threads[i].getFuelYaw();
         inputs.numTargets[i] = threads[i].getNumTargets();
         fuelUpdates[i].setBestFuel(threads[i].getFuelPose());
@@ -79,7 +79,6 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
     private double fuelYOffset = 0;
     private double fuelYaw = 0;
     private Pose2d fuelPose = RobotState.getDrive().getPose();
-    private Rotation2d fuelRotation = new Rotation2d();
     private volatile boolean connected = false;
     private Transform3d robotToCamera;
     private int numTargets;
@@ -99,12 +98,8 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
       return fuelPose;
     }
 
-    public Rotation2d getFuelRotation() {
-      return fuelRotation;
-    }
-
     public double getFuelYaw() {
-      return -fuelYaw;
+      return fuelYaw;
     }
 
     public int getNumTargets() {
@@ -125,29 +120,14 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
                   numTargets = result.getTargets().size();
                   double mPitch = Math.toRadians(target.getPitch());
                   double mYaw = Math.toRadians(target.getYaw());
-                  double realPitch = Math.atan2(mPitch, camFocalLength.getAsDouble());
-                  double realYaw = Math.atan2(mYaw, camFocalLength.getAsDouble());
-                  double x_z_mag = robotToCamera.getZ() / Math.sin(-realPitch + robotToCamera.getRotation().getY());
-                  double x_comp = x_z_mag * Math.cos(realPitch);
-                  double y_comp = x_z_mag * Math.tan(realYaw);
-                  double z_comp = x_comp * Math.sin(realPitch);
-                  Transform3d cameraToCoral =
-                      new Transform3d(x_comp, -y_comp, z_comp, new Rotation3d(0, 0, 0));
-                  double currentCoralYaw =
-                      Math.toDegrees(Math.atan((y_comp - robotToCamera.getY()) / (x_comp - robotToCamera.getX())));
-                  fuelPose =
-                      new Pose3d(
-                              robotPose.getX(),
-                              robotPose.getY(),
-                              0,
-                              new Rotation3d(robotPose.getRotation()))
-                          .plus(
-                              robotToCamera.plus(cameraToCoral))
-                          .toPose2d();
-
-                  if (target != null) {
-                    fuelYaw = currentCoralYaw;
-                    fuelRotation = new Rotation2d(-currentCoralYaw);
+                  double realX = robotToCamera.getZ() / Math.tan(mPitch + robotToCamera.getRotation().getY());
+                  double realY = realX * Math.tan(mYaw + robotToCamera.getRotation().getZ());
+                  double realZ = robotToCamera.getZ() - Units.inchesToMeters(5.9/2);
+                  Transform3d cameraToFuel = new Transform3d(realX, realY, realZ, new Rotation3d());
+                  Transform3d robotToFuel = robotToCamera.plus(cameraToFuel);
+                  fuelPose = new Pose3d(robotPose.getX(),robotPose.getY(),0,new Rotation3d(0,0,robotPose.getRotation().getRadians())).plus(robotToFuel).toPose2d();
+                  if (robotToFuel.getX() != 0) {
+                    fuelYaw = Math.tan(robotToFuel.getY()/robotToFuel.getX());
                   }
                 } else {
                   target = null;
