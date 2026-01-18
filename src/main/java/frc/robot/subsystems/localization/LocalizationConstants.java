@@ -73,8 +73,8 @@ public class LocalizationConstants {
 
   public static Matrix<N3, N1> QUESTNAV_STD_DEVS =
       VecBuilder.fill(
-          0.02, // Trust down to 2cm in X direction
-          0.02, // Trust down to 2cm in Y direction
-          0.035 // Trust down to 2 degrees rotational
+          0.02,
+          0.02,
+          0.035
           );
 }

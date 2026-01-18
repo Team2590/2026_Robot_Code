@@ -23,7 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
-public class VisionIOQuestNav implements LocalizationIO {
+public class LocalizationIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
   // Pose of the Quest when the pose was reset
@@ -55,12 +55,12 @@ public class VisionIOQuestNav implements LocalizationIO {
   private DoubleSubscriber questBatteryPercent =
       nt4Table.getDoubleTopic("batteryPercent").subscribe(0.0f);
 
-  public VisionIOQuestNav(String name) {
+  public LocalizationIOQuestNav(String name) {
     this.name = name;
     this.questNav = new QuestNav();
   }
 
-  public VisionIOQuestNav(String name, QuestNav questNav) {
+  public LocalizationIOQuestNav(String name, QuestNav questNav) {
     this.name = name;
     this.questNav = questNav;
   }
