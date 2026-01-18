@@ -11,12 +11,12 @@ import frc.robot.util.LoggedTunableNumber;
 import org.photonvision.PhotonCamera;
 import org.photonvision.targeting.PhotonTrackedTarget;
 
-public class FuelIOPhotonVision implements FuelDetectionIO {
+public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
   private final FuelDetectionThread[] threads;
   private final Object observationLock = new Object();
   private FuelUpdates[] fuelUpdates;
 
-  public FuelIOPhotonVision(String[] names, Transform3d[] robotToCameraTransforms) {
+  public FuelDetectionIOPhotonVision(String[] names, Transform3d[] robotToCameraTransforms) {
     threads = new FuelDetectionThread[names.length];
     fuelUpdates = new FuelUpdates[names.length];
     for(int i=0; i<names.length; i++){

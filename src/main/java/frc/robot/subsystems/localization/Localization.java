@@ -43,7 +43,8 @@ public class Localization extends SubsystemBase {
   private final FuelDetectionIOInputsAutoLogged fuelDetectionInputs
     = new FuelDetectionIOInputsAutoLogged();
 
-  public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
+  public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, FuelDetectionIOPhotonVision fuelDetectionIO, LocalizationIO... cameraIOs) {
+
     this.consumer = consumer;
     this.questNavIO = questNavIO;
     this.fuelDetectionIO = fuelDetectionIO;
