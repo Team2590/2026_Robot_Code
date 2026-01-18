@@ -44,5 +44,9 @@ public final class Constants {
     public static final double INTAKE_VOLTAGE = 3;
   }
 
+  public final class SpindexerConstants {
+    public static final double SPINDEXER_VOLTAGE = 3;
+  }
+
   public static boolean tuningMode = false;
 }
