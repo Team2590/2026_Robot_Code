@@ -25,4 +25,3 @@ public class Turret extends SubsystemBase {
   }
 
 }
-// spotless:on

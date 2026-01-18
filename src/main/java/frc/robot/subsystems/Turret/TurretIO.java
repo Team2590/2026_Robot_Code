@@ -15,11 +15,13 @@ public interface TurretIO {
     public double rotationCount = 0.0;
   }
 
-  public void stop();
+  public default void stop() {};
 
-  public void setVoltage(double voltage);
+  public default void setVoltage(double voltage) {};
 
-  public void updateInputs(TurretIOInputs inputs);
+  public default void setPositionDegrees(double degrees) {};
 
-  public void resetRotationCount();
+  public default void updateInputs(TurretIOInputs inputs) {};
+
+  public default void resetRotationCount() {};
 }
