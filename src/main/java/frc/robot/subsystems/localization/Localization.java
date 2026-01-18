@@ -25,29 +25,25 @@ import edu.wpi.first.math.numbers.N3;
 // import edu.wpi.first.wpilibj.Alert;
 // import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+
 import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
-import frc.robot.subsystems.localization.FuelDetectionIO.FuelDetectionIOInputs;
 
 import java.util.LinkedList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.inputs.LoggableInputs;
 
 public class Localization extends SubsystemBase {
   private final VisionConsumer consumer;
   private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
-  private final FuelDetectionIO fuelDetectionIO;
-  private final FuelDetectionIOInputsAutoLogged fuelDetectionInputs
-    = new FuelDetectionIOInputsAutoLogged();
 
-  public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, FuelDetectionIOPhotonVision fuelDetectionIO, LocalizationIO... cameraIOs) {
+  public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO,
+      LocalizationIO... cameraIOs) {
 
     this.consumer = consumer;
     this.questNavIO = questNavIO;
-    this.fuelDetectionIO = fuelDetectionIO;
 
     // Create a new array to hold all VisionIO objects
     this.io = new LocalizationIO[cameraIOs.length + (questNavIO != null ? 1 : 0)];
@@ -71,7 +67,7 @@ public class Localization extends SubsystemBase {
   }
 
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
-    this(consumer, null, null, io);
+    this(consumer, null, io);
   }
 
   @Override
@@ -135,10 +131,10 @@ public class Localization extends SubsystemBase {
         }
 
         // If QuestNav observation, directly update odometry
-        // For other vision observations (e.g., PhotonVision), calculate standard deviations and
+        // For other vision observations (e.g., PhotonVision), calculate standard
+        // deviations and
         // send as corrections
-        double stdDevFactor =
-            Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
         if (observation.type() == PoseObservationType.MEGATAG_2) {
@@ -149,7 +145,7 @@ public class Localization extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
-        if(observation.type() == PoseObservationType.QUESTNAV){
+        if (observation.type() == PoseObservationType.QUESTNAV) {
           linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
           angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
         }
@@ -160,8 +156,6 @@ public class Localization extends SubsystemBase {
             observation.timestamp(),
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
 
-        Logger.processInputs("Vision/FuelDetection", fuelDetectionInputs);
-        fuelDetectionIO.updateInputs(fuelDetectionInputs);
       }
 
       // Log camera datadata
@@ -173,8 +167,6 @@ public class Localization extends SubsystemBase {
       allRobotPoses.addAll(robotPoses);
       allRobotPosesAccepted.addAll(robotPosesAccepted);
       allRobotPosesRejected.addAll(robotPosesRejected);
-
-      Logger.processInputs("Vision/FuelDetection", (LoggableInputs) fuelDetectionInputs);
     }
 
     // Log summary data
@@ -188,6 +180,5 @@ public class Localization extends SubsystemBase {
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
 
-    public void updateOdometryFromQuestNav(Pose2d questNavPose, double timestampSeconds);
   }
 }

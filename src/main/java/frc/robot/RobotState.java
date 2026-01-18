@@ -1,11 +1,6 @@
 package frc.robot;
 
-import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
@@ -14,18 +9,13 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationConstants;
-import frc.robot.subsystems.localization.LocalizationIO;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
-import frc.robot.subsystems.intake_arm.IntakeArm;
-import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
-import frc.robot.subsystems.localization.FuelDetectionIOPhotonVision;
-import frc.robot.subsystems.spindexer.Spindexer;
-import frc.robot.subsystems.spindexer.SpindexerIOSim;
-import lombok.Getter;
+import frc.robot.subsystems.objectdetection.FuelDetectionIOPhotonVision;
+import frc.robot.subsystems.objectdetection.FuelDetectionIOSim;
+import frc.robot.subsystems.objectdetection.FuelDetection;
 
 public class RobotState extends SubsystemBase {
     @Getter
@@ -34,6 +24,8 @@ public class RobotState extends SubsystemBase {
     private static Intake intake;
     @Getter
     private static Localization localization;
+    @Getter
+    private static FuelDetection fuelDetection;
     @Getter
     private static Pose2d targetRobotPose;
     @Getter
@@ -60,7 +52,7 @@ public class RobotState extends SubsystemBase {
                         // }
                         // }
                         null,
-                        new VisionIOQuestNav("questnav"));
+                        new LocalizationIOQuestNav("questnav"));
                 drive = new Drive(
                         new GyroIOPigeon2(),
                         new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
@@ -68,16 +60,18 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                fuelDetection = new FuelDetection(
+                        new FuelDetectionIOPhotonVision(
+                                LocalizationConstants.FUEL_DETECTION_CAMERA_NAMES,
+                                LocalizationConstants.FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS));
                 localization = new Localization(
-                    drive::addVisionMeasurement,
-                    new LocalizationIOQuestNav("questnav"),
-                    new FuelDetectionIOPhotonVision(
-                        LocalizationConstants.FUEL_DETECTION_CAMERA_NAMES, 
-                        LocalizationConstants.FUEL_DETECTION_ROBOT_TO_CAMERA_TRANSFORMS),
-                    null);
+                        drive::addVisionMeasurement,
+                        new LocalizationIOQuestNav("questnav"),
+                        null);
                 intake = null;
             case SIM:
                 localization = null;
+                fuelDetection = new FuelDetection(new FuelDetectionIOSim());
                 intake = null;
                 drive = new Drive(
                         new GyroIO() {

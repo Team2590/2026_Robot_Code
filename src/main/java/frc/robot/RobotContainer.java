@@ -14,6 +14,8 @@ import frc.robot.auto.WorldModel;
 import frc.robot.auto.pathgen.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.generated.TunerConstantsWrapper;
+import java.util.ArrayList;
+import java.util.List;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
@@ -37,10 +39,15 @@ public class RobotContainer {
   private final SendableChooser<Command> autoChooser = new SendableChooser<>();
 
   public RobotContainer() {
-    worldModel = new WorldModel(() -> {
-      var drive = RobotState.getDrive();
-      return drive != null ? drive.getPose() : new Pose2d();
-    });
+    worldModel = new WorldModel(
+        () -> {
+          var drive = RobotState.getDrive();
+          return drive != null ? drive.getPose() : new Pose2d();
+        },
+        () -> {
+          var fuelDet = RobotState.getFuelDetection();
+          return fuelDet != null ? fuelDet.getFuelDetections() : new ArrayList<>();
+        });
 
     initializeAuto();
   }

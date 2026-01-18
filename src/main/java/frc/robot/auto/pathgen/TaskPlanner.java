@@ -214,22 +214,80 @@ public class TaskPlanner {
     }
 
     private Optional<GameObject> findOpportunisticFuel(Pose2d destination) {
-        Optional<GameObject> nearestFuel = worldModel.getNearestObject(GameObject.ObjectType.FUEL);
-        if (nearestFuel.isEmpty())
-            return Optional.empty();
-
+        List<GameObject> allFuel = worldModel.getDetectedObjectsByType(GameObject.ObjectType.FUEL);
         Translation2d robotPos = poseSupplier.get().getTranslation();
-        Translation2d fuelPos = nearestFuel.get().position();
-        double distToFuel = robotPos.getDistance(fuelPos);
-        double distToDest = robotPos.getDistance(destination.getTranslation());
+        Translation2d destPos = destination.getTranslation();
 
-        if (distToFuel < MAX_PICKUP_DEVIATION &&
-                distToFuel < distToDest &&
-                !worldModel.hasGamePiece() &&
-                !isBlocked(fuelPos)) {
-            return nearestFuel;
+        // Time Management
+        double timeRemaining = edu.wpi.first.wpilibj.DriverStation.getMatchTime();
+        // If in simulation or teleop where match time might be -1, assume plenty of
+        // time
+        if (timeRemaining < 0)
+            timeRemaining = 15.0;
+
+        // Reserve 2.5s for climbing + buffer
+        double timeToReturn = 2.5;
+        if (timeRemaining < timeToReturn) {
+            Logger.recordOutput("TaskPlanner/Logic", "Low Time: " + timeRemaining);
+            return Optional.empty();
         }
-        return Optional.empty();
+
+        GameObject bestFuel = null;
+        double maxScore = -Double.MAX_VALUE;
+
+        for (GameObject fuel : allFuel) {
+            Translation2d fuelPos = fuel.position();
+            double distToFuel = robotPos.getDistance(fuelPos);
+
+            // Calculate detour cost: (Robot->Fuel + Fuel->Dest) - (Robot->Dest)
+            double distFuelToDest = fuelPos.getDistance(destPos); // Additional path
+            double directDist = robotPos.getDistance(destPos);
+            double detourCost = (distToFuel + distFuelToDest) - directDist;
+
+            // Estimated time for this detour (Drive speed approx 3 m/s)
+            double extraTimeForDetour = (detourCost / 3.0) + 0.5; // +0.5s for intake alignment
+
+            if (timeRemaining - extraTimeForDetour < timeToReturn) {
+                // Not enough time for this specific fuel
+                continue;
+            }
+
+            // Basic validity checks
+            if (distToFuel > MAX_PICKUP_DEVIATION ||
+                    worldModel.hasGamePiece() ||
+                    isBlocked(fuelPos)) {
+                continue;
+            }
+
+            // Weighted Scoring:
+            // 1. Detour Score: Lower detour is better.
+            double detourScore = -detourCost * 2.0;
+
+            // 2. Distance Score: Closer fuel is better (linear decay)
+            double distanceScore = -distToFuel * 1.0;
+
+            // 3. Density Score: Count neighbors within small radius (e.g. 0.75m)
+            int neighbors = 0;
+            for (GameObject other : allFuel) {
+                if (other != fuel && other.position().getDistance(fuelPos) < 0.75) {
+                    neighbors++;
+                }
+            }
+            double densityScore = neighbors * 1.5; // High value for clusters
+
+            double totalScore = detourScore + distanceScore + densityScore;
+
+            if (totalScore > maxScore) {
+                maxScore = totalScore;
+                bestFuel = fuel;
+            }
+        }
+
+        if (bestFuel != null) {
+            Logger.recordOutput("TaskPlanner/Logic", "Targeting Fuel at " + bestFuel.position());
+        }
+
+        return Optional.ofNullable(bestFuel);
     }
 
     public Command dynamicScoreAndClimb() {

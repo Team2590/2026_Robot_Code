@@ -17,9 +17,15 @@ public class WorldModel {
     private volatile boolean hasGamePiece = false;
     private double lastUpdateTimestamp = 0.0;
     private static final double DETECTION_MAX_AGE = 1.0;
+    private final Supplier<List<GameObject>> detectionSupplier;
+
+    public WorldModel(Supplier<Pose2d> poseSupplier, Supplier<List<GameObject>> detectionSupplier) {
+        this.poseSupplier = poseSupplier;
+        this.detectionSupplier = detectionSupplier;
+    }
 
     public WorldModel(Supplier<Pose2d> poseSupplier) {
-        this.poseSupplier = poseSupplier != null ? poseSupplier : () -> new Pose2d();
+        this(poseSupplier, null);
     }
 
     public Optional<Pose2d> getRobotPose() {
@@ -63,8 +69,30 @@ public class WorldModel {
 
     public void update() {
         lastUpdateTimestamp = Timer.getFPGATimestamp();
-        currentPose = poseSupplier.get();
+        Pose2d pose = poseSupplier.get();
+        if (pose != null) {
+            currentPose = pose; // Update currentPose as it's used by getRobotPose()
+            // Assuming updateRobotPose would update currentPose or currentRobotPose
+            // For now, just updating currentPose to maintain existing functionality
+        }
+
+        if (detectionSupplier != null) {
+            List<GameObject> newObjects = detectionSupplier.get();
+            if (newObjects != null) {
+                for (GameObject obj : newObjects) {
+                    addDetection(obj);
+                }
+            }
+        }
         detectedObjects.removeIf(obj -> !obj.isFresh(lastUpdateTimestamp, DETECTION_MAX_AGE));
+
+        // Log detected objects
+        List<Pose2d> objectPoses = new ArrayList<>();
+        for (GameObject obj : detectedObjects) {
+            objectPoses.add(new Pose2d(obj.position(), new edu.wpi.first.math.geometry.Rotation2d()));
+        }
+        org.littletonrobotics.junction.Logger.recordOutput(
+                "WorldModel/DetectedObjects", objectPoses.toArray(new Pose2d[0]));
     }
 
     public boolean isLocalizationAvailable() {
