@@ -61,7 +61,7 @@ public class RobotState extends SubsystemBase {
                 localization = new Localization(
                     drive::addVisionMeasurement,
                     new LocalizationIOQuestNav("questnav"),
-                    null);
+                    new LocalizationIO[] {new LocalizationIO() {}});
                 intake = null;
                 intakeArm = null;
                 spindexer = null;
