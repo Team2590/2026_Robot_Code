@@ -1,6 +1,10 @@
 package frc.robot;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -36,6 +40,8 @@ public class RobotState extends SubsystemBase {
     private static Drive drive;
     @Getter
     private static Spindexer spindexer;
+
+    private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())};
 
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
@@ -111,6 +117,7 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
+        Logger.recordOutput("sim/componentPoses", componentPoses);
         CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
         drive.periodic();
     }
