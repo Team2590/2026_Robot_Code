@@ -35,7 +35,7 @@ public class HoodIOSim implements HoodIO {
 
   @Override
   public void setPositionDegrees(double degrees) {
-      sim.setState(Units.rotationsToDegrees(degrees), 0);
+      sim.setState(Units.degreesToRadians(degrees), 0);
   }
 
   @Override
