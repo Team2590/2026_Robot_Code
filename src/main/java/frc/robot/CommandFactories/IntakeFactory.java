@@ -17,8 +17,8 @@ public class IntakeFactory {
     }
 
     public static Command setIntake0HomePos() {
-        return Commands.parallel(RobotState.getIntakeArm().setIntakeArm1Position(Constants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
-                RobotState.getIntake().runIntake1Voltage(0));
+        return Commands.parallel(RobotState.getIntakeArm().setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
+                RobotState.getIntake().runIntake0Voltage(0));
     }
 
     public static Command setIntake1HomePos() {
