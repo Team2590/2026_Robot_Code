@@ -134,8 +134,8 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new FlywheelIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 1),
+                        new FlywheelIOSim(1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 break;
             default:
