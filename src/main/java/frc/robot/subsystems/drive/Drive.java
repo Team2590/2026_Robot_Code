@@ -52,12 +52,6 @@ import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Drive extends SubsystemBase {
-  // TunerConstants doesn't include these constants, so they are declared locally
-  // PathPlanner config constants
-  public static LoggedTunableNumber reefYOffset = new LoggedTunableNumber("reefYOffset", 0 + .15);
-  public static LoggedTunableNumber reefYOffsetBack = new LoggedTunableNumber("reefYOffsetBack", -1 - 29);
-  public static LoggedTunableNumber reefXOffsetLeft = new LoggedTunableNumber("reefXOffsetLeft", 0);
-  public static LoggedTunableNumber reefXOffsetRight = new LoggedTunableNumber("reefXOffsetRight", 0);
   private static final double ROBOT_MASS_KG = 74.088;
   private static final double ROBOT_MOI = 6.883;
   private static final double WHEEL_COF = 1.2;
@@ -68,9 +62,6 @@ public class Drive extends SubsystemBase {
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   private final SysIdRoutine sysId;
-  // private final Alert gyroDisconnectedAlert =
-  // new Alert("Disconnected gyro, using kinematics as fallback.",
-  // AlertType.kError);
 
   private SwerveDriveKinematics kinematics;
   private Rotation2d rawGyroRotation = new Rotation2d();
@@ -174,14 +165,10 @@ public class Drive extends SubsystemBase {
     }
   }
 
-  public static String autoCommandMessage = "yap yap"; // need it in some periodic
-
   @Override
   public void periodic() {
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
-    // Logger.processInputs("Drive/Gyro", gyroInputs);
-    // Logger.recordOutput("Drive/constants", constantsWrapper.driveBaseRadius);
     for (var module : modules) {
       module.periodic();
     }
@@ -228,21 +215,7 @@ public class Drive extends SubsystemBase {
 
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
-      // Logger.recordOutput(
-      // "Odometry/zoneOfField",
-      // Constants.locator.getZoneOfField(poseEstimator.getEstimatedPosition()));
     }
-
-    // Update gyro alert
-    // gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode !=
-    // Mode.SIM);
-
-    // if (Constants.locator.findContainingPolygon(getPose().getTranslation(),
-    // DriverStation.getAlliance()) != null) {
-    // Logger.recordOutput("Drive/polygon",
-    // Constants.locator.findContainingPolygon(getPose().getTranslation(),
-    // DriverStation.getAlliance()).getName());
-    // }
   }
 
   /**

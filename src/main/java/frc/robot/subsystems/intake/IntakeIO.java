@@ -15,11 +15,11 @@ public interface IntakeIO {
     public double rotationCount = 0.0;
   }
 
-  public void stop();
+  public default void stop() {};
 
-  public void setVoltage(double voltage);
+  public default void setVoltage(double voltage) {};
 
-  public void updateInputs(IntakeIOInputs io);
+  public default void updateInputs(IntakeIOInputs io) {};
 
-  public void resetRotationCount();
+  public default void resetRotationCount() {};
 }
