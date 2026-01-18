@@ -12,6 +12,6 @@ public class ShootingWhileMoving {
     }
 
     public static void updateInputs(ShootingWhileMovingInputs inputs) {
-        // logic. prahas lock in 🙏
+        // logic. prahas lock in (supposed to be the prayer emoji, but it broke the build)
     }
 }
