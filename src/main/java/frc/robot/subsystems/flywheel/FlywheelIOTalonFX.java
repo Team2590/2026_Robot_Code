@@ -110,7 +110,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   }
 
   public void setRPM(double rpm){
-    leader.setControl(new MotionMagicVelocityVoltage(Units.radiansPerSecondToRotationsPerMinute(rpm)*reduction));
+    leader.setControl(new MotionMagicVelocityVoltage(Units.rotationsPerMinuteToRadiansPerSecond(rpm)*reduction));
   }
 
   @Override
