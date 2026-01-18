@@ -2,7 +2,9 @@ package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.CommandFactories.SpindexerFactory;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -109,6 +111,7 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
+        CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
         drive.periodic();
     }
 }
