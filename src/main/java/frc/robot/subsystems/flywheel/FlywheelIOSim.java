@@ -17,15 +17,15 @@ public class FlywheelIOSim implements FlywheelIO {
 
 
 
-  public FlywheelIOSim(double reduction) {
+  public FlywheelIOSim(double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);
-    double inertia = 0.005;
     var plant = LinearSystemId.createFlywheelSystem(motorModel, inertia, reduction);
     sim = new FlywheelSim(plant, motorModel, reduction);
   }
 
   @Override
   public void updateInputs(FlywheelIOInputs inputs) {
+    sim.update(0.02);
     inputs.connected = true;
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
@@ -34,10 +34,8 @@ public class FlywheelIOSim implements FlywheelIO {
       double ffvolts = (targetRadsPerSec/ Units.rotationsPerMinuteToRadiansPerSecond(6000)) * 12.0;
       appliedVoltage = MathUtil.clamp(pidVolts+ffvolts, 0, 12);
       }
+    sim.setInputVoltage(appliedVoltage);
     inputs.appliedVoltage = appliedVoltage;
-    sim.update(0.02);
-    
-
   }
 
   public void setRPM(double rpm){
