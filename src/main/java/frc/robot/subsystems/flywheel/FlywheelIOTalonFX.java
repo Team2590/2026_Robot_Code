@@ -102,17 +102,15 @@ public class FlywheelIOTalonFX implements FlywheelIO {
         BaseStatusSignal.refreshAll(
                 position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
-    inputs.positionRads = Units.rotationsToRadians(position.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.rotationCount = leader.getPosition().getValueAsDouble();
   }
 
   public void setRPM(double rpm){
-    leader.setControl(new MotionMagicVelocityVoltage(Units.rotationsPerMinuteToRadiansPerSecond(rpm)));
+    leader.setControl(new MotionMagicVelocityVoltage(Units.radiansPerSecondToRotationsPerMinute(rpm)*reduction));
   }
 
   @Override
