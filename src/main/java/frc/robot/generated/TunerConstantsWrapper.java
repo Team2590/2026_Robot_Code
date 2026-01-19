@@ -55,13 +55,13 @@ public class TunerConstantsWrapper {
     //                 Math.hypot(BackRight.LocationX, BackRight.LocationY)));
     //     break;
       default:
-        kCANBus = TunerConstantsMarvin.kCANBus;
-        kSpeedAt12Volts = TunerConstantsMarvin.kSpeedAt12Volts;
-        DrivetrainConstants = TunerConstantsMarvin.DrivetrainConstants;
-        FrontLeft = TunerConstantsMarvin.FrontLeft;
-        FrontRight = TunerConstantsMarvin.FrontRight;
-        BackLeft = TunerConstantsMarvin.BackLeft;
-        BackRight = TunerConstantsMarvin.BackRight;
+        kCANBus = TunerConstantsMilano.kCANBus;
+        kSpeedAt12Volts = TunerConstantsMilano.kSpeedAt12Volts;
+        DrivetrainConstants = TunerConstantsMilano.DrivetrainConstants;
+        FrontLeft = TunerConstantsMilano.FrontLeft;
+        FrontRight = TunerConstantsMilano.FrontRight;
+        BackLeft = TunerConstantsMilano.BackLeft;
+        BackRight = TunerConstantsMilano.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
         driveBaseRadius =
             Math.max(
