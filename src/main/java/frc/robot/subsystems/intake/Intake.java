@@ -33,12 +33,4 @@ public class Intake extends SubsystemBase {
     return runEnd(() -> intakeIO1.setVoltage(voltage), intakeIO1::stop)
         .withName("Run Intake1 Voltage");
   }
-
-  public void runIntake0VoltageMethod(double voltage) {
-    intakeIO0.setVoltage(voltage);
-  }
-
-  public void runIntake1VoltageMethod(double voltage) {
-    intakeIO0.setVoltage(voltage);
-  }
 }

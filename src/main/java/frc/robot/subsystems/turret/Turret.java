@@ -27,8 +27,4 @@ public class Turret extends SubsystemBase {
   public double getPositionDegrees() {
     return Units.radiansToDegrees(inputs.positionRads);
   }
-
-  public void setPositionMethod(double positionDegrees) {
-    turretIO.setPositionDegrees(positionDegrees);
-  }
 }

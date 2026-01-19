@@ -41,12 +41,4 @@ public class IntakeArm extends SubsystemBase {
   public Command setIntakeArm1Position(double position) {
     return runOnce(() -> intakeArmIO1.setPosition(position));
   }
-
-  public void setIntake0PositionMethod(double position) {
-    intakeArmIO0.setPosition(position);
-  }
-
-  public void setIntake1PositionMethod(double position) {
-    intakeArmIO1.setPosition(position);
-  }
 }

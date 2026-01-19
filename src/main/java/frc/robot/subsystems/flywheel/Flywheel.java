@@ -43,12 +43,4 @@ public class Flywheel extends SubsystemBase {
   public double getRPMBackspin() {
     return Units.radiansPerSecondToRotationsPerMinute(inputsBackspin.velocityRadsPerSec);
   }
-
-  public void runFlywheelTopspinRPMMethod(double rpm) {
-    flywheelIOTopspin.setRPM(rpm);
-  }
-
-  public void runFlywheelBackspinRPMMethod(double rpm) {
-    flywheelIOBackspin.setRPM(rpm);
-  }
 }
