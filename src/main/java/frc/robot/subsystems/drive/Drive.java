@@ -40,14 +40,26 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.Constants;
+import frc.robot.RobotState;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
+import org.ironmaple.simulation.drivesims.COTS;
+import org.ironmaple.simulation.drivesims.configs.DriveTrainSimulationConfig;
+import org.ironmaple.simulation.drivesims.configs.SwerveModuleSimulationConfig;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
 public class Drive extends SubsystemBase {
+  // TunerConstants doesn't include these constants, so they are declared locally
+  // PathPlanner config constants
+  public static LoggedTunableNumber reefYOffset = new LoggedTunableNumber("reefYOffset", 0 + .15);
+  public static LoggedTunableNumber reefYOffsetBack =
+      new LoggedTunableNumber("reefYOffsetBack", -1 - 29);
+  public static LoggedTunableNumber reefXOffsetLeft = new LoggedTunableNumber("reefXOffsetLeft", 0);
+  public static LoggedTunableNumber reefXOffsetRight =
+      new LoggedTunableNumber("reefXOffsetRight", 0);
   private static final double ROBOT_MASS_KG = 74.088;
   private static final double ROBOT_MOI = 6.883;
   private static final double WHEEL_COF = 1.2;
@@ -88,10 +100,10 @@ public class Drive extends SubsystemBase {
       TunerConstantsWrapper constantsWrapper) {
     this.gyroIO = gyroIO;
     Drive.constantsWrapper = constantsWrapper;
-    modules[0] = new Module(flModuleIO, 0, constantsWrapper.getFrontLeft());
-    modules[1] = new Module(frModuleIO, 1, constantsWrapper.getFrontRight());
-    modules[2] = new Module(blModuleIO, 2, constantsWrapper.getBackLeft());
-    modules[3] = new Module(brModuleIO, 3, constantsWrapper.getBackRight());
+    modules[0] = new Module(flModuleIO, 0, constantsWrapper.FrontLeft);
+    modules[1] = new Module(frModuleIO, 1, constantsWrapper.FrontRight);
+    modules[2] = new Module(blModuleIO, 2, constantsWrapper.BackLeft);
+    modules[3] = new Module(brModuleIO, 3, constantsWrapper.BackRight);
 
     // Usage reporting for swerve template
     HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
@@ -116,10 +128,32 @@ public class Drive extends SubsystemBase {
 
   }
 
+  public static String autoCommandMessage = "yap yap"; // need it in some periodic
+
+  public static DriveTrainSimulationConfig getMapleSimConfig() {
+    return DriveTrainSimulationConfig.Default()
+        .withRobotMass(Kilograms.of(ROBOT_MASS_KG))
+        .withCustomModuleTranslations(getModuleTranslations())
+        .withGyro(COTS.ofPigeon2())
+        .withSwerveModule(
+            new SwerveModuleSimulationConfig(
+                DCMotor.getKrakenX60(1),
+                DCMotor.getKrakenX60(1),
+                RobotState.getConstantsWrapper().FrontLeft.DriveMotorGearRatio,
+                RobotState.getConstantsWrapper().FrontLeft.SteerMotorGearRatio,
+                Volts.of(RobotState.getConstantsWrapper().FrontLeft.DriveFrictionVoltage),
+                Volts.of(RobotState.getConstantsWrapper().FrontLeft.SteerFrictionVoltage),
+                Meters.of(RobotState.getConstantsWrapper().FrontLeft.WheelRadius),
+                KilogramSquareMeters.of(RobotState.getConstantsWrapper().FrontLeft.SteerInertia),
+                WHEEL_COF));
+  }
+
   @Override
   public void periodic() {
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
+    Logger.processInputs("Drive/Gyro", gyroInputs);
+    // Logger.recordOutput("Drive/constants", constantsWrapper.driveBaseRadius);
     for (var module : modules) {
       module.periodic();
     }
@@ -168,7 +202,21 @@ public class Drive extends SubsystemBase {
 
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
+      // Logger.recordOutput(
+      //     "Odometry/zoneOfField",
+      //     Constants.locator.getZoneOfField(poseEstimator.getEstimatedPosition()));
     }
+
+    // Update gyro alert
+    // gyroDisconnectedAlert.set(!gyroInputs.connected && Constants.currentMode != Mode.SIM);
+
+
+    // if (Constants.locator.findContainingPolygon(getPose().getTranslation(),
+    // DriverStation.getAlliance()) != null) {
+    //   Logger.recordOutput("Drive/polygon",
+    // Constants.locator.findContainingPolygon(getPose().getTranslation(),
+    //     DriverStation.getAlliance()).getName());
+    // }
   }
 
   /**
@@ -305,20 +353,59 @@ public class Drive extends SubsystemBase {
     return constantsWrapper.kSpeedAt12Volts.in(MetersPerSecond);
   }
 
-
   /** Returns the maximum angular speed in radians per sec. */
   public double getMaxAngularSpeedRadPerSec() {
-    return getMaxLinearSpeedMetersPerSec() / constantsWrapper.getDriveBaseRadius();
+    return getMaxLinearSpeedMetersPerSec() / RobotState.getConstantsWrapper().getDriveBaseRadius();
   }
 
   /** Returns an array of module translations. */
   public static Translation2d[] getModuleTranslations() {
     return new Translation2d[] {
-      new Translation2d(constantsWrapper.FrontLeft.LocationX, constantsWrapper.FrontLeft.LocationY),
       new Translation2d(
-          constantsWrapper.FrontRight.LocationX, constantsWrapper.FrontRight.LocationY),
-      new Translation2d(constantsWrapper.BackLeft.LocationX, constantsWrapper.BackLeft.LocationY),
-      new Translation2d(constantsWrapper.BackRight.LocationX, constantsWrapper.BackRight.LocationY)
+          RobotState.getConstantsWrapper().FrontLeft.LocationX, RobotState.getConstantsWrapper().FrontLeft.LocationY),
+      new Translation2d(
+          RobotState.getConstantsWrapper().FrontRight.LocationX, RobotState.getConstantsWrapper().FrontRight.LocationY),
+      new Translation2d(
+          RobotState.getConstantsWrapper().BackLeft.LocationX, RobotState.getConstantsWrapper().BackLeft.LocationY),
+      new Translation2d(
+          RobotState.getConstantsWrapper().BackRight.LocationX, RobotState.getConstantsWrapper().BackRight.LocationY)
     };
+  }
+
+  public Pose2d flipScoringSide(Pose2d targetPose) {
+    if (frontScore(targetPose)) {
+      return targetPose;
+    }
+    // Flip the targetPose for back scoring.
+    return targetPose.plus(new Transform2d(new Translation2d(), new Rotation2d(Math.PI)));
+  }
+
+  /**
+   * Returns true if the front scoring is more optimal than the back scoring based on the
+   * targetPose.
+   */
+  public boolean frontScore(Pose2d targetPose) {
+    // spotless:off
+    double differencefromFront =
+        Math.abs(this.getPose().getRotation().minus(targetPose.getRotation()).getRadians());
+    double differencefromBack =
+        Math.abs(
+            this.getPose()
+                .getRotation()
+                .minus(targetPose.getRotation())
+                .plus(new Rotation2d(Math.PI))
+                .getRadians());
+    return differencefromFront <= differencefromBack;
+    // spotless:on
+    // double differencefromFront =
+    //     this.getPose().getRotation().minus(targetPose.getRotation()).getRadians();
+    // while (differencefromFront > 180) {
+    //   differencefromFront -= 360;
+    // }
+    // while (differencefromFront < -180) {
+    //   differencefromFront += 360;
+    // }
+    // differencefromFront = Math.abs(differencefromFront);
+    // return differencefromFront < Math.PI / 2;
   }
 }
