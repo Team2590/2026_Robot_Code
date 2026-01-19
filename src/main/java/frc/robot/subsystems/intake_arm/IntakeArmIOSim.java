@@ -10,7 +10,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
 
-  public IntakeArmIOSim(double reduction, double inertia) {
+  public IntakeArmIOSim(DCMotor MotorModel, double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);
     var plant = LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction);
     sim = new DCMotorSim(plant, motorModel, reduction);

@@ -83,8 +83,8 @@ public class RobotState extends SubsystemBase {
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                intakeArm = new IntakeArm(new IntakeArmIOSim(1, 1),
+                        new IntakeArmIOSim(1, 1));
                 drive = new Drive(
                         new GyroIO() {
                         },

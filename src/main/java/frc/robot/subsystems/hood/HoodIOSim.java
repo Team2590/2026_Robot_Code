@@ -9,10 +9,10 @@ public class HoodIOSim implements HoodIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
 
-  public HoodIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
+  public HoodIOSim(double reduction, double inertia) {
+    DCMotor motorModel = DCMotor.getKrakenX60(1);
+    var plant = LinearSystemId.createFlywheelSystem(motorModel, inertia, reduction);
+    sim = new DCMotorSim(plant, motorModel, reduction);
   }
 
   @Override
