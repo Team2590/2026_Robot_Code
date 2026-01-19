@@ -7,40 +7,40 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Flywheel extends SubsystemBase {
-  public FlywheelIO flywheelIOTopspin;
-  public FlywheelIO flywheelIOBackspin;
-  private FlywheelIOInputsAutoLogged inputsTopspin = new FlywheelIOInputsAutoLogged();
-  private FlywheelIOInputsAutoLogged inputsBackspin = new FlywheelIOInputsAutoLogged();
+  public FlywheelIO flywheelIOTop;
+  public FlywheelIO flywheelIOBottom;
+  private FlywheelIOInputsAutoLogged inputsTop = new FlywheelIOInputsAutoLogged();
+  private FlywheelIOInputsAutoLogged inputsBottom = new FlywheelIOInputsAutoLogged();
 
 
-  public Flywheel(FlywheelIO flywheelIOTopspin, FlywheelIO flywheelIOBackspin) {
-    this.flywheelIOTopspin = flywheelIOTopspin;
-    this.flywheelIOBackspin = flywheelIOBackspin;
+  public Flywheel(FlywheelIO flywheelIOTop, FlywheelIO flywheelIOBottom) {
+    this.flywheelIOTop = flywheelIOTop;
+    this.flywheelIOBottom = flywheelIOBottom;
   }
 
   @Override
   public void periodic() {
-    flywheelIOTopspin.updateInputs(inputsTopspin);
-    Logger.processInputs("Flywheel0", inputsTopspin);
-    flywheelIOBackspin.updateInputs(inputsBackspin);
-    Logger.processInputs("Flywheel1", inputsBackspin);
+    flywheelIOTop.updateInputs(inputsTop);
+    Logger.processInputs("FlywheelTop", inputsTop);
+    flywheelIOBottom.updateInputs(inputsBottom);
+    Logger.processInputs("FlywheelBottom", inputsBottom);
   }
 
-  public Command runFlywheelTopspinRPM(double rpm) {
-    return runEnd(() -> flywheelIOTopspin.setRPM(rpm), flywheelIOTopspin::stop)
-        .withName("Run Flywheel Topspin RPM");
+  public Command runFlywheelTopRPM(double rpm) {
+    return runEnd(() -> flywheelIOTop.setRPM(rpm), flywheelIOTop::stop)
+        .withName("Run Flywheel Tops RPM");
   }
 
-  public Command runFlywheelBackspinRPM(double rpm) {
-    return runEnd(() -> flywheelIOBackspin.setRPM(rpm), flywheelIOBackspin::stop)
-        .withName("Run Flywheel Backspin RPM");
+  public Command runFlywheelBottom(double rpm) {
+    return runEnd(() -> flywheelIOBottom.setRPM(rpm), flywheelIOBottom::stop)
+        .withName("Run Flywheel Bottom RPM");
   }
 
-  public double getRPMTopspin() {
-    return Units.radiansPerSecondToRotationsPerMinute(inputsTopspin.velocityRadsPerSec);
+  public double getRPMTop() {
+    return Units.radiansPerSecondToRotationsPerMinute(inputsTop.velocityRadsPerSec);
   }
   
-  public double getRPMBackspin() {
-    return Units.radiansPerSecondToRotationsPerMinute(inputsBackspin.velocityRadsPerSec);
+  public double getRPMBottom() {
+    return Units.radiansPerSecondToRotationsPerMinute(inputsBottom.velocityRadsPerSec);
   }
 }

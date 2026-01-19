@@ -36,8 +36,9 @@ import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.ShootingWhileMoving;
-import frc.robot.util.ShootingWhileMoving.ShootingWhileMovingInputs;
+import frc.robot.util.ShootingWhileMoving.ShootingWhileMovingOutputs;
 import frc.robot.util.ShootingWhileMovingInputsAutoLogged;
+import frc.robot.util.ShootingWhileMovingOutputsAutoLogged;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -62,7 +63,7 @@ public class RobotState extends SubsystemBase {
     @Getter
     private static boolean automatic;
     @Getter
-    private static ShootingWhileMovingInputsAutoLogged shootingInputs;
+    private static ShootingWhileMovingOutputsAutoLogged shootingOutputs;
     private Command shootingWhileMovingCommand;
 
     private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
@@ -71,7 +72,7 @@ public class RobotState extends SubsystemBase {
     public RobotState() {
         automatic = true;
         constantsWrapper = new TunerConstantsWrapper();
-        shootingInputs = new ShootingWhileMovingInputsAutoLogged();
+        shootingOutputs = new ShootingWhileMovingOutputsAutoLogged();
         switch (Constants.currentMode) {
             case MARVIN:
                 drive = new Drive(
@@ -171,11 +172,11 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
 
-        ShootingWhileMoving.updateInputs(shootingInputs);
-        Logger.processInputs("ShootingInputs", shootingInputs);
+        ShootingWhileMoving.updateInputs(shootingOutputs);
+        Logger.processInputs("ShootingOutputs", shootingOutputs);
         if (automatic) {
-            shootingWhileMovingCommand = ShootingWhileMovingFactory.shootingWhileMoving(shootingInputs.turretAngle,
-                    shootingInputs.hoodAngle, shootingInputs.topspinFlywheelRPM, shootingInputs.backspinFlywheelRPM);
+            shootingWhileMovingCommand = ShootingWhileMovingFactory.shootingWhileMoving(shootingOutputs.turretAngle,
+                    shootingOutputs.hoodAngle, shootingOutputs.topspinFlywheelRPM, shootingOutputs.backspinFlywheelRPM);
             CommandScheduler.getInstance().schedule(shootingWhileMovingCommand);
         } else if (CommandScheduler.getInstance().isScheduled(shootingWhileMovingCommand)) {
             CommandScheduler.getInstance().cancel(shootingWhileMovingCommand);
