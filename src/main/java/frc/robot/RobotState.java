@@ -36,8 +36,6 @@ import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.ShootingWhileMoving;
-import frc.robot.util.ShootingWhileMoving.ShootingWhileMovingOutputs;
-import frc.robot.util.ShootingWhileMovingInputsAutoLogged;
 import frc.robot.util.ShootingWhileMovingOutputsAutoLogged;
 import lombok.Getter;
 
