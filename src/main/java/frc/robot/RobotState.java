@@ -25,6 +25,8 @@ import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIO;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
+import frc.robot.subsystems.turret.Turret;
+import frc.robot.subsystems.turret.TurretIOSim;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -40,8 +42,10 @@ public class RobotState extends SubsystemBase {
     private static Drive drive;
     @Getter
     private static Spindexer spindexer;
+    @Getter
+    private static Turret turret;
 
-    private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())};
+    private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())}; //[0] tower || [1] turret
 
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
@@ -94,6 +98,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 break;
             default:
                 intake = null;
@@ -120,5 +125,10 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
         drive.periodic();
+        updateComponentPoses();
+    }
+
+    public void updateComponentPoses() {
+        componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
     }
 }
