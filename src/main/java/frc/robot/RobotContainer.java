@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.generated.TunerConstantsWrapper;
+import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -21,7 +22,7 @@ public class RobotContainer {
   }
 
   public static void configureBindings() {
-    leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
+    leftJoystick.button(1).onTrue(FuelVisualizer.shoot());
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
