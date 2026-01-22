@@ -22,6 +22,7 @@ public class RobotContainer {
 
   public static void configureBindings() {
     leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
+    leftJoystick.button(2).onTrue(RobotState.getTurret().setPosition(180));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
