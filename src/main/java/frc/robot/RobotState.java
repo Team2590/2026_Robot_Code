@@ -26,7 +26,14 @@ import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIO;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.turret.Turret;
+import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.subsystems.hood.Hood;
+import frc.robot.subsystems.hood.HoodIO;
+import frc.robot.subsystems.hood.HoodIOSim;
+import frc.robot.subsystems.flywheel.Flywheel;
+import frc.robot.subsystems.flywheel.FlywheelIO;
+import frc.robot.subsystems.flywheel.FlywheelIOSim;
 import lombok.Getter;
 
 public class RobotState extends SubsystemBase {
@@ -44,6 +51,10 @@ public class RobotState extends SubsystemBase {
     private static Spindexer spindexer;
     @Getter
     private static Turret turret;
+    @Getter
+    private static Hood hood;
+    @Getter
+    private static Flywheel flywheel;
 
     private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())}; //[0] tower || [1] turret
 
@@ -66,6 +77,12 @@ public class RobotState extends SubsystemBase {
                 });
                 spindexer = new Spindexer(new SpindexerIO() {
                 });
+                turret = new Turret(new TurretIO() {
+                });
+                hood = new Hood(new HoodIO() {
+                });
+                flywheel = new Flywheel(new FlywheelIO() {
+                });
                 break;
             case MILANO:
                 drive = new Drive(
@@ -83,6 +100,12 @@ public class RobotState extends SubsystemBase {
                 });
                 spindexer = new Spindexer(new SpindexerIO() {
                 });
+                turret = new Turret(new TurretIO() {
+                });
+                hood = new Hood(new HoodIO() {
+                });
+                flywheel = new Flywheel(new FlywheelIO() {
+                });
                 break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -99,6 +122,8 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
                 break;
             default:
                 intake = null;
@@ -106,6 +131,12 @@ public class RobotState extends SubsystemBase {
                 }, new IntakeArmIO() {
                 });
                 spindexer = new Spindexer(new SpindexerIO() {
+                });
+                turret = new Turret(new TurretIO() {
+                });
+                hood = new Hood(new HoodIO() {
+                });
+                flywheel = new Flywheel(new FlywheelIO() {
                 });
                 drive = new Drive(new GyroIO() {
 
