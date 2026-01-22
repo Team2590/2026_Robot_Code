@@ -5,6 +5,7 @@
 package frc.robot;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
@@ -13,16 +14,19 @@ import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
 public class RobotContainer {
-  
-  @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(0);
-  @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+
+  @Getter
+  private static final CommandJoystick leftJoystick = new CommandJoystick(0);
+  @Getter
+  private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
   public RobotContainer() {
     // Configure the trigger bindings
   }
 
   public static void configureBindings() {
-    leftJoystick.button(1).onTrue(FuelVisualizer.shoot());
+    leftJoystick.button(1)
+        .onTrue(Commands.runOnce(() -> CommandScheduler.getInstance().schedule(FuelVisualizer.shoot())));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }

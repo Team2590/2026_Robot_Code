@@ -1,12 +1,12 @@
 package frc.robot.util;
 
 import java.util.Set;
-
-import org.littletonrobotics.junction.Logger;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -17,25 +17,33 @@ import frc.robot.RobotState;
 
 public class FuelVisualizer {
   private static final Transform3d launcherTransform = new Transform3d(
-      FuelConstants.LAUNCHER_X_OFFSET, 
-      FuelConstants.LAUNCHER_Y_OFFSET, 
+      FuelConstants.LAUNCHER_X_OFFSET,
+      FuelConstants.LAUNCHER_Y_OFFSET,
       FuelConstants.LAUNCHER_Z_OFFSET,
-      new Rotation3d(0.0, FuelConstants.LAUNCHER_PITCH, 0.0));
+      new Rotation3d());
+  private static final AtomicInteger NEXT_FUEL_ID = new AtomicInteger();
 
   public static Command shoot() {
     return new ScheduleCommand(
         Commands.defer(
             () -> {
-              final Pose3d startPose = new Pose3d(RobotState.getDrive().getPose()).transformBy(launcherTransform);
+              final Rotation3d launcherRotation = new Rotation3d(
+                  Units.degreesToRadians(RobotState.getHood().getPositionDegrees()), 0,
+                  Units.degreesToRadians(RobotState.getTurret().getPositionDegrees()));
+              final Pose3d startPose = new Pose3d(RobotState.getDrive().getPose())
+                  .transformBy(launcherTransform.plus(new Transform3d(new Translation3d(), launcherRotation)));
               final double robotYaw = RobotState.getDrive().getPose().getRotation().getRadians();
               final double launchAngle = Units.degreesToRadians(RobotState.getHood().getPositionDegrees());
               final double flywheelRPM = RobotState.getFlywheel().getRPM();
-              final double shotSpeed = flywheelRPM * Math.PI * FuelConstants.FLYWHEEL_DIAMETER * FuelConstants.FLYWHEEL_EFFICIENCY / 60.0;
-
+              final double shotSpeed = flywheelRPM * Math.PI * FuelConstants.FLYWHEEL_DIAMETER
+                  * FuelConstants.FLYWHEEL_EFFICIENCY / 60.0;
               final double horizontalSpeed = shotSpeed * Math.cos(launchAngle);
               final double initialVx = horizontalSpeed * Math.cos(robotYaw);
               final double initialVy = horizontalSpeed * Math.sin(robotYaw);
               final double initialVz = shotSpeed * Math.sin(launchAngle);
+
+              int id = NEXT_FUEL_ID.getAndIncrement();
+              RobotState.getFuelPoses().put(id, startPose);
 
               final Timer timer = new Timer();
               timer.start();
@@ -64,7 +72,7 @@ public class FuelVisualizer {
                     } else {
                       dragCoefficient = 0.2;
                     }
-                    
+
                     double spinParameter = (spinRate[0] * FuelConstants.FUEL_RADIUS) / speed;
                     double liftCoefficient = FuelConstants.MAGNUS_CONSTANT * spinParameter;
 
@@ -87,8 +95,8 @@ public class FuelVisualizer {
                         * xySpeed;
                     double liftAccelZ = liftMagnitude / FuelConstants.FUEL_MASS;
 
-                    double spinDecayRate = FuelConstants.SPIN_DECAY_COEFFICIENT * speed * spinRate[0];
-                    
+                    double spinDecayRate = FuelConstants.SPIN_DECAY_COEFFICIENT * spinRate[0] * spinRate[0];
+
                     velocity[0] += dragAccelX * Constants.SIM_UPDATE_PERIOD;
                     velocity[1] += dragAccelY * Constants.SIM_UPDATE_PERIOD;
                     velocity[2] += (dragAccelZ + liftAccelZ - FuelConstants.GRAVITY) * Constants.SIM_UPDATE_PERIOD;
@@ -104,7 +112,7 @@ public class FuelVisualizer {
                     double blueHubY = FuelConstants.FIELD_WIDTH / 2.0;
                     double redHubX = FuelConstants.FIELD_LENGTH - FuelConstants.HUB_DISTANCE_FROM_WALL;
                     double redHubY = blueHubY;
-                    
+
                     checkHubCollision(position, velocity, blueHubX, blueHubY, FuelConstants.FUEL_RADIUS);
                     checkHubCollision(position, velocity, redHubX, redHubY, FuelConstants.FUEL_RADIUS);
 
@@ -116,7 +124,7 @@ public class FuelVisualizer {
                         Math.max(0, position[2]),
                         startPose.getRotation());
 
-                    Logger.recordOutput("FuelVisualizer", new Pose3d[] { currentPose });
+                    RobotState.getFuelPoses().put(id, currentPose);
 
                     if (hitGround || timer.get() > 5.0) {
                       timer.stop();
@@ -125,31 +133,33 @@ public class FuelVisualizer {
                   .until(() -> !timer.isRunning())
                   .finallyDo(
                       () -> {
-                        Logger.recordOutput("FuelVisualizer", new Pose3d[] {});
+                        RobotState.getFuelPoses().remove(id);
                       });
             },
-            Set.of())
+            Set.of(RobotState.getDrive(), RobotState.getFlywheel(), RobotState.getTurret(), RobotState.getHood()))
             .ignoringDisable(true));
   }
-  
-  private static void checkHubCollision(double[] position, double[] velocity, double hubX, double hubY, double fuelRadius) {
+
+  private static void checkHubCollision(double[] position, double[] velocity, double hubX, double hubY,
+      double fuelRadius) {
     double halfSize = FuelConstants.HUB_SIZE / 2.0;
     double halfOpening = FuelConstants.HUB_OPENING_SIZE / 2.0;
-    
-    if (position[2] >= FuelConstants.HUB_OPENING_HEIGHT - fuelRadius && position[2] <= FuelConstants.HUB_OPENING_HEIGHT + fuelRadius) {
+
+    if (position[2] >= FuelConstants.HUB_OPENING_HEIGHT - fuelRadius
+        && position[2] <= FuelConstants.HUB_OPENING_HEIGHT + fuelRadius) {
       double dx = position[0] - hubX;
       double dy = position[1] - hubY;
-      
+
       if (Math.abs(dx) < halfSize + fuelRadius && Math.abs(dy) < halfSize + fuelRadius) {
         double distFromCenter = Math.sqrt(dx * dx + dy * dy);
-        
+
         if (distFromCenter < halfOpening) {
           return;
         }
-        
+
         double edgeDistX = Math.abs(dx) - halfSize;
         double edgeDistY = Math.abs(dy) - halfSize;
-        
+
         if (edgeDistX > edgeDistY) {
           velocity[0] = -velocity[0] * FuelConstants.RESTITUTION_COEFFICIENT;
           position[0] = hubX + Math.signum(dx) * (halfSize + fuelRadius);

@@ -23,7 +23,6 @@ public class FuelConstants {
     public static final double LAUNCHER_X_OFFSET = 0.35;
     public static final double LAUNCHER_Y_OFFSET = 0.0;
     public static final double LAUNCHER_Z_OFFSET = 0.8;
-    public static final double LAUNCHER_PITCH = Units.degreesToRadians(45.0);
     
     public static final double HUB_SIZE = Units.inchesToMeters(47.0);
     public static final double HUB_OPENING_SIZE = Units.inchesToMeters(41.7);
