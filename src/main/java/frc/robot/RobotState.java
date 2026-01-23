@@ -69,20 +69,15 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                intake = new Intake(new IntakeIO() {
-                }, new IntakeIO() {
-                });
-                intakeArm = new IntakeArm(new IntakeArmIO() {
-                }, new IntakeArmIO() {
-                });
-                spindexer = new Spindexer(new SpindexerIO() {
-                });
-                turret = new Turret(new TurretIO() {
-                });
-                hood = new Hood(new HoodIO() {
-                });
-                flywheel = new Flywheel(new FlywheelIO() {
-                });
+                // Simulated subsystems
+                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
                 break;
             case MILANO:
                 drive = new Drive(
@@ -92,20 +87,15 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                intake = new Intake(new IntakeIO() {
-                }, new IntakeIO() {
-                });
-                intakeArm = new IntakeArm(new IntakeArmIO() {
-                }, new IntakeArmIO() {
-                });
-                spindexer = new Spindexer(new SpindexerIO() {
-                });
-                turret = new Turret(new TurretIO() {
-                });
-                hood = new Hood(new HoodIO() {
-                });
-                flywheel = new Flywheel(new FlywheelIO() {
-                });
+                // Simulated subsystems
+                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
                 break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -127,24 +117,19 @@ public class RobotState extends SubsystemBase {
                 break;
             default:
                 intake = null;
-                intakeArm = new IntakeArm(new IntakeArmIO() {
-                }, new IntakeArmIO() {
-                });
-                spindexer = new Spindexer(new SpindexerIO() {
-                });
-                turret = new Turret(new TurretIO() {
-                });
-                hood = new Hood(new HoodIO() {
-                });
-                flywheel = new Flywheel(new FlywheelIO() {
-                });
+                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
                 drive = new Drive(new GyroIO() {
 
-                }, new ModuleIO() {
-                }, new ModuleIO() {
-                }, new ModuleIO() {
-                }, new ModuleIO() {
-                }, constantsWrapper);
+                }, new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
+                        new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
+                        constantsWrapper);
                 break;
         }
 
