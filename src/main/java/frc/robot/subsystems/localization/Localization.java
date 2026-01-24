@@ -22,9 +22,11 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.DriverStation;
 // import edu.wpi.first.wpilibj.Alert;
 // import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.RobotState;
 import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
 
@@ -69,6 +71,11 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
+    // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
+    if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
+      RobotState.getDrive().setPose(new Pose2d());
+    }
+
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
