@@ -38,6 +38,7 @@ import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -163,6 +164,7 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         Logger.recordOutput("sim/FuelPoses", fuelPoses.values().toArray(new Pose3d[0]));
+        FuelVisualizer.updateCollisions();
         CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
         drive.periodic();
     }

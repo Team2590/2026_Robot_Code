@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import frc.robot.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -28,6 +29,9 @@ public class RobotContainer {
     leftJoystick.button(1)
         .onTrue(Commands.runOnce(() -> CommandScheduler.getInstance().schedule(FuelVisualizer.shoot())));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
+    leftJoystick.button(2).onTrue(RobotState.getHood().setPositionDegrees(45));
+    leftJoystick.button(3).onTrue(RobotState.getFlywheel().runFlywheelRPM(10000));
+    leftJoystick.button(4).onTrue(Commands.runOnce(() -> FuelVisualizer.spawnStartingFuel()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
