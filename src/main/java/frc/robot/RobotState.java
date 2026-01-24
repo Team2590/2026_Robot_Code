@@ -56,7 +56,20 @@ public class RobotState extends SubsystemBase {
     @Getter
     private static Flywheel flywheel;
 
-    private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())}; //[0] tower || [1] turret
+    private Pose3d[] componentPoses = {
+        new Pose3d(
+            Constants.PhysicalConstants.TOWER_POSE_X,
+            Constants.PhysicalConstants.TOWER_POSE_Y,
+            Constants.PhysicalConstants.TOWER_POSE_Z,
+            new Rotation3d()
+        ),
+        new Pose3d(
+            Constants.PhysicalConstants.TURRET_POSE_X,
+            Constants.PhysicalConstants.TURRET_POSE_Y,
+            Constants.PhysicalConstants.TURRET_POSE_Z,
+            new Rotation3d()
+        )
+    }; //[0] tower || [1] turret
 
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
@@ -70,14 +83,35 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 // Simulated subsystems
-                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
-                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+                intake = new Intake(
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                intakeArm = new IntakeArm(
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                spindexer = new Spindexer(
+                        new SpindexerIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                turret = new Turret(
+                        new TurretIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                hood = new Hood(
+                        new HoodIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                flywheel = new Flywheel(
+                        new FlywheelIOSim(Constants.PhysicalConstants.FLYWHEEL_SIM_REDUCTION,
+                                Constants.PhysicalConstants.FLYWHEEL_SIM_INERTIA));
                 break;
             case MILANO:
                 drive = new Drive(
@@ -88,20 +122,51 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 // Simulated subsystems
-                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
-                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+                intake = new Intake(
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                intakeArm = new IntakeArm(
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                spindexer = new Spindexer(
+                        new SpindexerIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                turret = new Turret(
+                        new TurretIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                hood = new Hood(
+                        new HoodIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                flywheel = new Flywheel(
+                        new FlywheelIOSim(Constants.PhysicalConstants.FLYWHEEL_SIM_REDUCTION,
+                                Constants.PhysicalConstants.FLYWHEEL_SIM_INERTIA));
                 break;
             case SIM:
-                intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+                intake = new Intake(
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                intakeArm = new IntakeArm(
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
                 drive = new Drive(
                         new GyroIO() {
                         },
@@ -110,19 +175,46 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
-                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+                spindexer = new Spindexer(
+                        new SpindexerIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                turret = new Turret(
+                        new TurretIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                hood = new Hood(
+                        new HoodIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                flywheel = new Flywheel(
+                        new FlywheelIOSim(Constants.PhysicalConstants.FLYWHEEL_SIM_REDUCTION,
+                                Constants.PhysicalConstants.FLYWHEEL_SIM_INERTIA));
                 break;
             default:
                 intake = null;
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
-                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+                intakeArm = new IntakeArm(
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                spindexer = new Spindexer(
+                        new SpindexerIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                turret = new Turret(
+                        new TurretIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                hood = new Hood(
+                        new HoodIOSim(DCMotor.getFalcon500(Constants.PhysicalConstants.SIM_MOTOR_COUNT),
+                                Constants.PhysicalConstants.SIM_GEAR_RATIO,
+                                Constants.PhysicalConstants.SIM_INERTIA));
+                flywheel = new Flywheel(
+                        new FlywheelIOSim(Constants.PhysicalConstants.FLYWHEEL_SIM_REDUCTION,
+                                Constants.PhysicalConstants.FLYWHEEL_SIM_INERTIA));
                 drive = new Drive(new GyroIO() {
 
                 }, new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),

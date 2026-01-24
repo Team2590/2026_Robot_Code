@@ -10,20 +10,21 @@ import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.generated.TunerConstantsWrapper;
 import lombok.Getter;
+import frc.robot.Constants;
 
 public class RobotContainer {
   
-  @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(0);
-  @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+  @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(Constants.ElectricalConstants.LEFT_JOYSTICK_ID);
+  @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(Constants.ElectricalConstants.RIGHT_JOYSTICK_ID);
 
   public RobotContainer() {
     // Configure the trigger bindings
   }
 
   public static void configureBindings() {
-    leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
-    leftJoystick.button(2).onTrue(RobotState.getFlywheel().runFlywheelRPM(3000));
-    leftJoystick.button(3).onTrue(RobotState.getFlywheel().runFlywheelRPM(0));
+    leftJoystick.button(Constants.ElectricalConstants.BUTTON_1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
+    leftJoystick.button(Constants.ElectricalConstants.BUTTON_2).onTrue(RobotState.getFlywheel().runFlywheelRPM(Constants.ControlConstants.FLYWHEEL_TEST_RPM));
+    leftJoystick.button(Constants.ElectricalConstants.BUTTON_3).onTrue(RobotState.getFlywheel().runFlywheelRPM(Constants.ControlConstants.FLYWHEEL_STOP_RPM));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }

@@ -24,6 +24,9 @@ import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import static frc.robot.Constants.ControlConstants.*;
+import static frc.robot.Constants.ElectricalConstants.*;
+import static frc.robot.Constants.PhysicalConstants.*;
 import frc.robot.Constants;
 import frc.robot.generated.TunerConstantsWrapper;
 
@@ -33,16 +36,15 @@ import frc.robot.generated.TunerConstantsWrapper;
  */
 public class ModuleIOSim implements ModuleIO {
   // TunerConstants doesn't support separate sim constants, so they are declared locally
-  private static final double DRIVE_KP = 0.05;
-  private static final double DRIVE_KD = 0.0;
-  private static final double DRIVE_KS = 0.0;
-  private static final double DRIVE_KV_ROT =
-      0.91035; // Same units as TunerConstants: (volt * secs) / rotation
+  private static final double DRIVE_KP = Constants.ControlConstants.DRIVE_KP;
+  private static final double DRIVE_KD = Constants.ControlConstants.DRIVE_KD;
+  private static final double DRIVE_KS = Constants.ControlConstants.DRIVE_KS;
+  private static final double DRIVE_KV_ROT = Constants.ControlConstants.DRIVE_KV_ROT; // Same units as TunerConstants: (volt * secs) / rotation
   private static final double DRIVE_KV = 1.0 / Units.rotationsToRadians(1.0 / DRIVE_KV_ROT);
-  private static final double TURN_KP = 8.0;
-  private static final double TURN_KD = 0.0;
-  private static final DCMotor DRIVE_GEARBOX = DCMotor.getKrakenX60Foc(1);
-  private static final DCMotor TURN_GEARBOX = DCMotor.getKrakenX60Foc(1);
+  private static final double TURN_KP = Constants.ControlConstants.TURN_KP;
+  private static final double TURN_KD = Constants.ControlConstants.TURN_KD;
+  private static final DCMotor DRIVE_GEARBOX = DCMotor.getKrakenX60Foc(Constants.PhysicalConstants.MODULE_SIM_GEARBOX_MOTOR_COUNT);
+  private static final DCMotor TURN_GEARBOX = DCMotor.getKrakenX60Foc(Constants.PhysicalConstants.MODULE_SIM_GEARBOX_MOTOR_COUNT);
 
   private final DCMotorSim driveSim;
   private final DCMotorSim turnSim;
@@ -72,7 +74,7 @@ public class ModuleIOSim implements ModuleIO {
             TURN_GEARBOX);
 
     // Enable wrapping for turn PID
-    turnController.enableContinuousInput(-Math.PI, Math.PI);
+    turnController.enableContinuousInput(Constants.PhysicalConstants.NEGATIVE_PI, Constants.PhysicalConstants.PI);
   }
 
   @Override
@@ -91,8 +93,8 @@ public class ModuleIOSim implements ModuleIO {
     }
 
     // Update simulation state
-    driveSim.setInputVoltage(MathUtil.clamp(driveAppliedVolts, -12.0, 12.0));
-    turnSim.setInputVoltage(MathUtil.clamp(turnAppliedVolts, -12.0, 12.0));
+    driveSim.setInputVoltage(MathUtil.clamp(driveAppliedVolts, Constants.ElectricalConstants.MIN_VOLTAGE, Constants.ElectricalConstants.MAX_VOLTAGE));
+    turnSim.setInputVoltage(MathUtil.clamp(turnAppliedVolts, Constants.ElectricalConstants.MIN_VOLTAGE, Constants.ElectricalConstants.MAX_VOLTAGE));
     driveSim.update(Constants.SIM_UPDATE_PERIOD);
     turnSim.update(Constants.SIM_UPDATE_PERIOD);
 
