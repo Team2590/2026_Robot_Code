@@ -2,7 +2,7 @@ package frc.robot.subsystems.turret;
 
 import edu.wpi.first.math.VecBuilder;
 
-import edu.wpi.first.math.MathUtil;
+// import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N2;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -10,6 +10,7 @@ import edu.wpi.first.math.system.LinearSystem;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
+import frc.robot.Constants;
 
 public class TurretIOSim implements TurretIO {
   private final LinearSystemSim <N2, N1, N2> sim;
@@ -25,7 +26,7 @@ public class TurretIOSim implements TurretIO {
     @Override
   public void updateInputs(TurretIOInputs inputs) {
     sim.setInput(appliedVoltage);
-    sim.update(0.02);
+    sim.update(Constants.SIM_UPDATE_PERIOD);
     inputs.positionRads = sim.getOutput(0);
     inputs.velocityRadsPerSec = sim.getOutput(1);
     inputs.appliedVoltage = appliedVoltage;
@@ -35,13 +36,8 @@ public class TurretIOSim implements TurretIO {
   }
 
   @Override
-  public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(-12.0,12, (volts));
-  }
-
-  @Override
   public void stop() {
-    setVoltage(0);
+    this.appliedVoltage=0.0;
   }
 
   @Override
