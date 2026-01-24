@@ -11,11 +11,8 @@ public class FlywheelIOSim implements FlywheelIO {
   private final FlywheelSim sim;
   private double appliedVoltage = 0;
   private boolean closedLoop = false;
-  private PIDController pid = new PIDController(0.0, 0.0, 0.0);
+  private PIDController pid = new PIDController(1.0, 0.0, 0.0);
   private double targetRadsPerSec = 0.0;
-
-
-
 
   public FlywheelIOSim(double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);

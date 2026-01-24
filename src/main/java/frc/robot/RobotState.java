@@ -77,7 +77,7 @@ public class RobotState extends SubsystemBase {
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             case MILANO:
                 drive = new Drive(
@@ -95,7 +95,7 @@ public class RobotState extends SubsystemBase {
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             case SIM:
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -113,7 +113,7 @@ public class RobotState extends SubsystemBase {
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             default:
                 intake = null;
@@ -122,7 +122,7 @@ public class RobotState extends SubsystemBase {
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
-                flywheel = new Flywheel(new FlywheelIOSim(1, 1));
+                flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 drive = new Drive(new GyroIO() {
 
                 }, new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
