@@ -7,7 +7,7 @@ public class ShootWhileMove {
         public double hoodPositionDegrees = 0.0;
     }
 
-    public void updateOutputs(ShootWhileMoveOutputs outputs) {
+    public static void updateOutputs(ShootWhileMoveOutputs outputs) { // shooting while moving implementation
         
     }
 }
