@@ -23,11 +23,6 @@ import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 
 public class RobotContainer {
-  private TunerConstantsWrapper constantsWrapper;
-  private Intake intake;
-  private Localization localization;
-  private Drive drive;
-  
   @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(0);
   @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
