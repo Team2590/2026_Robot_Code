@@ -9,6 +9,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.LinearSystemSim;
+import frc.robot.Constants;
 
 public class HoodIOSim implements HoodIO {
   private final DCMotor MotorModel;
@@ -25,7 +26,7 @@ public class HoodIOSim implements HoodIO {
   @Override
   public void updateInputs(HoodIOInputs inputs) {
     inputs.connected = true;
-    sim.update(0.25);
+    sim.update(Constants.SIM_UPDATE_PERIOD);
     inputs.positionRads = sim.getOutput(0);
     inputs.velocityRadsPerSec = sim.getOutput(1);
     inputs.appliedVoltage = appliedVoltage;
