@@ -37,15 +37,15 @@ public class LocalizationConstants {
   //   }
   // }
 
-  public static final String PHOTON_TEST_CAMERA = "1mp_arducam_device_7";
+  public static final String PHOTON_TEST_CAMERA_NAME = "1mp_arducam_device_7";
 
   // Robot to camera transforms
   public static Transform3d robotToPhotonTestCamera =
       new Transform3d(
-          Units.inchesToMeters(8.625),
-          Units.inchesToMeters(11.625),
-          Units.inchesToMeters(9.6324),
-          new Rotation3d(0, Math.toRadians(-6.1598479), Math.toRadians(9.0569)));
+          Units.inchesToMeters(0),
+          Units.inchesToMeters(0),
+          Units.inchesToMeters(0),
+          new Rotation3d(0, Math.toRadians(0), Math.toRadians(0)));
 
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.2;
@@ -64,10 +64,6 @@ public class LocalizationConstants {
   public static double linearStdDevMegatag2Factor = 0.5; // More stable than full 3D solve
   public static double angularStdDevMegatag2Factor =
       Double.POSITIVE_INFINITY; // No rotation data available
-
-  public static final Set<Integer> FIDUCIAL_IDS_RED = Set.of(6, 7, 8, 9, 10, 11);
-
-  public static final Set<Integer> FIDUCIAL_IDS_BLUE = Set.of(17, 18, 19, 20, 21, 22);
 
   public static double DISTANCE_THRESHOLD = Units.inchesToMeters(120); // TODO: TUNE VALUE FOR COMP
 

@@ -1,5 +1,7 @@
 package frc.robot;
 
+import java.util.List;
+
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -30,7 +32,10 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIO;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.localization.Localization;
+import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIO;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVision;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVision.CameraConfig;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 import frc.robot.subsystems.intake_arm.IntakeArm;
@@ -106,7 +111,7 @@ public class RobotState extends SubsystemBase {
                 localization = new Localization(
                     drive::addVisionMeasurement,
                     new LocalizationIOQuestNav("questnav"),
-                    new LocalizationIO[] {new LocalizationIO() {}});
+                    new LocalizationIOPhotonVision(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera))));
 
                 // Simulated subsystems
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
