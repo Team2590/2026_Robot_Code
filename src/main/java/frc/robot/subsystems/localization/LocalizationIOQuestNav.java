@@ -6,7 +6,9 @@ import edu.wpi.first.math.geometry.Quaternion;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.networktables.DoubleSubscriber;
 import edu.wpi.first.networktables.FloatArraySubscriber;
@@ -33,9 +35,10 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
+  private Transform2d robotToQuest = new Transform2d(0.31, 0, new Rotation2d());
 
-  private final Transform2d robotToQuest =
-      new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
+  // private final Transform2d robotToQuest =
+  //     new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -63,6 +66,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   public LocalizationIOQuestNav(String name, QuestNav questNav) {
     this.name = name;
     this.questNav = questNav;
+    
   }
 
   @Override
@@ -223,10 +227,8 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    *
    * @param newPose new robot pose
    */
-  public void resetPose(Pose2d newPose) {
-    rollingAvg.reset();
-    resetPoseOculus = getUncorrectedOculusPose();
-    resetPoseRobot = newPose;
+  public void resetPose() {
+    questNav.setPose(new Pose3d(new Translation3d(0.31, 0, 0), new Rotation3d()));
   }
 
   /**

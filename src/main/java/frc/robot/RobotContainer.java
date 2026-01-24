@@ -47,6 +47,7 @@ public class RobotContainer {
                     RobotState.getDrive())
                 .ignoringDisable(true)
         );
+    rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 

@@ -127,7 +127,7 @@ public class TunerConstantsMilano {
     private static final int kFrontLeftDriveMotorId = 56;
     private static final int kFrontLeftSteerMotorId = 7;
     private static final int kFrontLeftEncoderId = 13;
-    private static final Angle kFrontLeftEncoderOffset = Rotations.of(0.153564453125);
+    private static final Angle kFrontLeftEncoderOffset = Rotations.of(-0.46484375);
     private static final boolean kFrontLeftSteerMotorInverted = false;
     private static final boolean kFrontLeftEncoderInverted = false;
 
@@ -138,7 +138,7 @@ public class TunerConstantsMilano {
     private static final int kFrontRightDriveMotorId = 33;
     private static final int kFrontRightSteerMotorId = 0;
     private static final int kFrontRightEncoderId = 9;
-    private static final Angle kFrontRightEncoderOffset = Rotations.of(-0.093994140625);
+    private static final Angle kFrontRightEncoderOffset = Rotations.of(0.461669921875);
     private static final boolean kFrontRightSteerMotorInverted = false;
     private static final boolean kFrontRightEncoderInverted = false;
 
@@ -149,7 +149,7 @@ public class TunerConstantsMilano {
     private static final int kBackLeftDriveMotorId = 23;
     private static final int kBackLeftSteerMotorId = 50;
     private static final int kBackLeftEncoderId = 3;
-    private static final Angle kBackLeftEncoderOffset = Rotations.of(-0.158935546875);
+    private static final Angle kBackLeftEncoderOffset = Rotations.of(-0.135498046875);
     private static final boolean kBackLeftSteerMotorInverted = false;
     private static final boolean kBackLeftEncoderInverted = false;
 
@@ -160,7 +160,7 @@ public class TunerConstantsMilano {
     private static final int kBackRightDriveMotorId = 43;
     private static final int kBackRightSteerMotorId = 60;
     private static final int kBackRightEncoderId = 58;
-    private static final Angle kBackRightEncoderOffset = Rotations.of(-0.27490234375);
+    private static final Angle kBackRightEncoderOffset = Rotations.of(-0.474853515625);
     private static final boolean kBackRightSteerMotorInverted = false;
     private static final boolean kBackRightEncoderInverted = false;
 

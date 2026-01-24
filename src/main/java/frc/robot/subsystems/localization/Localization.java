@@ -65,6 +65,10 @@ public class Localization extends SubsystemBase {
     }
   }
 
+  public void resetQuestPose() {
+    questNavIO.resetPose();
+  }
+
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
     this(consumer, null, io);
   }
