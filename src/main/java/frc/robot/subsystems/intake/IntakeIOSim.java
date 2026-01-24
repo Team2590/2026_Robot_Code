@@ -1,6 +1,5 @@
 package frc.robot.subsystems.intake;
 
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
@@ -16,11 +15,6 @@ public class IntakeIOSim implements IntakeIO {
             LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
-  @Override
-  public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
-    sim.setInputVoltage(appliedVoltage);
-  }
 
   @Override
   public void updateInputs(IntakeIOInputs inputs) {

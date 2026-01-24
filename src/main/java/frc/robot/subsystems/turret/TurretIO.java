@@ -29,7 +29,4 @@ public interface TurretIO {
 
   public default void resetRotationCount() {
   };
-
-  public default void setVoltage(double volts){
-  };
 }
