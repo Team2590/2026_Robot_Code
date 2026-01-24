@@ -1,7 +1,6 @@
 package frc.robot.subsystems.hood;
 
 import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N2;
 import edu.wpi.first.math.system.LinearSystem;
@@ -31,19 +30,16 @@ public class HoodIOSim implements HoodIO {
     inputs.velocityRadsPerSec = sim.getOutput(1);
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = MotorModel.getCurrent(inputs.velocityRadsPerSec, appliedVoltage);
-  }
-
-    public void setVoltage(double volts) {
-    appliedVoltage = MathUtil.clamp(volts, -12.0, 12.0);
+    appliedVoltage = 0;
+    inputs.appliedVoltage = appliedVoltage;
+    sim.setInput(appliedVoltage);
+    
+    
   }
 
   public void resetRotationCount() {
     double currentVelocity = sim.getOutput(1);
     sim.setState(VecBuilder.fill(0,currentVelocity));
-  }
-
-  public void stop() {
-    setVoltage(0);
   }
 
   @Override
@@ -55,5 +51,10 @@ public class HoodIOSim implements HoodIO {
   @Override
   public double getPositionDegrees(){
       return Units.radiansToDegrees(sim.getOutput(0));
+  }
+
+  public void stop() {
+    appliedVoltage = 0;
+    sim.setInput(0);
   }
 }
