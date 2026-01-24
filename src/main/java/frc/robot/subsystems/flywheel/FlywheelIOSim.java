@@ -2,6 +2,7 @@ package frc.robot.subsystems.flywheel;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
@@ -11,8 +12,12 @@ public class FlywheelIOSim implements FlywheelIO {
   private final FlywheelSim sim;
   private double appliedVoltage = 0;
   private boolean closedLoop = false;
-  private PIDController pid = new PIDController(1.0, 0.0, 0.0);
+  private final SimpleMotorFeedforward ff = new SimpleMotorFeedforward(appliedVoltage, appliedVoltage);
+  private PIDController pid = new PIDController(0.0, 0.0, 0.0);
   private double targetRadsPerSec = 0.0;
+
+
+
 
   public FlywheelIOSim(double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);
@@ -27,8 +32,8 @@ public class FlywheelIOSim implements FlywheelIO {
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
-      double pidVolts = pid.calculate(sim.getAngularVelocityRadPerSec(),targetRadsPerSec);
-      double ffvolts = (targetRadsPerSec/ Units.rotationsPerMinuteToRadiansPerSecond(6000)) * 12.0;
+      double pidVolts = pid.calculate(inputs.velocityRadsPerSec,targetRadsPerSec);
+      double ffvolts = ff.calculate(targetRadsPerSec);
       appliedVoltage = MathUtil.clamp(pidVolts+ffvolts, 0, 12);
       }
     sim.setInputVoltage(appliedVoltage);
@@ -47,6 +52,8 @@ public class FlywheelIOSim implements FlywheelIO {
 
 
   public void stop() {
+    closedLoop = false;
+    appliedVoltage = 0;
     sim.setInputVoltage(0);
   }
 }
