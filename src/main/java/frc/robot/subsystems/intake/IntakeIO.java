@@ -14,11 +14,11 @@ public interface IntakeIO {
     public double tempCelsius = 0.0;
   }
 
-  public default void stop() {};
+  public void stop();
 
-  public default void setVoltage(double voltage) {};
+  public void setVoltage(double voltage);
 
-  public default void updateInputs(IntakeIOInputs io) {};
+  public void updateInputs(IntakeIOInputs io);
 
-  public default void resetRotationCount() {};
+  public void resetRotationCount();
 }

@@ -14,19 +14,13 @@ public interface TurretIO {
     public double tempCelsius = 0.0;
   }
 
-  public default void stop() {
-  };
+  public void stop();
 
-  public default void setPositionDegrees(double positionDegrees) {
-  };
+  public void setPositionDegrees(double positionDegrees);
 
-  public default double getPositionDegrees() {
-    return 0;
-  };
+  public double getPositionDegrees();
 
-  public default void updateInputs(TurretIOInputs inputs) {
-  };
+  public void updateInputs(TurretIOInputs inputs);
 
-  public default void resetRotationCount() {
-  };
+  public void resetRotationCount();
 }

@@ -14,13 +14,13 @@ public interface IntakeArmIO {
     public double tempCelsius = 0.0;
   }
 
-  public default void stop() {};
+  public void stop();
 
-  public default void setVoltage(double voltage) {};
+  public void setVoltage(double voltage);
 
-  public default void setPosition(double positionRotations) {};
+  public void setPosition(double positionRotations);
 
-  public default void updateInputs(IntakeArmIOInputs io) {};
+  public void updateInputs(IntakeArmIOInputs io);
 
-  public default void resetRotationCount() {};
+  public void resetRotationCount();
 }
