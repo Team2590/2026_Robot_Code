@@ -13,9 +13,9 @@ public interface SpindexerIO {
     public double tempCelsius = 0.0;
   }
 
-  public void stop();
+  public default void stop() {};
 
-  public void setVoltage(double voltage);
+  public default void setVoltage(double voltage) {};
 
-  public void updateInputs(SpindexerIOInputs io);
+  public default void updateInputs(SpindexerIOInputs io) {};
 }
