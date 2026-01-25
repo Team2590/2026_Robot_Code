@@ -4,15 +4,15 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
-import frc.robot.generated.TunerConstantsWrapper;
 import lombok.Getter;
 
 public class RobotContainer {
-  
   @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(0);
   @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
@@ -25,6 +25,16 @@ public class RobotContainer {
     leftJoystick.button(2).onTrue(RobotState.getFlywheel().runFlywheelRPM(3000));
     leftJoystick.button(3).onTrue(RobotState.getFlywheel().runFlywheelRPM(0));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
+    rightJoystick.button(5)
+        .onTrue(
+            Commands.runOnce(
+                    () ->
+                        RobotState.getDrive().setPose(
+                            new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
+                    RobotState.getDrive())
+                .ignoringDisable(true)
+        );
+    rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
