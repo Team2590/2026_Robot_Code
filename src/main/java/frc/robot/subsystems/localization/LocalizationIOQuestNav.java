@@ -35,9 +35,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
   private Transform2d robotToQuest = new Transform2d(0.31, 0, new Rotation2d());
-
-  // private final Transform2d robotToQuest =
-  //     new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -87,45 +84,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       List<PoseObservation> observations = new ArrayList<>();
       double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
 
-      // QuestNav only provides robot pose directly, not camera pose.
-      // We will assume a dummy camera pose and then convert it to robot pose later
-      // The current Vision.java converts from camera to robot pose,
-      // so we will provide robot pose as camera pose here and adjust Vision.java to handle it.
-      // Alternatively, we could convert QuestNav's robot pose to a dummy camera pose using
-      // robotToCamera transform, but that might be more complex.
-
-      // For now, let's just pass the robot pose directly as the observation pose
-      // and update the Vision subsystem to handle it.
-
-      // A simple solution is to return the robot's pose directly as the observation.pose,
-      // and ensure the Vision subsystem uses this directly as a robot pose, not a camera pose.
-      // This means we might need to modify Vision.java to have a specific path for QuestNav
-      // observations that are already in robot frame.
-
-      // Another way: create a dummy Transform3d that represents a "camera" at the robot's center,
-      // facing forward, and then apply that transform to QuestNav's robot pose to get a "camera"
-      // pose.
-      // This keeps the Vision subsystem's logic more consistent.
-
-      // Let's use the second approach to keep Vision.java generic.
-      // Assuming a dummy camera at (0,0,0) with no rotation relative to the robot.
-      // This means QuestNav's robot pose IS the "camera" pose from QuestNav's perspective.
-      // Vision.java will then subtract robotToCamera transform.
-
-      // So, the pose returned by getRobotPose() is effectively the origin of the "QuestNav camera".
-      // We need to apply the robotToCamera transform in reverse to get the robot pose.
-      // The Vision subsystem's consumer expects a robot pose, so QuestNav.getRobotPose() is
-      // directly usable.
-
-      // Let's simplify and directly provide QuestNav's robot pose as a Pose3d observation.
-      // This implies that Vision.java should treat QuestNav observations as *robot poses*, not
-      // *camera poses*.
-      // We'll need a way to distinguish this.
-
-      // Okay, looking at the Vision.java again, it uses `observation.type() ==
-      // PoseObservationType.QUESTNAV`.
-      // This means QuestNav observations are treated differently. So we can directly pass robot
-      // pose.
       Pose3d robotPose3d =
           new Pose3d(
               getRobotPose().getX(),
@@ -184,11 +142,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    * @return true if the Quest is connected
    */
   public boolean isConnected() {
-    // System.out.println("FPGATime: " + RobotController.getFPGATime());
-    // System.out.println("Last Change: " + questBatteryPercent.getLastChange());
-    // System.out.println(
-    //     "Diff: " + (RobotController.getFPGATime() - questBatteryPercent.getLastChange()) /
-    // 1000.0);
     return ((RobotController.getFPGATime() - questBatteryPercent.getLastChange()) / 1000.0) < 30.0;
   }
 
