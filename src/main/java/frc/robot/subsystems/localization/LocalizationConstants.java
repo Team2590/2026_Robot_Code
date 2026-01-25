@@ -47,6 +47,14 @@ public class LocalizationConstants {
           Units.inchesToMeters(0),
           new Rotation3d(0, Math.toRadians(0), Math.toRadians(0)));
 
+  // Robot to quest transforms
+  public static Transform3d robotToQuest =
+      new Transform3d(
+          0.31,
+          0,
+          0,
+          new Rotation3d(0, 0, 0));
+
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.2;
   public static double maxZError = 0.75;

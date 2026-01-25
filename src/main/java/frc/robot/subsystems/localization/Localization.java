@@ -20,6 +20,7 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -69,6 +70,14 @@ public class Localization extends SubsystemBase {
     questNavIO.resetPose();
   }
 
+  public void setQuestPose(Pose3d pose) {
+    questNavIO.resetPose(pose);
+  }
+
+  public LocalizationIOQuestNav getQuestNavIO() {
+    return questNavIO;
+  }
+
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
     this(consumer, null, io);
   }
@@ -76,8 +85,14 @@ public class Localization extends SubsystemBase {
   @Override
   public void periodic() {
     // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
-    if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
-      RobotState.getDrive().setPose(new Pose2d());
+    if (DriverStation.isDSAttached()) {
+      if(DriverStation.isDisabled()){
+        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+        LocalizationConstants.cameraStdDevFactors = new double[] {0.00001};
+      } else {
+        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+        LocalizationConstants.cameraStdDevFactors = new double[] {1000000};
+      }
     }
 
     // Initialize logging values
@@ -85,8 +100,11 @@ public class Localization extends SubsystemBase {
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[1]);
-    Logger.recordOutput("Vision/questActive", inputs[1].connected);
+    questNavIO.updateInputs(inputs[inputs.length-1]);
+    Logger.recordOutput("Localization/questActive", inputs[inputs.length-1].connected);
+
+    LocalizationIO.PoseObservation bestObservation = null;
+    double minStdDevFactor = Double.MAX_VALUE;
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
@@ -135,11 +153,15 @@ public class Localization extends SubsystemBase {
           continue;
         }
 
-        // If QuestNav observation, directly update odometry
+
         // For other vision observations (e.g., PhotonVision), calculate standard deviations and
         // send as corrections
         double stdDevFactor =
             Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
+          minStdDevFactor = stdDevFactor;
+          bestObservation = observation;
+        }
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
         if (observation.type() == PoseObservationType.MEGATAG_2) {
@@ -164,7 +186,7 @@ public class Localization extends SubsystemBase {
 
       // Log camera datadata
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+          "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
           robotPoses.toArray(new Pose3d[robotPoses.size()]));
 
       allTagPoses.addAll(tagPoses);
@@ -175,7 +197,15 @@ public class Localization extends SubsystemBase {
 
     // Log summary data
     Logger.recordOutput(
-        "Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+        "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+
+    if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
+      if (questNavIO != null && questNavIO.isConnected() && bestObservation != null) {
+        Pose3d robotPose3d = bestObservation.pose();
+        Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest.inverse());
+        setQuestPose(questPose3d);
+      }
+    }
   }
 
   @FunctionalInterface
@@ -184,7 +214,5 @@ public class Localization extends SubsystemBase {
         Pose2d visionRobotPoseMeters,
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
-
-    // public void updateOdometryFromQuestNav(Pose2d questNavPose, double timestampSeconds);
   }
 }

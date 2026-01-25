@@ -28,14 +28,14 @@ import org.littletonrobotics.junction.Logger;
 public class LocalizationIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
-  // Pose of the Quest when the pose was reset
-  private Pose2d resetPoseOculus = new Pose2d();
-  // Pose of the robot when the pose was reset
-  private Pose2d resetPoseRobot = new Pose2d();
 
   private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
-  private Transform2d robotToQuest = new Transform2d(0.31, 0, new Rotation2d());
+  private Transform2d robotToQuest2d = new Transform2d(
+    LocalizationConstants.robotToQuest.getX(),
+    LocalizationConstants.robotToQuest.getY(),
+    new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
+  );
 
   // private final Transform2d robotToQuest =
   //     new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
@@ -79,11 +79,11 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
         questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
-        robotPose = questPose.transformBy(robotToQuest.inverse());
+        robotPose = questPose.transformBy(robotToQuest2d.inverse());
       }
 
-      Logger.recordOutput("Vision/questPose", getQuestPose());
-      Logger.recordOutput("Vision/robotPose", getRobotPose());
+      Logger.recordOutput("Localization/questPose", getQuestPose());
+      Logger.recordOutput("Localization/robotPoseViaQuest", getRobotPose());
 
       List<PoseObservation> observations = new ArrayList<>();
       double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
@@ -228,7 +228,11 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    * @param newPose new robot pose
    */
   public void resetPose() {
-    questNav.setPose(new Pose3d(new Translation3d(0.31, 0, 0), new Rotation3d()));
+    questNav.setPose(new Pose3d().plus(LocalizationConstants.robotToQuest));
+  }
+
+  public void resetPose(Pose3d pose){
+    questNav.setPose(pose.plus(LocalizationConstants.robotToQuest));
   }
 
   /**
