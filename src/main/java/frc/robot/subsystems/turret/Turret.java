@@ -26,7 +26,7 @@ public class Turret extends SubsystemBase {
   }
 
   public double getPositionDegrees() {
-    return Units.radiansToDegrees(inputs.positionRads);
+    return inputs.positionDegrees;
   }
 
   public Rotation3d getTurretRotation3d() {
