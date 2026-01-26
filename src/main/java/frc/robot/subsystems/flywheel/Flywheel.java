@@ -2,7 +2,6 @@ package frc.robot.subsystems.flywheel;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -27,7 +26,7 @@ public class Flywheel extends SubsystemBase {
   }
 
   public double getRPM(){
-    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRPM);
+    return inputs.velocityRPM;
   }
 }
 

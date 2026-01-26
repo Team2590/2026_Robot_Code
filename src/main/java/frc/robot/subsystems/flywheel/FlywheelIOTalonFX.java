@@ -102,7 +102,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
         BaseStatusSignal.refreshAll(
                 position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
-    inputs.velocityRPM = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+    inputs.velocityRPM = (velocity.getValueAsDouble() / reduction)*60;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
