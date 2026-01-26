@@ -27,7 +27,7 @@ public class Flywheel extends SubsystemBase {
   }
 
   public double getRPM(){
-    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRadsPerSec);
+    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRPM);
   }
 }
 
