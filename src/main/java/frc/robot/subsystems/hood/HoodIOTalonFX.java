@@ -99,8 +99,8 @@ public class HoodIOTalonFX implements HoodIO {
         BaseStatusSignal.refreshAll(
                 position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
-    inputs.positionRads = Units.rotationsToRadians(position.getValueAsDouble()) / reduction;
-    inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+    inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    inputs.velocityRadsPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
@@ -122,7 +122,7 @@ public class HoodIOTalonFX implements HoodIO {
       MotionMagicVoltage mmv = new MotionMagicVoltage(0);
       talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
   }
-
+  @Override
   public double getPositionDegrees(){
       return (Units.rotationsToDegrees(talon.getPosition().getValueAsDouble()) / reduction);
   }
