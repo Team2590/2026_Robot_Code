@@ -92,8 +92,8 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.connected = BaseStatusSignal.refreshAll(
         position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
         .isOK();
-    inputs.positionRads = Units.rotationsToRadians(position.getValueAsDouble()) / reduction;
-    inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+    inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();

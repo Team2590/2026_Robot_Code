@@ -6,27 +6,21 @@ public interface TurretIO {
   @AutoLog
   static class TurretIOInputs {
     public boolean connected = false;
-    public double positionRads = 0.0;
-    public double velocityRadsPerSec = 0.0;
+    public double positionDegrees = 0.0;
+    public double velocityDegreesPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
   }
 
-  public default void stop() {
-  };
+  public void stop();
 
-  public default void setPositionDegrees(double positionDegrees) {
-  };
+  public void setPositionDegrees(double positionDegrees);
 
-  public default double getPositionDegrees() {
-    return 0;
-  };
+  public double getPositionDegrees();
 
-  public default void updateInputs(TurretIOInputs inputs) {
-  };
+  public void updateInputs(TurretIOInputs inputs);
 
-  public default void resetRotationCount() {
-  };
+  public void resetRotationCount();
 }
