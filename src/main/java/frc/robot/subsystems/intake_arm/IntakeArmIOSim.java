@@ -2,29 +2,19 @@ package frc.robot.subsystems.intake_arm;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
-// import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-// import edu.wpi.first.wpilibj.simulation.FlywheelSim;
-import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 import frc.robot.Constants;
 
 public class IntakeArmIOSim implements IntakeArmIO {
-  private final SingleJointedArmSim sim;
+  private final DCMotorSim sim;
   private double appliedVoltage = 0;
 
-  public IntakeArmIOSim(double reduction, double inertia) {
-    sim = new SingleJointedArmSim(
-      DCMotor.getKrakenX60(1),
-      reduction,
-      inertia,
-      Units.inchesToMeters(20),
-      Units.degreesToRadians(-90),
-      Units.degreesToRadians(90),
-      true,
-      Units.degreesToRadians(-90)
-    );
-
-
+  public IntakeArmIOSim(DCMotor motorModel, double reduction, double inertia) {
+    sim =
+        new DCMotorSim(
+            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
   @Override
@@ -37,14 +27,14 @@ public class IntakeArmIOSim implements IntakeArmIO {
   public void updateInputs(IntakeArmIOInputs inputs) {
     inputs.connected = true;
     sim.update(Constants.SIM_UPDATE_PERIOD);
-    inputs.positionRads = sim.getAngleRads();
-    inputs.velocityRadsPerSec = sim.getVelocityRadPerSec();
+    inputs.positionRads = sim.getAngularPositionRad();
+    inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
 
   public void resetRotationCount() {
-    sim.setState(0,0);
+    sim.setAngle(0);
   }
 
   public void stop() {
