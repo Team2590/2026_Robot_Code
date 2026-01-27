@@ -6,8 +6,8 @@ public interface IntakeArmIO {
   @AutoLog
   public static class IntakeArmIOInputs {
     public boolean connected = false;
-    public double positionRads = 0.0;
-    public double velocityRadsPerSec = 0.0;
+    public double positionDegrees = 0.0;
+    public double velocityDegreesPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
@@ -18,7 +18,7 @@ public interface IntakeArmIO {
 
   public void setVoltage(double voltage);
 
-  public void setPosition(double positionRotations);
+  public void setPosition(double positionDegrees);
 
   public void updateInputs(IntakeArmIOInputs io);
 

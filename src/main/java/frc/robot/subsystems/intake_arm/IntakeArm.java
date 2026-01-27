@@ -2,6 +2,8 @@ package frc.robot.subsystems.intake_arm;
 
 import org.littletonrobotics.junction.Logger;
 
+import com.ctre.phoenix6.controls.PositionDutyCycle;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -34,11 +36,13 @@ public class IntakeArm extends SubsystemBase {
         .withName("Run IntakeArm1 Voltage");
   }
 
-  public Command setIntakeArm0Position(double position) {
-    return runOnce(() -> intakeArmIO0.setPosition(position));
+  public Command setIntakeArm0Position(double positionDegrees) {
+    return runOnce(() -> intakeArmIO0.setPosition(positionDegrees))
+        .withName("Set IntakeArm0 Position (deg)");
   }
 
-  public Command setIntakeArm1Position(double position) {
-    return runOnce(() -> intakeArmIO1.setPosition(position));
+  public Command setIntakeArm1Position(double positionDegrees) {
+    return runOnce(() -> intakeArmIO1.setPosition(positionDegrees))
+        .withName("Set IntakeArm1 Position (deg)");
   }
 }

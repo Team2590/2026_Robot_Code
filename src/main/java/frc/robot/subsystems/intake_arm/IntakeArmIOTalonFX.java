@@ -84,8 +84,8 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.connected = BaseStatusSignal.refreshAll(
                 positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
                 .isOK();
-        inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
-        inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
+        inputs.positionDegrees = Units.rotationsToDegrees(positionRotations.getValueAsDouble()) / reduction;
+        inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocityRoPS.getValueAsDouble()) / reduction;
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
         inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
@@ -93,9 +93,9 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     }
 
     @Override
-    public void setPosition(double positionRotations) {
+    public void setPosition(double positionDegrees) {
         MotionMagicDutyCycle request = new MotionMagicDutyCycle(0);
-        leader.setControl(request.withPosition(positionRotations));
+        leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)));
     }
 
     @Override
