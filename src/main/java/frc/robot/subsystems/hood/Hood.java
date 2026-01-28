@@ -12,7 +12,6 @@ public class Hood extends SubsystemBase {
   public Hood(HoodIO io) {
     this.io = io;
   }
-double hoodPositionDeg = inputs.positionDegrees;
 
   @Override
   public void periodic() {

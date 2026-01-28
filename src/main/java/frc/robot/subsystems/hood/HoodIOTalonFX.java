@@ -100,7 +100,7 @@ public class HoodIOTalonFX implements HoodIO {
                 position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
     inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
-    inputs.velocityRadsPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
+    inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
