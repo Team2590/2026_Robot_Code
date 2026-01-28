@@ -19,7 +19,8 @@ public class HoodIOSim implements HoodIO {
   public void updateInputs(HoodIOInputs inputs) {
     inputs.connected = true;
     sim.update(0.25);
-    inputs.positionDegrees=Units.radiansToDegrees(sim.getAngularVelocityRadPerSec()); 
+    inputs.positionDegrees=Units.radiansToDegrees(sim.getAngularPositionRad()); 
+    inputs.velocityDegreesPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
