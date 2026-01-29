@@ -16,7 +16,7 @@ public class LocalizationConstants {
   public static AprilTagFieldLayout aprilTagLayout =
       AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
-  public static final String PHOTON_TEST_CAMERA = "1mp_arducam_device_7";
+  public static final String PHOTON_TEST_CAMERA_NAME = "1mp_arducam_device_7";
 
   // Robot to camera transforms
   public static Transform3d robotToPhotonTestCamera =
