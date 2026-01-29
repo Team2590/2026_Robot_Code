@@ -10,16 +10,6 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
-import frc.robot.generated.TunerConstantsWrapper;
-import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.drive.GyroIO;
-import frc.robot.subsystems.drive.GyroIOPigeon2;
-import frc.robot.subsystems.drive.ModuleIOSim;
-import frc.robot.subsystems.drive.ModuleIOTalonFX;
-import frc.robot.subsystems.intake.Intake;
-import frc.robot.subsystems.intake.IntakeIOSim;
-import frc.robot.subsystems.localization.Localization;
-import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -32,8 +22,6 @@ public class RobotContainer {
 
   public static void configureBindings() {
     leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
-    leftJoystick.button(2).onTrue(RobotState.getFlywheel().runFlywheelRPM(3000));
-    leftJoystick.button(3).onTrue(RobotState.getFlywheel().runFlywheelRPM(0));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     rightJoystick.button(5)
         .onTrue(

@@ -1,16 +1,3 @@
-// Copyright 2021-2025 FRC 6328
-// http://github.com/Mechanical-Advantage
-//
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// version 3 as published by the Free Software Foundation or
-// available in the root directory of this project.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-
 package frc.robot.subsystems.localization;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
@@ -29,15 +16,7 @@ public class LocalizationConstants {
   public static AprilTagFieldLayout aprilTagLayout =
       AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
-  // static {
-  //   try {
-  //     aprilTagLayout = new AprilTagFieldLayout("../../generated/commonsFieldCal3-11-2025.json");
-  //   } catch (IOException e) {
-  //     aprilTagLayout = AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
-  //   }
-  // }
-
-  public static final String PHOTON_TEST_CAMERA_NAME = "1mp_arducam_device_7";
+  public static final String PHOTON_TEST_CAMERA = "1mp_arducam_device_7";
 
   // Robot to camera transforms
   public static Transform3d robotToPhotonTestCamera =
