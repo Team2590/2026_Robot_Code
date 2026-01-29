@@ -79,6 +79,17 @@ public class Drive extends SubsystemBase {
   public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler =
       new LoggedTunableNumber("DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
 
+  public static LoggedTunableNumber xControllerP =
+      new LoggedTunableNumber(
+          "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.XController.kP);
+  public static LoggedTunableNumber yControllerP =
+      new LoggedTunableNumber(
+          "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.YController.kP);
+  public static LoggedTunableNumber ThetaConstrollerP =
+      new LoggedTunableNumber(
+          "DriveToPoseStraight/thetaConstrollerP",
+          Constants.DriveToPoseStraight.ThetaController.kP);
+
   public Drive(
       GyroIO gyroIO,
       ModuleIO flModuleIO,
