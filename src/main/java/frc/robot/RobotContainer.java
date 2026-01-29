@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
+import frc.robot.commands.DriveCommands;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -34,6 +35,7 @@ public class RobotContainer {
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
+    rightJoystick.button(2).onTrue(DriveCommands.driveToPoseStraight(RobotState.getDrive(), () -> new Pose2d()));
   }
 
   public Command getAutonomousCommand() {
