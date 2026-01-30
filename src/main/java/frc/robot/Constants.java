@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
+
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.RobotBase;
 
@@ -55,25 +56,25 @@ public final class Constants {
 
   public static class DriveToPoseStraight {
 
-    public static double maxVelocityMPS = 3;
-    public static double maxAngularVelocityRadPerSec = 6;
+    public static double maxVelocityMPS = 4.5;
+    public static double maxAngularVelocityRadPerSec = 8;
 
     public static class XController {
-      public static double kP = 2.25;
+      public static double kP = 4.0;
       public static double kD = 0;
-      public static double tolerance = 0.01; // ~.4 inches
+      public static double tolerance = 0.02;
     }
 
     public static class YController {
-      public static double kP = 2.25;
+      public static double kP = 4.0;
       public static double kD = 0;
-      public static double tolerance = 0.01;
+      public static double tolerance = 0.02;
     }
 
     public static class ThetaController {
-      public static double kP = 3.5;
+      public static double kP = 5.0;
       public static double kD = 0;
-      public static double tolerance = Units.degreesToRadians(1.0);
+      public static double tolerance = Units.degreesToRadians(2.0);
     }
   }
 }

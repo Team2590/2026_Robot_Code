@@ -28,11 +28,11 @@ public class PrahasDriveToPose extends Command {
 
         var constraints = new TrapezoidProfile.Constraints(
                 Constants.DriveToPoseStraight.maxVelocityMPS,
-                Constants.DriveToPoseStraight.maxVelocityMPS * 2.0);
+                Constants.DriveToPoseStraight.maxVelocityMPS * 3.0);
 
         var thetaConstraints = new TrapezoidProfile.Constraints(
                 Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
-                Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 2.0);
+                Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 3.0);
 
         this.xController = new ProfiledPIDController(
                 Constants.DriveToPoseStraight.XController.kP, 0, Constants.DriveToPoseStraight.XController.kD,
@@ -115,6 +115,15 @@ public class PrahasDriveToPose extends Command {
             xOutput = 0;
             yOutput = 0;
             thetaOutput = 0;
+        } else {
+            double minLinearVel = 0.15;
+            double minAngularVel = 0.3;
+            if (Math.abs(xOutput) > 0.01 && Math.abs(xOutput) < minLinearVel)
+                xOutput = Math.copySign(minLinearVel, xOutput);
+            if (Math.abs(yOutput) > 0.01 && Math.abs(yOutput) < minLinearVel)
+                yOutput = Math.copySign(minLinearVel, yOutput);
+            if (Math.abs(thetaOutput) > 0.01 && Math.abs(thetaOutput) < minAngularVel)
+                thetaOutput = Math.copySign(minAngularVel, thetaOutput);
         }
 
         drive.runVelocity(
