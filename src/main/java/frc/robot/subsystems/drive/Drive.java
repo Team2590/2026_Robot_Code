@@ -13,6 +13,11 @@
 
 package frc.robot.subsystems.drive;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+
 import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.hal.FRCNetComm.tInstances;
@@ -63,32 +68,29 @@ public class Drive extends SubsystemBase {
   private Rotation2d rawGyroRotation = new Rotation2d();
   private SwerveModulePosition[] lastModulePositions = // For delta tracking
       new SwerveModulePosition[] {
-        new SwerveModulePosition(),
-        new SwerveModulePosition(),
-        new SwerveModulePosition(),
-        new SwerveModulePosition()
+          new SwerveModulePosition(),
+          new SwerveModulePosition(),
+          new SwerveModulePosition(),
+          new SwerveModulePosition()
       };
   private SwerveDrivePoseEstimator poseEstimator;
 
-  public static LoggedTunableNumber maxVelocityMPSScaler =
-      new LoggedTunableNumber("DriveToPoseConstaints/maxVelocityMPSScaler", .5);
-  public static LoggedTunableNumber maxAccelerationMPSSqScaler =
-      new LoggedTunableNumber("DriveToPoseConstaints/maxAccelerationMPSSqScaler", .5);
-  public static LoggedTunableNumber maxAngularVelocityRadPerSecScaler =
-      new LoggedTunableNumber("DriveToPoseConstaints/maxAngularVelocityRadPerSecScaler", .5);
-  public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler =
-      new LoggedTunableNumber("DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
+  public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
+      "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
+  public static LoggedTunableNumber maxAccelerationMPSSqScaler = new LoggedTunableNumber(
+      "DriveToPoseConstaints/maxAccelerationMPSSqScaler", .5);
+  public static LoggedTunableNumber maxAngularVelocityRadPerSecScaler = new LoggedTunableNumber(
+      "DriveToPoseConstaints/maxAngularVelocityRadPerSecScaler", .5);
+  public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler = new LoggedTunableNumber(
+      "DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
 
-  public static LoggedTunableNumber xControllerP =
-      new LoggedTunableNumber(
-          "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.XController.kP);
-  public static LoggedTunableNumber yControllerP =
-      new LoggedTunableNumber(
-          "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.YController.kP);
-  public static LoggedTunableNumber ThetaConstrollerP =
-      new LoggedTunableNumber(
-          "DriveToPoseStraight/thetaConstrollerP",
-          Constants.DriveToPoseStraight.ThetaController.kP);
+  public static LoggedTunableNumber xControllerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.XController.kP);
+  public static LoggedTunableNumber yControllerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.YController.kP);
+  public static LoggedTunableNumber ThetaConstrollerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/thetaConstrollerP",
+      Constants.DriveToPoseStraight.ThetaController.kP);
 
   public Drive(
       GyroIO gyroIO,
@@ -107,24 +109,45 @@ public class Drive extends SubsystemBase {
     // Usage reporting for swerve template
     HAL.report(tResourceType.kResourceType_RobotDrive, tInstances.kRobotDriveSwerve_AdvantageKit);
     kinematics = new SwerveDriveKinematics(getModuleTranslations());
-    poseEstimator =
-        new SwerveDrivePoseEstimator(
-            kinematics, rawGyroRotation, lastModulePositions, new Pose2d());
+    poseEstimator = new SwerveDrivePoseEstimator(
+        kinematics, rawGyroRotation, lastModulePositions, new Pose2d());
 
     // Start odometry thread
     PhoenixOdometryThread.getInstance().start();
 
     // Configure SysId
-    sysId =
-        new SysIdRoutine(
-            new SysIdRoutine.Config(
-                null,
-                null,
-                null,
-                (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
-            new SysIdRoutine.Mechanism(
-                (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
+    sysId = new SysIdRoutine(
+        new SysIdRoutine.Config(
+            null,
+            null,
+            null,
+            (state) -> Logger.recordOutput("Drive/SysIdState", state.toString())),
+        new SysIdRoutine.Mechanism(
+            (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
 
+    // Configure AutoBuilder for PathPlanner
+    try {
+      RobotConfig config = RobotConfig.fromGUISettings();
+      AutoBuilder.configure(
+          this::getPose,
+          this::setPose,
+          this::getChassisSpeeds,
+          this::runVelocity,
+          new PPHolonomicDriveController(
+              new PIDConstants(5.0, 0.0, 0.0),
+              new PIDConstants(5.0, 0.0, 0.0)),
+          config,
+          () -> {
+            var alliance = DriverStation.getAlliance();
+            if (alliance.isPresent()) {
+              return alliance.get() == DriverStation.Alliance.Red;
+            }
+            return false;
+          },
+          this);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
   }
 
   @Override
@@ -150,8 +173,7 @@ public class Drive extends SubsystemBase {
     }
 
     // Update odometry
-    double[] sampleTimestamps =
-        modules[0].getOdometryTimestamps(); // All signals are sampled together
+    double[] sampleTimestamps = modules[0].getOdometryTimestamps(); // All signals are sampled together
     int sampleCount = sampleTimestamps.length;
     for (int i = 0; i < sampleCount; i++) {
       // Read wheel positions and deltas from each module
@@ -159,11 +181,10 @@ public class Drive extends SubsystemBase {
       SwerveModulePosition[] moduleDeltas = new SwerveModulePosition[4];
       for (int moduleIndex = 0; moduleIndex < 4; moduleIndex++) {
         modulePositions[moduleIndex] = modules[moduleIndex].getOdometryPositions()[i];
-        moduleDeltas[moduleIndex] =
-            new SwerveModulePosition(
-                modulePositions[moduleIndex].distanceMeters
-                    - lastModulePositions[moduleIndex].distanceMeters,
-                modulePositions[moduleIndex].angle);
+        moduleDeltas[moduleIndex] = new SwerveModulePosition(
+            modulePositions[moduleIndex].distanceMeters
+                - lastModulePositions[moduleIndex].distanceMeters,
+            modulePositions[moduleIndex].angle);
         lastModulePositions[moduleIndex] = modulePositions[moduleIndex];
       }
 
@@ -219,8 +240,10 @@ public class Drive extends SubsystemBase {
   }
 
   /**
-   * Stops the drive and turns the modules to an X arrangement to resist movement. The modules will
-   * return to their normal orientations the next time a nonzero velocity is requested.
+   * Stops the drive and turns the modules to an X arrangement to resist movement.
+   * The modules will
+   * return to their normal orientations the next time a nonzero velocity is
+   * requested.
    */
   public void stopWithX() {
     Rotation2d[] headings = new Rotation2d[4];
@@ -243,7 +266,10 @@ public class Drive extends SubsystemBase {
     return run(() -> runCharacterization(0.0)).withTimeout(1.0).andThen(sysId.dynamic(direction));
   }
 
-  /** Returns the module states (turn angles and drive velocities) for all of the modules. */
+  /**
+   * Returns the module states (turn angles and drive velocities) for all of the
+   * modules.
+   */
   @AutoLogOutput(key = "SwerveStates/Measured")
   private SwerveModuleState[] getModuleStates() {
     SwerveModuleState[] states = new SwerveModuleState[4];
@@ -253,7 +279,10 @@ public class Drive extends SubsystemBase {
     return states;
   }
 
-  /** Returns the module positions (turn angles and drive positions) for all of the modules. */
+  /**
+   * Returns the module positions (turn angles and drive positions) for all of the
+   * modules.
+   */
   private SwerveModulePosition[] getModulePositions() {
     SwerveModulePosition[] states = new SwerveModulePosition[4];
     for (int i = 0; i < 4; i++) {
@@ -277,7 +306,10 @@ public class Drive extends SubsystemBase {
     return values;
   }
 
-  /** Returns the average velocity of the modules in rotations/sec (Phoenix native units). */
+  /**
+   * Returns the average velocity of the modules in rotations/sec (Phoenix native
+   * units).
+   */
   public double getFFCharacterizationVelocity() {
     double output = 0.0;
     for (int i = 0; i < 4; i++) {
@@ -316,7 +348,6 @@ public class Drive extends SubsystemBase {
     return constantsWrapper.kSpeedAt12Volts.in(MetersPerSecond);
   }
 
-
   /** Returns the maximum angular speed in radians per sec. */
   public double getMaxAngularSpeedRadPerSec() {
     return getMaxLinearSpeedMetersPerSec() / constantsWrapper.getDriveBaseRadius();
@@ -325,11 +356,11 @@ public class Drive extends SubsystemBase {
   /** Returns an array of module translations. */
   public static Translation2d[] getModuleTranslations() {
     return new Translation2d[] {
-      new Translation2d(constantsWrapper.FrontLeft.LocationX, constantsWrapper.FrontLeft.LocationY),
-      new Translation2d(
-          constantsWrapper.FrontRight.LocationX, constantsWrapper.FrontRight.LocationY),
-      new Translation2d(constantsWrapper.BackLeft.LocationX, constantsWrapper.BackLeft.LocationY),
-      new Translation2d(constantsWrapper.BackRight.LocationX, constantsWrapper.BackRight.LocationY)
+        new Translation2d(constantsWrapper.FrontLeft.LocationX, constantsWrapper.FrontLeft.LocationY),
+        new Translation2d(
+            constantsWrapper.FrontRight.LocationX, constantsWrapper.FrontRight.LocationY),
+        new Translation2d(constantsWrapper.BackLeft.LocationX, constantsWrapper.BackLeft.LocationY),
+        new Translation2d(constantsWrapper.BackRight.LocationX, constantsWrapper.BackRight.LocationY)
     };
   }
 }
