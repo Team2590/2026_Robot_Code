@@ -122,8 +122,4 @@ public class HoodIOTalonFX implements HoodIO {
       MotionMagicVoltage mmv = new MotionMagicVoltage(0);
       talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
   }
-  @Override
-  public double getPositionDegrees(){
-      return (Units.rotationsToDegrees(talon.getPosition().getValueAsDouble()) / reduction);
-  }
 }

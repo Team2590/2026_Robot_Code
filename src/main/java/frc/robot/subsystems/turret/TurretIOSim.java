@@ -26,11 +26,6 @@ public class TurretIOSim implements TurretIO {
   }
 
   @Override
-  public double getPositionDegrees() {
-    return Units.radiansToDegrees(sim.getAngularPositionRad());
-  }
-
-  @Override
   public void updateInputs(TurretIOInputs inputs) {
     inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());

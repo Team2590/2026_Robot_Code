@@ -18,8 +18,6 @@ public interface TurretIO {
 
   public void setPositionDegrees(double positionDegrees);
 
-  public double getPositionDegrees();
-
   public void updateInputs(TurretIOInputs inputs);
 
   public void resetRotationCount();

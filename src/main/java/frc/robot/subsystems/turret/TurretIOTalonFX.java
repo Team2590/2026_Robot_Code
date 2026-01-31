@@ -115,9 +115,4 @@ public class TurretIOTalonFX implements TurretIO {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
     talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
   }
-
-  @Override
-  public double getPositionDegrees() {
-    return Units.rotationsToDegrees(talon.getPosition().getValueAsDouble()) / reduction;
-  }
 }

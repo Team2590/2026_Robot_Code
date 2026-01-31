@@ -21,6 +21,4 @@ public interface HoodIO {
   public void resetRotationCount();
 
   public void setPositionDegrees(double degrees);
-
-  public double getPositionDegrees();
 }
