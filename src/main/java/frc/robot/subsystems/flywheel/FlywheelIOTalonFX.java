@@ -48,6 +48,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
   private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
+  private double targetRPM; 
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
@@ -107,10 +108,12 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.targetRPM = this.targetRPM;
   }
 
   public void setRPM(double rpm){
     leader.setControl(new MotionMagicVelocityVoltage(Units.rotationsPerMinuteToRadiansPerSecond(rpm)*reduction));
+    this.targetRPM = rpm;
   }
 
   @Override
