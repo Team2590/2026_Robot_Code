@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 public class TurretIOSim implements TurretIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
+  private double targetDegrees = 0;
 
   public TurretIOSim(DCMotor motorModel, double reduction, double inertia) {
     sim = new DCMotorSim(
@@ -38,6 +39,7 @@ public class TurretIOSim implements TurretIO {
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
     inputs.tempCelsius = 25.0; // assume room temp for simulation
+    inputs.targetDegrees = targetDegrees;
   }
 
   @Override
