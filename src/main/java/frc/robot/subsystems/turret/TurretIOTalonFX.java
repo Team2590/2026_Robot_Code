@@ -24,7 +24,7 @@ public class TurretIOTalonFX implements TurretIO {
   private final TalonFXConfiguration cfg;
   private double reduction;
   private StatusSignal<Angle> position;
-  private StatusSignal<Angle> targetDegrees;
+  private double targetDegrees;
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
@@ -99,7 +99,7 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.targetDegrees = targetDegrees.getValueAsDouble();
+    inputs.targetDegrees = this.targetDegrees;
   }
 
   @Override
@@ -116,6 +116,7 @@ public class TurretIOTalonFX implements TurretIO {
   public void setPositionDegrees(double positionDegrees) {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
     talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+    this.targetDegrees = positionDegrees;
   }
 
   @Override
