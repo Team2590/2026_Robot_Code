@@ -81,6 +81,10 @@ public class RobotState extends SubsystemBase {
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+                localization = new Localization(
+                    drive::addVisionMeasurement,
+                    new LocalizationIOQuestNav("questnav"),
+                    new LocalizationIO[] {new LocalizationIOQuestNav("questnav")});
                 break;
             case MILANO:
                 drive = new Drive(
@@ -93,7 +97,7 @@ public class RobotState extends SubsystemBase {
                 localization = new Localization(
                     drive::addVisionMeasurement,
                     new LocalizationIOQuestNav("questnav"),
-                    new LocalizationIO[] {new LocalizationIO() {}});
+                    new LocalizationIO[] {new LocalizationIOQuestNav("questnav")});
 
                 // Simulated subsystems
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),

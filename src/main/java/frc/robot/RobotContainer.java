@@ -35,7 +35,7 @@ public class RobotContainer {
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
-    rightJoystick.button(2).onTrue(DriveCommands.driveToPoseStraight(RobotState.getDrive(), () -> new Pose2d()));
+    rightJoystick.button(2).onTrue(DriveCommands.driveToPoseStraight(RobotState.getDrive(), () -> new Pose2d(0.4, 0.4, new Rotation2d())));
   }
 
   public Command getAutonomousCommand() {
