@@ -157,7 +157,6 @@ public class RobotState extends SubsystemBase {
         drive.periodic();
         updateComponentPoses();
         updateAim();
-        RobotZone.periodic();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
     }
 

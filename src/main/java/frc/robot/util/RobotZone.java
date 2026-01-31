@@ -11,44 +11,43 @@ public class RobotZone {
         UNDER_TRENCH
     }
 
-    public static Zones ROBOT_ZONE;
+    public RobotZone(){}
 
-    public RobotZone(){
-        ROBOT_ZONE = Zones.SCORING;
-    }
+    private static double OUTER_RED_TRENCH_MARK = 13;
+    private static double INNER_RED_TRENCH_MARK = 10.877;
+    private static double INNER_BLUE_TRENCH_MARK = 5.633;
+    private static double OUTER_BLUE_TRENCH_MARK = 3.55;
 
-    public static void periodic(){
+    public static Zones getZone(){
         double poseXCoord = RobotState.getDrive().getPose().getX();
         if(DriverStation.getAlliance().isPresent()){
             if(DriverStation.getAlliance().get() == Alliance.Red){
-                if(poseXCoord > 13){
-                    ROBOT_ZONE = Zones.SCORING;
-                } else if (poseXCoord > 10.877) {
-                    ROBOT_ZONE = Zones.UNDER_TRENCH;
-                } else if (poseXCoord > 5.633){
-                    ROBOT_ZONE = Zones.FEEDING;
-                } else if (poseXCoord > 3.55){
-                    ROBOT_ZONE = Zones.UNDER_TRENCH;
+                if(poseXCoord > OUTER_RED_TRENCH_MARK){
+                    return Zones.SCORING;
+                } else if (poseXCoord > INNER_RED_TRENCH_MARK) {
+                    return Zones.UNDER_TRENCH;
+                } else if (poseXCoord > INNER_BLUE_TRENCH_MARK){
+                    return Zones.FEEDING;
+                } else if (poseXCoord > OUTER_BLUE_TRENCH_MARK){
+                    return Zones.UNDER_TRENCH;
                 } else {
-                    ROBOT_ZONE = Zones.FEEDING;
+                    return Zones.FEEDING;
                 }
             } else {
-                if(poseXCoord < 3.55){
-                    ROBOT_ZONE = Zones.SCORING;
-                } else if (poseXCoord < 5.633){
-                    ROBOT_ZONE = Zones.UNDER_TRENCH;
-                } else if (poseXCoord < 10.877){
-                    ROBOT_ZONE = Zones.FEEDING;
-                } else if (poseXCoord < 13){
-                    ROBOT_ZONE = Zones.UNDER_TRENCH;
+                if(poseXCoord < OUTER_BLUE_TRENCH_MARK){
+                    return Zones.SCORING;
+                } else if (poseXCoord < INNER_BLUE_TRENCH_MARK){
+                    return Zones.UNDER_TRENCH;
+                } else if (poseXCoord < INNER_RED_TRENCH_MARK){
+                    return Zones.FEEDING;
+                } else if (poseXCoord < OUTER_RED_TRENCH_MARK){
+                    return Zones.UNDER_TRENCH;
                 } else {
-                    ROBOT_ZONE = Zones.FEEDING;
+                    return Zones.FEEDING;
                 }
             }
+        } else {
+            return Zones.FEEDING;
         }
-    }
-
-    public static Zones getZone(){
-        return ROBOT_ZONE;
     }
 }
