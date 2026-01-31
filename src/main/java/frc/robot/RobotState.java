@@ -79,7 +79,7 @@ public class RobotState extends SubsystemBase {
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             case MILANO:
@@ -102,7 +102,7 @@ public class RobotState extends SubsystemBase {
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             case SIM:
@@ -120,7 +120,7 @@ public class RobotState extends SubsystemBase {
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 break;
             default:
@@ -129,7 +129,7 @@ public class RobotState extends SubsystemBase {
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
+                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
                 drive = new Drive(new GyroIO() {
 
@@ -159,6 +159,6 @@ public class RobotState extends SubsystemBase {
     }
 
     public void updateAim() {
-        CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+  //      CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
     }
 }
