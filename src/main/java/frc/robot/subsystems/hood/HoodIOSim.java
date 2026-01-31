@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 public class HoodIOSim implements HoodIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
+  private double targetDegrees;
 
   public HoodIOSim(DCMotor motorModel, double reduction, double inertia) {
     sim =
@@ -19,10 +20,11 @@ public class HoodIOSim implements HoodIO {
   public void updateInputs(HoodIOInputs inputs) {
     inputs.connected = true;
     sim.update(0.25);
-    inputs.positionDegrees=Units.radiansToDegrees(sim.getAngularPositionRad()); 
-    inputs.velocityDegreesPerSec =Units.radiansToDegrees (sim.getAngularVelocityRadPerSec());
+    inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
+    inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    inputs.targetDegrees = this.targetDegrees;
   }
 
   public void resetRotationCount() {
@@ -35,6 +37,7 @@ public class HoodIOSim implements HoodIO {
 
   @Override
   public void setPositionDegrees(double degrees) {
-      sim.setState(Units.degreesToRadians(degrees), 0);
+    sim.setState(Units.degreesToRadians(degrees), 0);
+    this.targetDegrees = degrees;
   }
 }
