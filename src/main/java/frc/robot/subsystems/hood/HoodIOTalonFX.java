@@ -105,11 +105,8 @@ public class HoodIOTalonFX implements HoodIO {
       inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
       inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
       inputs.tempCelsius = tempCelsius.getValueAsDouble();
-      inputs.targetDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
-        }
-      
-          // TODO Auto-generated method stub
-      
+      inputs.targetDegrees = this.targetDegrees;
+    }
         @Override
     public void stop() {
       talon.set(0);

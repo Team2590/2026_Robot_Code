@@ -24,7 +24,7 @@ public class HoodIOSim implements HoodIO {
       inputs.velocityDegreesPerSec =Units.radiansToDegrees (sim.getAngularVelocityRadPerSec());
       inputs.appliedVoltage = appliedVoltage;
       inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
-      inputs.targetDegrees= Units.radiansToDegrees(sim.getAngularPositionRad());
+      inputs.targetDegrees = this.targetDegrees;
     }
   
     public void resetRotationCount() {
@@ -35,10 +35,10 @@ public class HoodIOSim implements HoodIO {
       sim.setInputVoltage(0);
     }
   
-    @Override
-    public void setPositionDegrees(double degrees) {
-        sim.setState(Units.degreesToRadians(degrees), 0);
-        this.targetDegrees = degrees;
+  @Override
+  public void setPositionDegrees(double degrees) {
+      sim.setState(Units.degreesToRadians(degrees), 0);
+      this.targetDegrees = degrees;
   }
 
 }
