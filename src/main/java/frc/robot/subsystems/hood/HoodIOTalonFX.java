@@ -84,7 +84,6 @@ public class HoodIOTalonFX implements HoodIO {
     supplyCurrent = talon.getSupplyCurrent();
     torqueCurrent = talon.getTorqueCurrent();
     tempCelsius = talon.getDeviceTemp();
-    Units.rotationsToDegrees(talon.getPosition().getValueAsDouble());
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
