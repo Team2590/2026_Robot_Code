@@ -27,8 +27,8 @@ public class IntakeArmIOSim implements IntakeArmIO {
   public void updateInputs(IntakeArmIOInputs inputs) {
     inputs.connected = true;
     sim.update(Constants.SIM_UPDATE_PERIOD);
-    inputs.positionDegrees = sim.getAngularPositionRad();
-    inputs.velocityDegreesPerSec = sim.getAngularVelocityRadPerSec();
+    inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
+    inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
@@ -43,6 +43,6 @@ public class IntakeArmIOSim implements IntakeArmIO {
 
   @Override
   public void setPosition(double positionDegrees) {
-      sim.setState(Units.rotationsToRadians(positionDegrees), 0);
+      sim.setState(Units.degreesToRadians(positionDegrees), 0);
   }
 }
