@@ -69,5 +69,15 @@ public Command stowIntake1Arm() {
       .withName("Stow Intake1 Arm");
 }
 
+private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
+
+public boolean intakeArm0AtTarget() {
+  return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
+}
+
+public boolean intakeArm1AtTarget() {
+  return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
+}
+
 
 }

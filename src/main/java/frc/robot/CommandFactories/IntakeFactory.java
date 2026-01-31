@@ -7,14 +7,18 @@ import frc.robot.RobotState;
 
 public class IntakeFactory {
     public static Command runIntake0() {
-        return Commands.parallel(RobotState.getIntakeArm().deployIntake0Arm(),
-                RobotState.getIntake().runIntake0Voltage(Constants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-    }
+     return Commands.sequence(
+      deployIntake0AndStow1(),
+      RobotState.getIntake().runIntake0Voltage(Constants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+}
+
 
     public static Command runIntake1() {
-        return Commands.parallel(RobotState.getIntakeArm().deployIntake1Arm(),
-                RobotState.getIntake().runIntake1Voltage(Constants.Intake1ConstantsMilano.INTAKE_VOLTAGE));
-    }
+    return Commands.sequence(
+      deployIntake1AndStow0(),
+      RobotState.getIntake().runIntake1Voltage(Constants.Intake1ConstantsMilano.INTAKE_VOLTAGE));
+}
+
 
     public static Command setIntake0HomePos() {
         return Commands.parallel(RobotState.getIntakeArm().stowIntake0Arm(),
@@ -25,4 +29,21 @@ public class IntakeFactory {
         return Commands.parallel(RobotState.getIntakeArm().stowIntake1Arm(),
                 RobotState.getIntake().runIntake1Voltage(0));
     }
+
+    public static Command deployIntake0AndStow1() {
+  return Commands.sequence(
+      Commands.parallel(
+          RobotState.getIntakeArm().deployIntake0Arm(),
+          RobotState.getIntakeArm().stowIntake1Arm()),
+      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
+}
+
+public static Command deployIntake1AndStow0() {
+  return Commands.sequence(
+      Commands.parallel(
+          RobotState.getIntakeArm().deployIntake1Arm(),
+          RobotState.getIntakeArm().stowIntake0Arm()),
+      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
+}
+
 }
