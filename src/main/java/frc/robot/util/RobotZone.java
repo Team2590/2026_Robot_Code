@@ -25,6 +25,10 @@ public class RobotZone {
                     ROBOT_ZONE = Zones.SCORING;
                 } else if (poseXCoord > 10.877) {
                     ROBOT_ZONE = Zones.UNDER_TRENCH;
+                } else if (poseXCoord > 5.633){
+                    ROBOT_ZONE = Zones.FEEDING;
+                } else if (poseXCoord > 3.55){
+                    ROBOT_ZONE = Zones.UNDER_TRENCH;
                 } else {
                     ROBOT_ZONE = Zones.FEEDING;
                 }
@@ -32,6 +36,10 @@ public class RobotZone {
                 if(poseXCoord < 3.55){
                     ROBOT_ZONE = Zones.SCORING;
                 } else if (poseXCoord < 5.633){
+                    ROBOT_ZONE = Zones.UNDER_TRENCH;
+                } else if (poseXCoord < 10.877){
+                    ROBOT_ZONE = Zones.FEEDING;
+                } else if (poseXCoord < 13){
                     ROBOT_ZONE = Zones.UNDER_TRENCH;
                 } else {
                     ROBOT_ZONE = Zones.FEEDING;
