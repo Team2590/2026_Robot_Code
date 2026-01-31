@@ -12,7 +12,7 @@ public class Hood extends SubsystemBase {
     this.io = io;
   }
 
-@Override
+  @Override
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Hood", inputs);
@@ -21,8 +21,9 @@ public class Hood extends SubsystemBase {
   public void setPositionDegrees(double degrees) {
     io.setPositionDegrees(degrees);
   }
+
   public boolean atTarget() {
     double targetDegrees = inputs.targetDegrees;
-        return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
+    return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
   }
 }

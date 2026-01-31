@@ -42,88 +42,87 @@ public class HoodIOTalonFX implements HoodIO {
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
-  private double targetDegrees=0.0;
-    public HoodIOTalonFX(
-        int canId,
-        String canBus,
-        int currentLimitAmps,
-        boolean invert,
-        boolean brake,
-        double reduction) {
-      talon = new TalonFX(canId, canBus);
-      cfg = new TalonFXConfiguration();
-      slot0Configs = cfg.Slot0;
-      motionMagicConfigs = cfg.MotionMagic;
-  
-      cfg.MotorOutput.Inverted =
-          invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
-      cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
-      cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
-      cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
-      cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
-      cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
-      cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
-  
-      slot0Configs.kS = kS.get();
-      slot0Configs.kV = kV.get();
-      slot0Configs.kG = kG.get();
-      slot0Configs.kP = kP.get();
-      slot0Configs.kI = kI.get();
-      slot0Configs.kD = kD.get();
-      slot0Configs.GravityType = GravityTypeValue.Arm_Cosine;
-  
-      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
-      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
-      motionMagicConfigs.MotionMagicJerk = jerk.get();
-      talon.getConfigurator().apply(cfg);
-  
-      position = talon.getPosition();
-      velocity = talon.getVelocity();
-      appliedVoltage = talon.getMotorVoltage();
-      supplyCurrent = talon.getSupplyCurrent();
-      torqueCurrent = talon.getTorqueCurrent();
-      tempCelsius = talon.getDeviceTemp();
-      Units.rotationsToDegrees(talon.getPosition().getValueAsDouble());
-      this.reduction = reduction;
-  
-      BaseStatusSignal.setUpdateFrequencyForAll(
-          50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-          // cancoderPosition,
-          // cancoderAbsPosition
-          );
-      talon.optimizeBusUtilization(0, 1);
-    }
-  
-    public void updateInputs(HoodIOInputs inputs) {
-      inputs.connected =
-          BaseStatusSignal.refreshAll(
-                  position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
-              .isOK();
-      inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
-      inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
-      inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
-      inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-      inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-      inputs.tempCelsius = tempCelsius.getValueAsDouble();
-      inputs.targetDegrees = this.targetDegrees;
-    }
-        @Override
-    public void stop() {
-      talon.set(0);
-    }
-  
-    @Override
-    public void resetRotationCount() {
-      talon.setPosition(0);
-    }
-  
-    @Override
-    public void setPositionDegrees(double degrees) {
-        MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-        talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
-        this.targetDegrees = degrees;
+  private double targetDegrees = 0.0;
 
+  public HoodIOTalonFX(
+      int canId,
+      String canBus,
+      int currentLimitAmps,
+      boolean invert,
+      boolean brake,
+      double reduction) {
+    talon = new TalonFX(canId, canBus);
+    cfg = new TalonFXConfiguration();
+    slot0Configs = cfg.Slot0;
+    motionMagicConfigs = cfg.MotionMagic;
 
+    cfg.MotorOutput.Inverted =
+        invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
+    cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
+    cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+
+    slot0Configs.kS = kS.get();
+    slot0Configs.kV = kV.get();
+    slot0Configs.kG = kG.get();
+    slot0Configs.kP = kP.get();
+    slot0Configs.kI = kI.get();
+    slot0Configs.kD = kD.get();
+    slot0Configs.GravityType = GravityTypeValue.Arm_Cosine;
+
+    motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+    motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+    motionMagicConfigs.MotionMagicJerk = jerk.get();
+    talon.getConfigurator().apply(cfg);
+
+    position = talon.getPosition();
+    velocity = talon.getVelocity();
+    appliedVoltage = talon.getMotorVoltage();
+    supplyCurrent = talon.getSupplyCurrent();
+    torqueCurrent = talon.getTorqueCurrent();
+    tempCelsius = talon.getDeviceTemp();
+    Units.rotationsToDegrees(talon.getPosition().getValueAsDouble());
+    this.reduction = reduction;
+
+    BaseStatusSignal.setUpdateFrequencyForAll(
+        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
+        // cancoderPosition,
+        // cancoderAbsPosition
+        );
+    talon.optimizeBusUtilization(0, 1);
   }
 
+  public void updateInputs(HoodIOInputs inputs) {
+    inputs.connected =
+        BaseStatusSignal.refreshAll(
+                position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+            .isOK();
+    inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
+    inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
+    inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
+    inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.targetDegrees = this.targetDegrees;
+  }
+
+  @Override
+  public void stop() {
+    talon.set(0);
+  }
+
+  @Override
+  public void resetRotationCount() {
+    talon.setPosition(0);
+  }
+
+  @Override
+  public void setPositionDegrees(double degrees) {
+    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
+    this.targetDegrees = degrees;
+  }
 }
