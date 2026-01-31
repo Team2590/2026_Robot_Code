@@ -6,6 +6,7 @@ import com.ctre.phoenix6.controls.PositionDutyCycle;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 
 public class IntakeArm extends SubsystemBase {
   public IntakeArmIO intakeArmIO0;
@@ -45,4 +46,28 @@ public class IntakeArm extends SubsystemBase {
     return runOnce(() -> intakeArmIO1.setPosition(positionDegrees))
         .withName("Set IntakeArm1 Position (deg)");
   }
+
+// Intake 0 semantic commands
+public Command deployIntake0Arm() {
+  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
+      .withName("Deploy Intake0 Arm");
+}
+
+public Command stowIntake0Arm() {
+  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS)
+      .withName("Stow Intake0 Arm");
+}
+
+// Intake 1 semantic commands
+public Command deployIntake1Arm() {
+  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
+      .withName("Deploy Intake1 Arm");
+}
+
+public Command stowIntake1Arm() {
+  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS)
+      .withName("Stow Intake1 Arm");
+}
+
+
 }
