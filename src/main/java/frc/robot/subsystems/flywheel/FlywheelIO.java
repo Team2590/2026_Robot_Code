@@ -20,4 +20,5 @@ public interface FlywheelIO {
 
   public default void setRPM(double rpm) {};
 
+  public void setRPMTuning();
 }

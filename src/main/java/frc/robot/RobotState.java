@@ -13,6 +13,10 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
+import frc.robot.commands.FeederDefaultCommand;
+import frc.robot.commands.FlywheelDefaultCommand;
+import frc.robot.commands.IntakeDefaultCommand;
+import frc.robot.commands.SpindexerDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -21,6 +25,7 @@ import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.flywheel.Flywheel;
 import frc.robot.subsystems.flywheel.FlywheelIOSim;
+import frc.robot.subsystems.flywheel.FlywheelIOTalonFX;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.hood.HoodIOSim;
 import frc.robot.subsystems.intake.Intake;
@@ -124,7 +129,7 @@ public class RobotState extends SubsystemBase {
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
-        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -165,6 +170,14 @@ public class RobotState extends SubsystemBase {
     }
 
     RobotContainer.configureBindings();
+    initDefaultCommands();
+  }
+
+  private void initDefaultCommands() {
+    intake.setDefaultCommand(new IntakeDefaultCommand());
+    spindexer.setDefaultCommand(new SpindexerDefaultCommand());
+    feeder.setDefaultCommand(new FeederDefaultCommand());
+    flywheel.setDefaultCommand(new FlywheelDefaultCommand());
   }
 
   @Override

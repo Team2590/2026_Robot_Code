@@ -2,7 +2,7 @@ package frc.robot;
 
 import edu.wpi.first.math.util.Units;
 
-public class GamepieceSimConstants {
+public final class GamepieceSimConstants {
   public static final double FUEL_DIAMETER = Units.inchesToMeters(5.91);
   public static final double FUEL_RADIUS = FUEL_DIAMETER / 2.0;
   public static final double FUEL_MASS = 0.203; // kg
