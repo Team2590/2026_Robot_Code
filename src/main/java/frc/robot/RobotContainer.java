@@ -38,10 +38,10 @@ public class RobotContainer {
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
 
     rightJoystick.trigger()
-        .onTrue(IntakeCommands.runIntake0Voltage(6.0));
+        .whileTrue(IntakeCommands.runIntake0Voltage(6.0));
 
     leftJoystick.trigger()
-        .onTrue(
+        .whileTrue(
             Commands.parallel(
                 SpindexerCommands.runSpindexerVoltage(3.0),
                 FeederCommands.runFeederVoltage(6.0)));
