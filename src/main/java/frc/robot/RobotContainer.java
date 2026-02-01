@@ -38,8 +38,8 @@ public class RobotContainer {
       .onFalse(Commands.run(() -> RobotState.getIntake().runIntake0Voltage(0)));
     leftJoystick.trigger().onTrue(Commands.run(() -> RobotState.getSpindexer().runSpindexerVoltage(3)))
       .onFalse(Commands.run(() -> RobotState.getSpindexer().runSpindexerVoltage(0)))
-      .onTrue(Commands.run(() -> RobotState.getFeeder().runSpindexerVoltage(6)))
-      .onFalse(Commands.run(() -> RobotState.getFeeder().runSpindexerVoltage(0)));
+      .onTrue(Commands.run(() -> RobotState.getFeeder().runFeederVoltage(6)))
+      .onFalse(Commands.run(() -> RobotState.getFeeder().runFeederVoltage(0)));
   }
 
   public Command getAutonomousCommand() {

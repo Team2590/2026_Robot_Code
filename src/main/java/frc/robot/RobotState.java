@@ -30,6 +30,8 @@ import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
+import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.ShootWhileMove;
@@ -56,7 +58,7 @@ public class RobotState extends SubsystemBase {
     @Getter
     private static Flywheel flywheel;
     @Getter
-    private static Spindexer feeder;
+    private static Feeder feeder;
 
     private Pose3d[] componentPoses = {new Pose3d(0, -0.15, 0.17, new Rotation3d()), new Pose3d(0.07, -0.34, 0.17, new Rotation3d())};
     @Getter
@@ -107,7 +109,7 @@ public class RobotState extends SubsystemBase {
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
-                feeder = new Spindexer(new SpindexerIOTalonFX(38, "Takeover", 20, true, false, 3));
+                feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
