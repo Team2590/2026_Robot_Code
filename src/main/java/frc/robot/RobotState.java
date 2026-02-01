@@ -170,8 +170,8 @@ public class RobotState extends SubsystemBase {
   @Override
   public void periodic() {
     Logger.recordOutput("sim/componentPoses", componentPoses);
-        Logger.recordOutput("sim/FuelPoses", fuelPoses.values().toArray(new Pose3d[0]));
-        FuelVisualizer.updateCollisions();
+    Logger.recordOutput("sim/FuelPoses", fuelPoses.values().toArray(new Pose3d[0]));
+    FuelVisualizer.updateCollisions();
     shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
     drive.periodic();
     updateComponentPoses();
