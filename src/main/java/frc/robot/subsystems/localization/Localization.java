@@ -70,15 +70,14 @@ public class Localization extends SubsystemBase {
   @Override
   public void periodic() {
     // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
-    if (DriverStation.isDSAttached()) {
-      if(DriverStation.isDisabled()){
-        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
-        LocalizationConstants.cameraStdDevFactors = new double[] {0.00001};
-      } else {
-        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
-        LocalizationConstants.cameraStdDevFactors = new double[] {1000000};
-      }
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+      LocalizationConstants.cameraStdDevFactors = new double[] {1000000};
+      Logger.recordOutput("Localization/questPrioritized", 1);
+    } else {
+      Logger.recordOutput("Localization/questPrioritized", 0);
     }
+    // TLDR: none of the logger statements were even being printed, gotta fix and find another method of switching betwen quest/photonvision prioritization
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
