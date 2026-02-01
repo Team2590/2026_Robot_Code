@@ -40,22 +40,6 @@ public class IntakeCommands {
   }
 
   /**
-   * Creates a command that runs both intake motors at the specified voltage continuously.
-   * 
-   * @param voltage The voltage to apply to both intake motors
-   * @return Command that runs both intake motors at the specified voltage
-   */
-  public static Command runBothIntakesVoltage(double voltage) {
-    return Commands.run(
-        () -> {
-          RobotState.getIntake().runIntake0Voltage(voltage);
-          RobotState.getIntake().runIntake1Voltage(voltage);
-        },
-        RobotState.getIntake())
-        .withName("Run Both Intakes");
-  }
-
-  /**
    * Creates a command that stops intake 0.
    * 
    * @return Command that stops intake 0

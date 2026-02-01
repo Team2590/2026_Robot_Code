@@ -37,16 +37,14 @@ public class RobotContainer {
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
 
-    // Intake: Right trigger runs intake 0 at 6V continuously, releases cancels command (default stops it)
     rightJoystick.trigger()
-        .onTrue(IntakeCommands.runIntake0Voltage(6.0).withName("Intake 0 Manual"));
+        .onTrue(IntakeCommands.runIntake0Voltage(6.0));
 
-    // Spindexer and Feeder: Left trigger runs both at specified voltages continuously, releases cancels commands (defaults stop them)
     leftJoystick.trigger()
         .onTrue(
             Commands.parallel(
-                SpindexerCommands.runSpindexerVoltage(3.0).withName("Spindexer Manual"),
-                FeederCommands.runFeederVoltage(6.0).withName("Feeder Manual")));
+                SpindexerCommands.runSpindexerVoltage(3.0),
+                FeederCommands.runFeederVoltage(6.0)));
   }
 
   public Command getAutonomousCommand() {
