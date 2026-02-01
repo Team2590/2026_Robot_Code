@@ -44,11 +44,11 @@ public final class Constants {
   }
 
   public final class Intake1ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 3;
+    public static final double INTAKE_VOLTAGE = 6;
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 3;
+    public static final double SPINDEXER_VOLTAGE = 6;
   }
 
   public final class FeederConstants {

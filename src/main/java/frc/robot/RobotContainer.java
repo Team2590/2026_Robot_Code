@@ -32,6 +32,10 @@ public class RobotContainer {
                 RobotState.getDrive())
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
+    rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
+        RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
+    leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
+        RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 

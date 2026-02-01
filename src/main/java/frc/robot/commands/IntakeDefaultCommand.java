@@ -11,13 +11,20 @@ public class IntakeDefaultCommand extends Command {
 
   @Override
   public void execute() {
-    if (RobotState.getIntake().getVoltage0() == 0) { // Will need to change this when we have an intake arm
+    // Will need to change this when we have an intake arm
+    if (RobotState.getIntake().getVoltage0() == 0 && !RobotState.getIntake().isDisabled0()) {
       RobotState.getIntake().getIO0().setVoltage(Constants.Intake0ConstantsMilano.INTAKE_VOLTAGE);
+    } else {
+      RobotState.getIntake().getIO0().stop();
     }
 
-    // if (RobotState.getIntake().getVoltage1() == 0) {
+    // if (RobotState.getIntake().getVoltage1() == 0 &&
+    // !RobotState.getIntake().isDisabled1()) {
     // RobotState.getIntake().getIO1().setVoltage(Constants.Intake1ConstantsMilano.INTAKE_VOLTAGE);
+    // } else {
+    // RobotState.getIntake().getIO1().stop();
     // }
+
   }
 
   @Override

@@ -159,10 +159,10 @@ public class RobotState extends SubsystemBase {
     }
 
     RobotContainer.configureBindings();
-    initDefaultComands();
+    initDefaultCommands();
   }
 
-  private void initDefaultComands() {
+  private void initDefaultCommands() {
     intake.setDefaultCommand(new IntakeDefaultCommand());
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
     feeder.setDefaultCommand(new FeederDefaultCommand());
