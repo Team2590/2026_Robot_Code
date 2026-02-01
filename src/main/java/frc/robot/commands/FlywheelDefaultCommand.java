@@ -1,7 +1,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import frc.robot.RobotState;
 
 public class FlywheelDefaultCommand extends Command {
@@ -11,7 +11,9 @@ public class FlywheelDefaultCommand extends Command {
 
   @Override
   public void execute() {
-    RobotState.getFlywheel().getIO().setRPM();
+    if (SubsystemConstants.tuningMode) {
+      RobotState.getFlywheel().getIO().setRPMTuning();
+    }
   }
 
   @Override

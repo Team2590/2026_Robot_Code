@@ -55,5 +55,5 @@ public final class SubsystemConstants {
     public static final double FEEDER_VOLTAGE = 6;
   }
 
-  public static boolean tuningMode = true;
+  public static boolean tuningMode = false;
 }

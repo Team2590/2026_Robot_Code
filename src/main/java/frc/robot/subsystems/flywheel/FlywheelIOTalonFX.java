@@ -47,7 +47,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
   private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
-  private LoggedTunableNumber targetRPM = new LoggedTunableNumber("Flywheel/targetRPM", 0); 
+  private double targetRPM = 0.0;
+  private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0); 
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
@@ -107,7 +108,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.targetRPM = 0;
+    inputs.targetRPM = targetRPM;
     updateTunableNumbers();
   }
 
@@ -144,10 +145,11 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   public void setRPM(double rpm){
   double targetRPS = (rpm * reduction) / 60.0;
   leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
+  targetRPM = rpm;
   }
 
-  public void setRPM() {
-    double targetRPS = (targetRPM.get() * reduction) / 60.0;
+  public void setRPMTuning() {
+    double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
     leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
   }
 

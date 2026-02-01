@@ -50,7 +50,7 @@ public class FlywheelIOSim implements FlywheelIO {
 
 
   @Override
-  public void setRPM() {
+  public void setRPMTuning() {
       // TODO Auto-generated method stub
       
   }
