@@ -34,10 +34,7 @@ public class Turret extends SubsystemBase {
   }
 
   public boolean atTarget(){
-    if (getPositionDegrees() <= (inputs.targetDegrees + 0.2) && getPositionDegrees() >= (inputs.targetDegrees - 0.2)){
-      return true;
-    }
-    return false;
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 0.2;
   }
 
 }

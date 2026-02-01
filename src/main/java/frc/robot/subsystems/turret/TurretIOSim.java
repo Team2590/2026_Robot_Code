@@ -24,6 +24,7 @@ public class TurretIOSim implements TurretIO {
   @Override
   public void setPositionDegrees(double positionDegrees) {
     sim.setState(Units.degreesToRadians(positionDegrees), 0);
+    this.targetDegrees = positionDegrees;
   }
 
   @Override
