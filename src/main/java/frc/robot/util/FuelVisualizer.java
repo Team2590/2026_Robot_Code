@@ -205,7 +205,7 @@ public class FuelVisualizer {
 
       if (shouldIntakeFuel(fuelPose, robotPose)) {
         toRemove.add(id);
-        Commands.waitSeconds(0.2).andThen(shoot()).schedule();
+        Commands.waitSeconds(0.8).andThen(shoot()).schedule();
       } else {
         updateFuelPhysics(id, fuelPose, fuelVel);
 
@@ -397,23 +397,24 @@ public class FuelVisualizer {
         .relativeTo(robotPose)
         .getTranslation();
 
-    // Intake is on the left and right sides of the robot, not the front
     double halfLength = PhysicalConstants.ROBOT_LENGTH / 2.0;
     double halfWidth = PhysicalConstants.ROBOT_WIDTH / 2.0;
     double intakeDepth = PhysicalConstants.BUMPER_THICKNESS + PhysicalConstants.INTAKE_DISTANCE_FROM_BUMPER;
-
-    // Check if fuel is along the left or right side
-    boolean inSideX = Math.abs(relativePos.getX()) <= halfLength;
-
-    // Left side intake
-    boolean inLeftIntake = inSideX &&
-        relativePos.getY() >= halfWidth &&
-        relativePos.getY() <= halfWidth + intakeDepth;
-
-    // Right side intake
-    boolean inRightIntake = inSideX &&
-        relativePos.getY() <= -halfWidth &&
-        relativePos.getY() >= -(halfWidth + intakeDepth);
+    
+    double intakeYMin = -halfWidth * 0.8;
+    double intakeYMax = halfWidth * 0.8;
+    
+    boolean inIntakeYRange = relativePos.getY() >= intakeYMin && relativePos.getY() <= intakeYMax;
+    
+    boolean inLeftIntake = inIntakeYRange && 
+                          relativePos.getX() >= halfLength && 
+                          relativePos.getX() <= halfLength + intakeDepth &&
+                          relativePos.getX() < halfLength + intakeDepth * 0.8;
+    
+    boolean inRightIntake = inIntakeYRange && 
+                           relativePos.getX() <= -halfLength && 
+                           relativePos.getX() >= -(halfLength + intakeDepth) &&
+                           relativePos.getX() > -(halfLength + intakeDepth * 0.8);
 
     return inLeftIntake || inRightIntake;
   }
