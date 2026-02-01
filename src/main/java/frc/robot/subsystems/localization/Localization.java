@@ -69,26 +69,31 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
-    // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
+    // Check the live match timer, if the match didn't start yet (i.e. robot
+    // disabed), then set the robot pose to new Pose2d()
     if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
-      LocalizationConstants.cameraStdDevFactors = new double[] {1000000};
+      LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
-    // TLDR: none of the logger statements were even being printed, gotta fix and find another method of switching betwen quest/photonvision prioritization
+    // TLDR: none of the logger statements were even being printed, gotta fix and
+    // find another method of switching betwen quest/photonvision prioritization
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[inputs.length-1]);
-    Logger.recordOutput("Localization/questActive", inputs[inputs.length-1].connected);
+    // questNavIO.updateInputs(inputs[inputs.length-1]);
+    // Logger.recordOutput("Localization/questActive",
+    // inputs[inputs.length-1].connected);
 
     LocalizationIO.PoseObservation bestObservation = null;
     double minStdDevFactor = Double.MAX_VALUE;
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
+      io[cameraIndex].updateInputs(inputs[cameraIndex]);
+      Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
       // Update disconnected alert
       // disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
@@ -107,23 +112,21 @@ public class Localization extends SubsystemBase {
         }
       }
       Logger.recordOutput(
-          "Localization/Camera"+cameraIndex+"TagIds", inputs[cameraIndex].tagIds);
+          "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
         // Check whether to reject pose
-        boolean rejectPose =
-            observation.tagCount() == 0 // Must have at least one tag
-                || (observation.tagCount() == 1
-                    && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
-                || Math.abs(observation.pose().getZ())
-                    > maxZError // Must have realistic Z coordinate
+        boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
+            || (observation.tagCount() == 1
+                && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
+            || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
 
-                // Must be within the field boundaries
-                || observation.pose().getX() < 0.0
-                || observation.pose().getX() > aprilTagLayout.getFieldLength()
-                || observation.pose().getY() < 0.0
-                || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+            // Must be within the field boundaries
+            || observation.pose().getX() < 0.0
+            || observation.pose().getX() > aprilTagLayout.getFieldLength()
+            || observation.pose().getY() < 0.0
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
         // Add pose to log
         robotPoses.add(observation.pose());
         if (rejectPose) {
@@ -137,11 +140,10 @@ public class Localization extends SubsystemBase {
           continue;
         }
 
-
-        // For other vision observations (e.g., PhotonVision), calculate standard deviations and
+        // For other vision observations (e.g., PhotonVision), calculate standard
+        // deviations and
         // send as corrections
-        double stdDevFactor =
-            Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
           minStdDevFactor = stdDevFactor;
           bestObservation = observation;
@@ -156,7 +158,7 @@ public class Localization extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
-        if(observation.type() == PoseObservationType.QUESTNAV){
+        if (observation.type() == PoseObservationType.QUESTNAV) {
           linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
           angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
         }
