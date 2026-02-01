@@ -76,7 +76,7 @@ public class RobotState extends SubsystemBase {
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
-    switch (Constants.currentMode) {
+    switch (SubsystemConstants.currentMode) {
       case MARVIN:
         drive = new Drive(
             new GyroIOPigeon2(),

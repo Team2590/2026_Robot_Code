@@ -5,7 +5,7 @@ import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 
 public class HoodIOSim implements HoodIO {
   private final SingleJointedArmSim sim;
@@ -15,21 +15,20 @@ public class HoodIOSim implements HoodIO {
   private double targetDegrees = 0.0;
 
   public HoodIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new SingleJointedArmSim(
-            motorModel,
-            reduction,
-            inertia,
-            0.05, // armLengthMeters
-            Units.degreesToRadians(0.0), // minAngleRads
-            Units.degreesToRadians(45.0), // maxAngleRads
-            true, // simulateGravity
-            Units.degreesToRadians(0.0)); // startingAngleRads
+    sim = new SingleJointedArmSim(
+        motorModel,
+        reduction,
+        inertia,
+        0.05, // armLengthMeters
+        Units.degreesToRadians(0.0), // minAngleRads
+        Units.degreesToRadians(45.0), // maxAngleRads
+        true, // simulateGravity
+        Units.degreesToRadians(0.0)); // startingAngleRads
   }
 
   @Override
   public void updateInputs(HoodIOInputs inputs) {
-    sim.update(Constants.SIM_UPDATE_PERIOD);
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
     inputs.connected = true;
     inputs.positionDegrees = Units.radiansToDegrees(sim.getAngleRads());
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getVelocityRadPerSec());
