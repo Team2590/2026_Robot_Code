@@ -44,11 +44,15 @@ public final class SubsystemConstants {
   }
 
   public final class Intake1ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 3;
+    public static final double INTAKE_VOLTAGE = 6;
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 3;
+    public static final double SPINDEXER_VOLTAGE = 6;
+  }
+
+  public final class FeederConstants {
+    public static final double FEEDER_VOLTAGE = 6;
   }
 
   public static boolean tuningMode = false;
