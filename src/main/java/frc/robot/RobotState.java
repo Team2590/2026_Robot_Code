@@ -84,6 +84,10 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                localization = new Localization(
+                    drive::addVisionMeasurement,
+                    new LocalizationIOQuestNav("questnav"),
+                    new LocalizationIOPhotonVision(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera))));
                 // Simulated subsystems
                 intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));

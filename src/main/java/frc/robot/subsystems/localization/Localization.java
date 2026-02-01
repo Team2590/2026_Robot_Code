@@ -73,9 +73,6 @@ public class Localization extends SubsystemBase {
     if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
       LocalizationConstants.cameraStdDevFactors = new double[] {1000000};
-      Logger.recordOutput("Localization/questPrioritized", 1);
-    } else {
-      Logger.recordOutput("Localization/questPrioritized", 0);
     }
     // TLDR: none of the logger statements were even being printed, gotta fix and find another method of switching betwen quest/photonvision prioritization
 
@@ -92,6 +89,7 @@ public class Localization extends SubsystemBase {
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
+
       // Update disconnected alert
       // disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
 
@@ -108,6 +106,8 @@ public class Localization extends SubsystemBase {
           tagPoses.add(tagPose.get());
         }
       }
+      Logger.recordOutput(
+          "Localization/Camera"+cameraIndex+"TagIds", inputs[cameraIndex].tagIds);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
