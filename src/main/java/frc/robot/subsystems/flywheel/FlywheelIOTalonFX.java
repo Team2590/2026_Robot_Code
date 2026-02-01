@@ -108,6 +108,36 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetRPM = this.targetRPM;
+    updateTunableNumbers();
+  }
+    private void updateTunableNumbers() {
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+    if (cruiseVelocity.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+
+    if (acceleration.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+    if (jerk.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicJerk = jerk.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
   }
 
   public void setRPM(double rpm){
