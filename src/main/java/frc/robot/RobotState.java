@@ -100,16 +100,14 @@ public class RobotState extends SubsystemBase {
                     new LocalizationIOQuestNav("questnav"),
                     new LocalizationIO[] {new LocalizationIO() {}});
 
-                // Simulated subsystems
-       //         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-        //                new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
                 intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3),
                                 new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
-                // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
                 feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
+
+                // Simulated subsystems
+                intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
+                        new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 1, 1));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
@@ -156,7 +154,6 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
-        // CommandScheduler.getInstance().schedule((SpindexerFactory.runSpindexer()));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         drive.periodic();
         updateComponentPoses();
