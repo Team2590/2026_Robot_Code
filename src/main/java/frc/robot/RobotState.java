@@ -36,6 +36,7 @@ import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.RobotZone;
+import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
@@ -164,6 +165,7 @@ public class RobotState extends SubsystemBase {
         updateComponentPoses();
         updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
+        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
     }
 
     public void updateComponentPoses() {
