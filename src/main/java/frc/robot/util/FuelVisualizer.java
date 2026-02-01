@@ -20,19 +20,21 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.ScheduleCommand;
-import frc.robot.Constants;
 import frc.robot.RobotState;
+import frc.robot.SubsystemConstants;
+import frc.robot.GamepieceSimConstants;
+import frc.robot.PhysicalConstants;
 
 public class FuelVisualizer {
   private static final Transform3d launcherTransform = new Transform3d(
-      FuelConstants.LAUNCHER_X_OFFSET,
-      FuelConstants.LAUNCHER_Y_OFFSET,
-      FuelConstants.LAUNCHER_Z_OFFSET,
+      GamepieceSimConstants.LAUNCHER_X_OFFSET,
+      GamepieceSimConstants.LAUNCHER_Y_OFFSET,
+      GamepieceSimConstants.LAUNCHER_Z_OFFSET,
       new Rotation3d());
   private static final AtomicInteger NEXT_FUEL_ID = new AtomicInteger();
-  
+
   private static final Map<Integer, Translation3d> fuelVelocities = new ConcurrentHashMap<>();
-  
+
   private static final Set<Integer> collidingFuel = ConcurrentHashMap.newKeySet();
 
   public static Command shoot() {
@@ -47,8 +49,8 @@ public class FuelVisualizer {
               final double robotYaw = RobotState.getDrive().getPose().getRotation().getRadians();
               final double launchAngle = Units.degreesToRadians(RobotState.getHood().getPositionDegrees());
               final double flywheelRPM = RobotState.getFlywheel().getRPM();
-              final double shotSpeed = flywheelRPM * Math.PI * FuelConstants.FLYWHEEL_DIAMETER
-                  * FuelConstants.FLYWHEEL_EFFICIENCY / 60.0;
+              final double shotSpeed = flywheelRPM * Math.PI * GamepieceSimConstants.FLYWHEEL_DIAMETER
+                  * GamepieceSimConstants.FLYWHEEL_EFFICIENCY / 60.0;
               final double horizontalSpeed = shotSpeed * Math.cos(launchAngle);
               final double initialVx = horizontalSpeed * Math.cos(robotYaw);
               final double initialVy = horizontalSpeed * Math.sin(robotYaw);
@@ -64,8 +66,8 @@ public class FuelVisualizer {
                   startPose.getX(), startPose.getY(), startPose.getZ()
               };
               final double[] velocity = new double[] { initialVx, initialVy, initialVz };
-              final double[] spinRate = new double[] { FuelConstants.INITIAL_SPIN_RATE };
-              
+              final double[] spinRate = new double[] { GamepieceSimConstants.INITIAL_SPIN_RATE };
+
               fuelVelocities.put(id, new Translation3d(initialVx, initialVy, initialVz));
 
               return Commands.run(
@@ -75,7 +77,8 @@ public class FuelVisualizer {
                             + velocity[1] * velocity[1]
                             + velocity[2] * velocity[2]);
 
-                    double reynoldsNumber = (speed * FuelConstants.FUEL_DIAMETER) / FuelConstants.KINEMATIC_VISCOSITY;
+                    double reynoldsNumber = (speed * GamepieceSimConstants.FUEL_DIAMETER)
+                        / GamepieceSimConstants.KINEMATIC_VISCOSITY;
                     double dragCoefficient;
                     if (reynoldsNumber < 1.0) {
                       dragCoefficient = 24.0 / reynoldsNumber;
@@ -87,48 +90,49 @@ public class FuelVisualizer {
                       dragCoefficient = 0.2;
                     }
 
-                    double spinParameter = (spinRate[0] * FuelConstants.FUEL_RADIUS) / speed;
-                    double liftCoefficient = FuelConstants.MAGNUS_CONSTANT * spinParameter;
+                    double spinParameter = (spinRate[0] * GamepieceSimConstants.FUEL_RADIUS) / speed;
+                    double liftCoefficient = GamepieceSimConstants.MAGNUS_CONSTANT * spinParameter;
 
                     double dragMagnitude = 0.5
-                        * FuelConstants.AIR_DENSITY
+                        * GamepieceSimConstants.AIR_DENSITY
                         * dragCoefficient
-                        * FuelConstants.CROSS_SECTIONAL_AREA
+                        * GamepieceSimConstants.CROSS_SECTIONAL_AREA
                         * speed
                         * speed;
-                    double dragAccelX = -(dragMagnitude / FuelConstants.FUEL_MASS) * (velocity[0] / speed);
-                    double dragAccelY = -(dragMagnitude / FuelConstants.FUEL_MASS) * (velocity[1] / speed);
-                    double dragAccelZ = -(dragMagnitude / FuelConstants.FUEL_MASS) * (velocity[2] / speed);
+                    double dragAccelX = -(dragMagnitude / GamepieceSimConstants.FUEL_MASS) * (velocity[0] / speed);
+                    double dragAccelY = -(dragMagnitude / GamepieceSimConstants.FUEL_MASS) * (velocity[1] / speed);
+                    double dragAccelZ = -(dragMagnitude / GamepieceSimConstants.FUEL_MASS) * (velocity[2] / speed);
 
                     double xySpeed = Math.sqrt(velocity[0] * velocity[0] + velocity[1] * velocity[1]);
                     double liftMagnitude = 0.5
-                        * FuelConstants.AIR_DENSITY
+                        * GamepieceSimConstants.AIR_DENSITY
                         * liftCoefficient
-                        * FuelConstants.CROSS_SECTIONAL_AREA
+                        * GamepieceSimConstants.CROSS_SECTIONAL_AREA
                         * xySpeed
                         * xySpeed;
-                    double liftAccelZ = liftMagnitude / FuelConstants.FUEL_MASS;
+                    double liftAccelZ = liftMagnitude / GamepieceSimConstants.FUEL_MASS;
 
-                    double spinDecayRate = FuelConstants.SPIN_DECAY_COEFFICIENT * spinRate[0] * spinRate[0];
+                    double spinDecayRate = GamepieceSimConstants.SPIN_DECAY_COEFFICIENT * spinRate[0] * spinRate[0];
 
-                    velocity[0] += dragAccelX * Constants.SIM_UPDATE_PERIOD;
-                    velocity[1] += dragAccelY * Constants.SIM_UPDATE_PERIOD;
-                    velocity[2] += (dragAccelZ + liftAccelZ - FuelConstants.GRAVITY) * Constants.SIM_UPDATE_PERIOD;
+                    velocity[0] += dragAccelX * SubsystemConstants.SIM_UPDATE_PERIOD;
+                    velocity[1] += dragAccelY * SubsystemConstants.SIM_UPDATE_PERIOD;
+                    velocity[2] += (dragAccelZ + liftAccelZ - GamepieceSimConstants.GRAVITY)
+                        * SubsystemConstants.SIM_UPDATE_PERIOD;
 
-                    spinRate[0] -= spinDecayRate * Constants.SIM_UPDATE_PERIOD;
+                    spinRate[0] -= spinDecayRate * SubsystemConstants.SIM_UPDATE_PERIOD;
                     spinRate[0] = Math.max(0, spinRate[0]);
 
-                    position[0] += velocity[0] * Constants.SIM_UPDATE_PERIOD;
-                    position[1] += velocity[1] * Constants.SIM_UPDATE_PERIOD;
-                    position[2] += velocity[2] * Constants.SIM_UPDATE_PERIOD;
+                    position[0] += velocity[0] * SubsystemConstants.SIM_UPDATE_PERIOD;
+                    position[1] += velocity[1] * SubsystemConstants.SIM_UPDATE_PERIOD;
+                    position[2] += velocity[2] * SubsystemConstants.SIM_UPDATE_PERIOD;
 
-                    double blueHubX = FuelConstants.HUB_DISTANCE_FROM_WALL;
-                    double blueHubY = FuelConstants.FIELD_WIDTH / 2.0;
-                    double redHubX = FuelConstants.FIELD_LENGTH - FuelConstants.HUB_DISTANCE_FROM_WALL;
+                    double blueHubX = GamepieceSimConstants.HUB_DISTANCE_FROM_WALL;
+                    double blueHubY = PhysicalConstants.FIELD_WIDTH / 2.0;
+                    double redHubX = PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.HUB_DISTANCE_FROM_WALL;
                     double redHubY = blueHubY;
 
-                    checkHubCollision(position, velocity, blueHubX, blueHubY, FuelConstants.FUEL_RADIUS);
-                    checkHubCollision(position, velocity, redHubX, redHubY, FuelConstants.FUEL_RADIUS);
+                    checkHubCollision(position, velocity, blueHubX, blueHubY, GamepieceSimConstants.FUEL_RADIUS);
+                    checkHubCollision(position, velocity, redHubX, redHubY, GamepieceSimConstants.FUEL_RADIUS);
 
                     boolean hitGround = position[2] <= 0;
 
@@ -158,11 +162,11 @@ public class FuelVisualizer {
 
   private static void checkHubCollision(double[] position, double[] velocity, double hubX, double hubY,
       double fuelRadius) {
-    double halfSize = FuelConstants.HUB_SIZE / 2.0;
-    double halfOpening = FuelConstants.HUB_OPENING_SIZE / 2.0;
+    double halfSize = GamepieceSimConstants.HUB_SIZE / 2.0;
+    double halfOpening = GamepieceSimConstants.HUB_OPENING_SIZE / 2.0;
 
-    if (position[2] >= FuelConstants.HUB_OPENING_HEIGHT - fuelRadius
-        && position[2] <= FuelConstants.HUB_OPENING_HEIGHT + fuelRadius) {
+    if (position[2] >= GamepieceSimConstants.HUB_OPENING_HEIGHT - fuelRadius
+        && position[2] <= GamepieceSimConstants.HUB_OPENING_HEIGHT + fuelRadius) {
       double dx = position[0] - hubX;
       double dy = position[1] - hubY;
 
@@ -177,58 +181,58 @@ public class FuelVisualizer {
         double edgeDistY = Math.abs(dy) - halfSize;
 
         if (edgeDistX > edgeDistY) {
-          velocity[0] = -velocity[0] * FuelConstants.RESTITUTION_COEFFICIENT;
+          velocity[0] = -velocity[0] * GamepieceSimConstants.RESTITUTION_COEFFICIENT;
           position[0] = hubX + Math.signum(dx) * (halfSize + fuelRadius);
         } else {
-          velocity[1] = -velocity[1] * FuelConstants.RESTITUTION_COEFFICIENT;
+          velocity[1] = -velocity[1] * GamepieceSimConstants.RESTITUTION_COEFFICIENT;
           position[1] = hubY + Math.signum(dy) * (halfSize + fuelRadius);
         }
       }
     }
   }
-  
+
   public static void updateCollisions() {
     Pose2d robotPose = RobotState.getDrive().getPose();
     ChassisSpeeds speeds = RobotState.getDrive().getChassisSpeeds();
     Translation2d robotVel = new Translation2d(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-    
+
     List<Integer> toRemove = new ArrayList<>();
-    
+
     for (Map.Entry<Integer, Pose3d> entry : RobotState.getFuelPoses().entrySet()) {
       int id = entry.getKey();
       Pose3d fuelPose = entry.getValue();
       Translation3d fuelVel = fuelVelocities.getOrDefault(id, new Translation3d());
-      
+
       if (shouldIntakeFuel(fuelPose, robotPose)) {
         toRemove.add(id);
         Commands.waitSeconds(0.2).andThen(shoot()).schedule();
       } else {
         updateFuelPhysics(id, fuelPose, fuelVel);
-        
+
         fuelPose = RobotState.getFuelPoses().get(id);
         fuelVel = fuelVelocities.getOrDefault(id, new Translation3d());
         handleRobotCollision(id, fuelPose, fuelVel, robotPose, robotVel);
       }
-      
+
       fuelPose = RobotState.getFuelPoses().get(id);
       fuelVel = fuelVelocities.getOrDefault(id, new Translation3d());
       handleFieldBoundaries(id, fuelPose, fuelVel);
     }
-    
+
     for (int id : toRemove) {
       RobotState.getFuelPoses().remove(id);
       fuelVelocities.remove(id);
       collidingFuel.remove(id);
     }
   }
-  
+
   private static void updateFuelPhysics(int id, Pose3d fuelPose, Translation3d fuelVel) {
-    double newVz = fuelVel.getZ() - FuelConstants.GRAVITY * Constants.SIM_UPDATE_PERIOD;
-    
+    double newVz = fuelVel.getZ() - GamepieceSimConstants.GRAVITY * SubsystemConstants.SIM_UPDATE_PERIOD;
+
     double speed = Math.sqrt(fuelVel.getX() * fuelVel.getX() + fuelVel.getY() * fuelVel.getY() + newVz * newVz);
     double dragFactor = 1.0;
     if (speed > 0.01) {
-      double reynoldsNumber = (speed * FuelConstants.FUEL_DIAMETER) / FuelConstants.KINEMATIC_VISCOSITY;
+      double reynoldsNumber = (speed * GamepieceSimConstants.FUEL_DIAMETER) / GamepieceSimConstants.KINEMATIC_VISCOSITY;
       double dragCoefficient;
       if (reynoldsNumber < 1.0) {
         dragCoefficient = 24.0 / reynoldsNumber;
@@ -239,42 +243,41 @@ public class FuelVisualizer {
       } else {
         dragCoefficient = 0.2;
       }
-      
-      double dragMagnitude = 0.5 * FuelConstants.AIR_DENSITY * dragCoefficient * 
-          FuelConstants.CROSS_SECTIONAL_AREA * speed * speed;
-      double dragAccel = dragMagnitude / FuelConstants.FUEL_MASS;
-      dragFactor = Math.max(0, 1.0 - (dragAccel / speed) * Constants.SIM_UPDATE_PERIOD);
+
+      double dragMagnitude = 0.5 * GamepieceSimConstants.AIR_DENSITY * dragCoefficient *
+          GamepieceSimConstants.CROSS_SECTIONAL_AREA * speed * speed;
+      double dragAccel = dragMagnitude / GamepieceSimConstants.FUEL_MASS;
+      dragFactor = Math.max(0, 1.0 - (dragAccel / speed) * SubsystemConstants.SIM_UPDATE_PERIOD);
     }
-    
+
     double newVx = fuelVel.getX() * dragFactor;
     double newVy = fuelVel.getY() * dragFactor;
     newVz *= dragFactor;
-    
-    double newX = fuelPose.getX() + newVx * Constants.SIM_UPDATE_PERIOD;
-    double newY = fuelPose.getY() + newVy * Constants.SIM_UPDATE_PERIOD;
-    double newZ = fuelPose.getZ() + newVz * Constants.SIM_UPDATE_PERIOD;
-    
-    if (newZ <= FuelConstants.FUEL_RADIUS) {
-      newZ = FuelConstants.FUEL_RADIUS;
+
+    double newX = fuelPose.getX() + newVx * SubsystemConstants.SIM_UPDATE_PERIOD;
+    double newY = fuelPose.getY() + newVy * SubsystemConstants.SIM_UPDATE_PERIOD;
+    double newZ = fuelPose.getZ() + newVz * SubsystemConstants.SIM_UPDATE_PERIOD;
+
+    if (newZ <= GamepieceSimConstants.FUEL_RADIUS) {
+      newZ = GamepieceSimConstants.FUEL_RADIUS;
       if (newVz < 0) {
-        newVz = -newVz * FuelConstants.FIELD_COR;
+        newVz = -newVz * PhysicalConstants.FIELD_COR;
         newVx *= 0.98;
         newVy *= 0.98;
       }
     }
-    
+
     fuelVelocities.put(id, new Translation3d(newVx, newVy, newVz));
     RobotState.getFuelPoses().put(id, new Pose3d(newX, newY, newZ, fuelPose.getRotation()));
   }
-  
+
   private static void handleRobotCollision(
       int id,
       Pose3d fuelPose,
       Translation3d fuelVel,
       Pose2d robotPose,
-      Translation2d robotVel
-  ) {
-    if (fuelPose.getZ() > FuelConstants.BUMPER_HEIGHT) {
+      Translation2d robotVel) {
+    if (fuelPose.getZ() > PhysicalConstants.BUMPER_HEIGHT) {
       collidingFuel.remove(id);
       return;
     }
@@ -283,9 +286,9 @@ public class FuelVisualizer {
         .minus(robotPose.getTranslation())
         .rotateBy(robotPose.getRotation().unaryMinus());
 
-    double halfL = FuelConstants.ROBOT_LENGTH / 2.0;
-    double halfW = FuelConstants.ROBOT_WIDTH / 2.0;
-    double r = FuelConstants.FUEL_RADIUS;
+    double halfL = PhysicalConstants.ROBOT_LENGTH / 2.0;
+    double halfW = PhysicalConstants.ROBOT_WIDTH / 2.0;
+    double r = GamepieceSimConstants.FUEL_RADIUS;
 
     double closestX = Math.max(-halfL, Math.min(fuelLocalPos.getX(), halfL));
     double closestY = Math.max(-halfW, Math.min(fuelLocalPos.getY(), halfW));
@@ -296,7 +299,7 @@ public class FuelVisualizer {
 
     if (distanceSquared < r * r) {
       double distance = Math.sqrt(distanceSquared);
-      
+
       if (distance < 0.0001) {
         double absX = Math.abs(fuelLocalPos.getX());
         double absY = Math.abs(fuelLocalPos.getY());
@@ -310,8 +313,7 @@ public class FuelVisualizer {
         Translation3d newPos = new Translation3d(
             robotPose.getX() + worldPush.getX() * (halfL + r),
             robotPose.getY() + worldPush.getY() * (halfW + r),
-            Math.max(FuelConstants.FUEL_RADIUS, fuelPose.getZ())
-        );
+            Math.max(GamepieceSimConstants.FUEL_RADIUS, fuelPose.getZ()));
         RobotState.getFuelPoses().put(id, new Pose3d(newPos, fuelPose.getRotation()));
         collidingFuel.remove(id);
         return;
@@ -319,34 +321,33 @@ public class FuelVisualizer {
 
       if (!collidingFuel.contains(id)) {
         collidingFuel.add(id);
-        
+
         Translation2d localNormal = new Translation2d(dx / distance, dy / distance);
         Translation2d worldNormal = localNormal.rotateBy(robotPose.getRotation());
 
         double overlap = r - distance;
         double pushDistance = overlap + 0.001;
         Translation2d correction = worldNormal.times(pushDistance);
-        
-        double correctedZ = Math.max(FuelConstants.FUEL_RADIUS, fuelPose.getZ());
+
+        double correctedZ = Math.max(GamepieceSimConstants.FUEL_RADIUS, fuelPose.getZ());
         Translation3d newPos = new Translation3d(
             fuelPose.getX() + correction.getX(),
             fuelPose.getY() + correction.getY(),
-            correctedZ
-        );
+            correctedZ);
 
         Translation2d fuelVel2d = fuelVel.toTranslation2d();
         Translation2d relativeVel = fuelVel2d.minus(robotVel);
         double velocityAlongNormal = relativeVel.dot(worldNormal);
 
-        double bounce = velocityAlongNormal * (1.0 + FuelConstants.ROBOT_COR);
+        double bounce = velocityAlongNormal * (1.0 + PhysicalConstants.ROBOT_COR);
         Translation2d reflectedVel = relativeVel.minus(worldNormal.times(bounce));
         Translation2d newVel2d = reflectedVel.plus(robotVel);
-        
+
         double newVz = fuelVel.getZ();
-        if (fuelPose.getZ() <= FuelConstants.BUMPER_HEIGHT && fuelVel.getZ() < 0) {
-          newVz = -fuelVel.getZ() * FuelConstants.ROBOT_COR;
+        if (fuelPose.getZ() <= PhysicalConstants.BUMPER_HEIGHT && fuelVel.getZ() < 0) {
+          newVz = -fuelVel.getZ() * PhysicalConstants.ROBOT_COR;
         }
-        
+
         fuelVelocities.put(id, new Translation3d(newVel2d.getX(), newVel2d.getY(), newVz));
         RobotState.getFuelPoses().put(id, new Pose3d(newPos, fuelPose.getRotation()));
       }
@@ -354,64 +355,76 @@ public class FuelVisualizer {
       collidingFuel.remove(id);
     }
   }
-  
+
   private static void handleFieldBoundaries(int id, Pose3d fuelPose, Translation3d fuelVel) {
     Translation3d pos = fuelPose.getTranslation();
     Translation3d vel = fuelVel;
     boolean updated = false;
-    
-    if (pos.getX() < FuelConstants.FUEL_RADIUS && vel.getX() < 0) {
-      pos = pos.plus(new Translation3d(FuelConstants.FUEL_RADIUS - pos.getX(), 0, 0));
-      vel = vel.plus(new Translation3d(-(1 + FuelConstants.FIELD_COR) * vel.getX(), 0, 0));
+
+    if (pos.getX() < GamepieceSimConstants.FUEL_RADIUS && vel.getX() < 0) {
+      pos = pos.plus(new Translation3d(GamepieceSimConstants.FUEL_RADIUS - pos.getX(), 0, 0));
+      vel = vel.plus(new Translation3d(-(1 + PhysicalConstants.FIELD_COR) * vel.getX(), 0, 0));
       updated = true;
-    } else if (pos.getX() > FuelConstants.FIELD_LENGTH - FuelConstants.FUEL_RADIUS && vel.getX() > 0) {
-      pos = pos.plus(new Translation3d(FuelConstants.FIELD_LENGTH - FuelConstants.FUEL_RADIUS - pos.getX(), 0, 0));
-      vel = vel.plus(new Translation3d(-(1 + FuelConstants.FIELD_COR) * vel.getX(), 0, 0));
-      updated = true;
-    }
-    
-    if (pos.getY() < FuelConstants.FUEL_RADIUS && vel.getY() < 0) {
-      pos = pos.plus(new Translation3d(0, FuelConstants.FUEL_RADIUS - pos.getY(), 0));
-      vel = vel.plus(new Translation3d(0, -(1 + FuelConstants.FIELD_COR) * vel.getY(), 0));
-      updated = true;
-    } else if (pos.getY() > FuelConstants.FIELD_WIDTH - FuelConstants.FUEL_RADIUS && vel.getY() > 0) {
-      pos = pos.plus(new Translation3d(0, FuelConstants.FIELD_WIDTH - FuelConstants.FUEL_RADIUS - pos.getY(), 0));
-      vel = vel.plus(new Translation3d(0, -(1 + FuelConstants.FIELD_COR) * vel.getY(), 0));
+    } else if (pos.getX() > PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS && vel.getX() > 0) {
+      pos = pos.plus(
+          new Translation3d(PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS - pos.getX(), 0, 0));
+      vel = vel.plus(new Translation3d(-(1 + PhysicalConstants.FIELD_COR) * vel.getX(), 0, 0));
       updated = true;
     }
-    
+
+    if (pos.getY() < GamepieceSimConstants.FUEL_RADIUS && vel.getY() < 0) {
+      pos = pos.plus(new Translation3d(0, GamepieceSimConstants.FUEL_RADIUS - pos.getY(), 0));
+      vel = vel.plus(new Translation3d(0, -(1 + PhysicalConstants.FIELD_COR) * vel.getY(), 0));
+      updated = true;
+    } else if (pos.getY() > PhysicalConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS && vel.getY() > 0) {
+      pos = pos.plus(
+          new Translation3d(0, PhysicalConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS - pos.getY(), 0));
+      vel = vel.plus(new Translation3d(0, -(1 + PhysicalConstants.FIELD_COR) * vel.getY(), 0));
+      updated = true;
+    }
+
     if (updated) {
       RobotState.getFuelPoses().put(id, new Pose3d(pos, fuelPose.getRotation()));
       fuelVelocities.put(id, vel);
     }
   }
-  
+
   private static boolean shouldIntakeFuel(Pose3d fuelPose, Pose2d robotPose) {
-    if (fuelPose.getZ() > FuelConstants.BUMPER_HEIGHT) return false;
-    
+    if (fuelPose.getZ() > PhysicalConstants.INTAKE_HEIGHT)
+      return false;
+
     Translation2d relativePos = new Pose2d(fuelPose.getTranslation().toTranslation2d(), Rotation2d.kZero)
         .relativeTo(robotPose)
         .getTranslation();
-    
-    boolean inLeftIntake = relativePos.getX() >= FuelConstants.INTAKE_X_MIN_LEFT && 
-                           relativePos.getX() <= FuelConstants.INTAKE_X_MAX_LEFT &&
-                           relativePos.getY() >= FuelConstants.INTAKE_Y_MIN_LEFT && 
-                           relativePos.getY() <= FuelConstants.INTAKE_Y_MAX_LEFT;
-    
-    boolean inRightIntake = relativePos.getX() >= FuelConstants.INTAKE_X_MIN_RIGHT && 
-                            relativePos.getX() <= FuelConstants.INTAKE_X_MAX_RIGHT &&
-                            relativePos.getY() >= FuelConstants.INTAKE_Y_MIN_RIGHT && 
-                            relativePos.getY() <= FuelConstants.INTAKE_Y_MAX_RIGHT;
-    
+
+    // Intake is on the left and right sides of the robot, not the front
+    double halfLength = PhysicalConstants.ROBOT_LENGTH / 2.0;
+    double halfWidth = PhysicalConstants.ROBOT_WIDTH / 2.0;
+    double intakeDepth = PhysicalConstants.BUMPER_THICKNESS + PhysicalConstants.INTAKE_DISTANCE_FROM_BUMPER;
+
+    // Check if fuel is along the left or right side
+    boolean inSideX = Math.abs(relativePos.getX()) <= halfLength;
+
+    // Left side intake
+    boolean inLeftIntake = inSideX &&
+        relativePos.getY() >= halfWidth &&
+        relativePos.getY() <= halfWidth + intakeDepth;
+
+    // Right side intake
+    boolean inRightIntake = inSideX &&
+        relativePos.getY() <= -halfWidth &&
+        relativePos.getY() >= -(halfWidth + intakeDepth);
+
     return inLeftIntake || inRightIntake;
   }
-  
+
   public static void spawnStartingFuel() {
     RobotState.getFuelPoses().clear();
     fuelVelocities.clear();
     collidingFuel.clear();
-    
-    Translation3d center = new Translation3d(FuelConstants.FIELD_LENGTH / 2, FuelConstants.FIELD_WIDTH / 2, FuelConstants.FUEL_RADIUS);
+
+    Translation3d center = new Translation3d(PhysicalConstants.FIELD_LENGTH / 2,
+        PhysicalConstants.FIELD_WIDTH / 2, GamepieceSimConstants.FUEL_RADIUS);
     for (int i = 0; i < 15; i++) {
       for (int j = 0; j < 6; j++) {
         spawnFuel(center.plus(new Translation3d(0.076 + 0.152 * j, 0.0254 + 0.076 + 0.152 * i, 0)));
@@ -423,14 +436,16 @@ public class FuelVisualizer {
 
     for (int i = 0; i < 3; i++) {
       for (int j = 0; j < 4; j++) {
-        spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 + 0.076 + 0.152 * i, FuelConstants.FUEL_RADIUS));
-        spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 - 0.076 - 0.152 * i, FuelConstants.FUEL_RADIUS));
-        spawnFuel(new Translation3d(FuelConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 + 0.076 + 0.152 * i, FuelConstants.FUEL_RADIUS));
-        spawnFuel(new Translation3d(FuelConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 - 0.076 - 0.152 * i, FuelConstants.FUEL_RADIUS));
+        spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 + 0.076 + 0.152 * i, GamepieceSimConstants.FUEL_RADIUS));
+        spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 - 0.076 - 0.152 * i, GamepieceSimConstants.FUEL_RADIUS));
+        spawnFuel(new Translation3d(PhysicalConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 + 0.076 + 0.152 * i,
+            GamepieceSimConstants.FUEL_RADIUS));
+        spawnFuel(new Translation3d(PhysicalConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 - 0.076 - 0.152 * i,
+            GamepieceSimConstants.FUEL_RADIUS));
       }
     }
   }
-  
+
   private static void spawnFuel(Translation3d position) {
     int id = NEXT_FUEL_ID.getAndIncrement();
     RobotState.getFuelPoses().put(id, new Pose3d(position, new Rotation3d()));
