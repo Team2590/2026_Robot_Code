@@ -177,7 +177,7 @@ public class ShootWhileMove {
 
     double approxAngleFromVert = lookupDist * 4.4;
     double centerElevDeg = 90.0 - approxAngleFromVert;
-    centerElevDeg = Math.max(45.0, Math.min(centerElevDeg, 89.0));
+    centerElevDeg = Math.max(45.0, Math.min(centerElevDeg, 74.0));
 
     ShotLookupTable table = ShotLookupTable.getInstance();
 
@@ -189,7 +189,7 @@ public class ShootWhileMove {
     double cosHeading = Math.cos(headingToTarget);
     double sinHeading = Math.sin(headingToTarget);
 
-    for (double elev = 45.0; elev <= 89.0; elev += 0.5) {
+    for (double elev = 45.0; elev <= 74.0; elev += 0.5) {
       double[] lookup = table.lookup(lookupDist, elev);
       if (lookup == null)
         continue;
@@ -221,7 +221,7 @@ public class ShootWhileMove {
 
       if (requiredRPM > MAX_RPM)
         continue;
-      if (shooterElevDeg < 45.0 || shooterElevDeg > 89.0)
+      if (shooterElevDeg < 45.0 || shooterElevDeg > 74.0)
         continue;
 
       double diff = Math.abs(shooterElevDeg - centerElevDeg);
