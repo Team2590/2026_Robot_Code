@@ -19,7 +19,15 @@ public class Feeder extends SubsystemBase {
     Logger.processInputs("Feeder", inputs);
   }
 
-  public void runFeederVoltage(double voltage) {
-    io.setVoltage(voltage);
+  public Command runFeederVoltage(double voltage) {
+    return runOnce(() -> io.setVoltage(voltage));
+  }
+
+  public FeederIO getIO() {
+    return io;
+  }
+
+  public double getVoltage() {
+    return inputs.appliedVoltage;
   }
 }

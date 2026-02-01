@@ -19,7 +19,15 @@ public class Spindexer extends SubsystemBase {
     Logger.processInputs("Spindexer", inputs);
   }
 
-  public void runSpindexerVoltage(double voltage) {
-    io.setVoltage(voltage);
+  public Command runSpindexerVoltage(double voltage) {
+    return runOnce(() -> io.setVoltage(voltage));
+  }
+
+  public SpindexerIO getIO() {
+    return io;
+  }
+
+  public double getVoltage() {
+    return inputs.appliedVoltage;
   }
 }

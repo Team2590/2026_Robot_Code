@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
+
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -48,6 +49,10 @@ public final class Constants {
 
   public final class SpindexerConstants {
     public static final double SPINDEXER_VOLTAGE = 3;
+  }
+
+  public final class FeederConstants {
+    public static final double FEEDER_VOLTAGE = 6;
   }
 
   public static boolean tuningMode = false;

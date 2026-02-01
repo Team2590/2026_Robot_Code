@@ -24,12 +24,28 @@ public class Intake extends SubsystemBase {
     Logger.processInputs("Intake1", inputs1);
   }
 
-  public void runIntake0Voltage(double voltage) {
-    intakeIO0.setVoltage(voltage);
+  public Command runIntake0Voltage(double voltage) {
+    return runOnce(() -> intakeIO0.setVoltage(voltage));
     // System.out.println("Running Intake 0 at "+voltage);
   }
 
-  public void runIntake1Voltage(double voltage) {
-    intakeIO1.setVoltage(voltage);
+  public Command runIntake1Voltage(double voltage) {
+    return runOnce(() -> intakeIO1.setVoltage(voltage));
+  }
+
+  public IntakeIO getIO0() {
+    return intakeIO0;
+  }
+
+  public IntakeIO getIO1() {
+    return intakeIO1;
+  }
+
+  public double getVoltage0() {
+    return inputs0.appliedVoltage;
+  }
+
+  public double getVoltage1() {
+    return inputs1.appliedVoltage;
   }
 }
