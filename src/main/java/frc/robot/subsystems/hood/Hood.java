@@ -28,6 +28,6 @@ public class Hood extends SubsystemBase {
   }
 
   public double getPositionDegrees() {
-    return io.getPositionDegrees();
+    return inputs.positionDegrees;
   }
 }

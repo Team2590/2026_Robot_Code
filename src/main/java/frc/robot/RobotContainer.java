@@ -37,8 +37,8 @@ public class RobotContainer {
                 .ignoringDisable(true)
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    leftJoystick.button(2).onTrue(RobotState.getHood().setPositionDegrees(45));
-    leftJoystick.button(3).onTrue(RobotState.getFlywheel().runFlywheelRPM(10000));
+    leftJoystick.button(2).onTrue(Commands.runOnce(() -> RobotState.getHood().setPositionDegrees(45)));
+    leftJoystick.button(3).onTrue(Commands.runOnce(() -> RobotState.getFlywheel().runFlywheelRPM(10000)));
     leftJoystick.button(4).onTrue(Commands.runOnce(() -> FuelVisualizer.spawnStartingFuel()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
     rightJoystick.trigger().onTrue(Commands.runOnce(() -> RobotState.getIntake().runIntake0Voltage(6), RobotState.getIntake()))
