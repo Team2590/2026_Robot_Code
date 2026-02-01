@@ -136,7 +136,7 @@ public class TunerConstantsMilano {
 
     // Front Right
     private static final int kFrontRightDriveMotorId = 33;
-    private static final int kFrontRightSteerMotorId = 0;
+    private static final int kFrontRightSteerMotorId = 1;
     private static final int kFrontRightEncoderId = 9;
     private static final Angle kFrontRightEncoderOffset = Rotations.of(0.461669921875);
     private static final boolean kFrontRightSteerMotorInverted = false;

@@ -42,6 +42,7 @@ public class HoodIOTalonFX implements HoodIO {
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
+  private double targetDegrees = 0.0;
 
   public HoodIOTalonFX(
       int canId,
@@ -75,7 +76,6 @@ public class HoodIOTalonFX implements HoodIO {
     motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
     motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
     motionMagicConfigs.MotionMagicJerk = jerk.get();
-
     talon.getConfigurator().apply(cfg);
 
     position = talon.getPosition();
@@ -105,6 +105,7 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.targetDegrees = this.targetDegrees;
   }
 
   @Override
@@ -119,7 +120,8 @@ public class HoodIOTalonFX implements HoodIO {
 
   @Override
   public void setPositionDegrees(double degrees) {
-      MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-      talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
+    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
+    this.targetDegrees = degrees;
   }
 }

@@ -24,6 +24,7 @@ public class IntakeIOTalonFX implements IntakeIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
+  private double voltage;
 
   public IntakeIOTalonFX(
       int canId,
@@ -73,11 +74,12 @@ public class IntakeIOTalonFX implements IntakeIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    talon.setVoltage(this.voltage);
   }
 
   @Override
   public void setVoltage(double voltage) {
-    talon.setVoltage(voltage);
+    this.voltage = voltage;
   }
 
   @Override

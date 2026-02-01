@@ -18,7 +18,7 @@ import edu.wpi.first.wpilibj.RobotBase;
  * constants are needed, to reduce verbosity.
  */
 public final class Constants {
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : Mode.SIM;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : Mode.SIM;
 
   public static enum Mode {
     SIM,

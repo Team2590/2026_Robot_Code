@@ -6,6 +6,7 @@ public interface FlywheelIO {
   @AutoLog
   public static class FlywheelIOInputs {
     public boolean connected = false;
+    public double targetRPM = 0;
     public double velocityRPM = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;

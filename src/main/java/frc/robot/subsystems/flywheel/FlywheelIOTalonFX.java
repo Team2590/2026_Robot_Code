@@ -13,7 +13,6 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
-import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -48,6 +47,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
   private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
+  private double targetRPM; 
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
@@ -107,10 +107,13 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.targetRPM = this.targetRPM;
   }
 
   public void setRPM(double rpm){
-    leader.setControl(new MotionMagicVelocityVoltage(Units.rotationsPerMinuteToRadiansPerSecond(rpm)*reduction));
+  double targetRPS = (rpm * reduction) / 60.0;
+  leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
+  this.targetRPM = rpm;
   }
 
   @Override
