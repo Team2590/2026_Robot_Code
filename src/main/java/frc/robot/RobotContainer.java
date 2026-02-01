@@ -10,6 +10,9 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
+import frc.robot.commands.FeederCommands;
+import frc.robot.commands.IntakeCommands;
+import frc.robot.commands.SpindexerCommands;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -33,12 +36,17 @@ public class RobotContainer {
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
-    rightJoystick.trigger().onTrue(Commands.runOnce(() -> RobotState.getIntake().runIntake0Voltage(6), RobotState.getIntake()))
-      .onFalse(Commands.runOnce(() -> RobotState.getIntake().runIntake0Voltage(0), RobotState.getIntake()));
-    leftJoystick.trigger().onTrue(Commands.runOnce(() -> RobotState.getSpindexer().runSpindexerVoltage(3), RobotState.getSpindexer()))
-      .onFalse(Commands.runOnce(() -> RobotState.getSpindexer().runSpindexerVoltage(0), RobotState.getSpindexer()))
-      .onTrue(Commands.runOnce(() -> RobotState.getFeeder().runFeederVoltage(6), RobotState.getFeeder()))
-      .onFalse(Commands.runOnce(() -> RobotState.getFeeder().runFeederVoltage(0), RobotState.getFeeder()));
+
+    // Intake: Right trigger runs intake 0 at 6V continuously, releases cancels command (default stops it)
+    rightJoystick.trigger()
+        .onTrue(IntakeCommands.runIntake0Voltage(6.0).withName("Intake 0 Manual"));
+
+    // Spindexer and Feeder: Left trigger runs both at specified voltages continuously, releases cancels commands (defaults stop them)
+    leftJoystick.trigger()
+        .onTrue(
+            Commands.parallel(
+                SpindexerCommands.runSpindexerVoltage(3.0).withName("Spindexer Manual"),
+                FeederCommands.runFeederVoltage(6.0).withName("Feeder Manual")));
   }
 
   public Command getAutonomousCommand() {

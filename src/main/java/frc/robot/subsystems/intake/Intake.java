@@ -3,6 +3,7 @@ package frc.robot.subsystems.intake;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Intake extends SubsystemBase {
@@ -14,6 +15,17 @@ public class Intake extends SubsystemBase {
   public Intake(IntakeIO intakeIO0, IntakeIO intakeIO1) {
     this.intakeIO0 = intakeIO0;
     this.intakeIO1 = intakeIO1;
+
+    // Set default command to stop both intake motors
+    setDefaultCommand(
+        Commands.run(
+            () -> {
+              runIntake0Voltage(0.0);
+              runIntake1Voltage(0.0);
+            },
+            this)
+            .ignoringDisable(true)
+            .withName("Intake Default Stop"));
   }
 
   @Override
