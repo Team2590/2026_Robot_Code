@@ -34,6 +34,12 @@ public class RobotContainer {
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
+    rightJoystick.trigger().onTrue(Commands.run(() -> RobotState.getIntake().runIntake0Voltage(6)))
+      .onFalse(Commands.run(() -> RobotState.getIntake().runIntake0Voltage(0)));
+    leftJoystick.trigger().onTrue(Commands.run(() -> RobotState.getSpindexer().runSpindexerVoltage(3)))
+      .onFalse(Commands.run(() -> RobotState.getSpindexer().runSpindexerVoltage(0)))
+      .onTrue(Commands.run(() -> RobotState.getFeeder().runSpindexerVoltage(6)))
+      .onFalse(Commands.run(() -> RobotState.getFeeder().runSpindexerVoltage(0)));
   }
 
   public Command getAutonomousCommand() {
