@@ -67,12 +67,8 @@ public class RobotState extends SubsystemBase {
 
     private ShootWhileMoveOutputs shootWhileMoveOutputs;
 
-    @Getter
-    private static RobotZone zone;
-
     public RobotState() {
         constantsWrapper = new TunerConstantsWrapper();
-        zone = new RobotZone();
         switch (Constants.currentMode) {
             case MARVIN:
                 drive = new Drive(
