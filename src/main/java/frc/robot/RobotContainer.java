@@ -21,7 +21,6 @@ public class RobotContainer {
   }
 
   public static void configureBindings() {
-    leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     rightJoystick.button(5)
         .onTrue(
@@ -34,6 +33,12 @@ public class RobotContainer {
         );
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
+    rightJoystick.trigger().onTrue(Commands.runOnce(() -> RobotState.getIntake().runIntake0Voltage(6), RobotState.getIntake()))
+      .onFalse(Commands.runOnce(() -> RobotState.getIntake().runIntake0Voltage(0), RobotState.getIntake()));
+    leftJoystick.trigger().onTrue(Commands.runOnce(() -> RobotState.getSpindexer().runSpindexerVoltage(3), RobotState.getSpindexer()))
+      .onFalse(Commands.runOnce(() -> RobotState.getSpindexer().runSpindexerVoltage(0), RobotState.getSpindexer()))
+      .onTrue(Commands.runOnce(() -> RobotState.getFeeder().runFeederVoltage(6), RobotState.getFeeder()))
+      .onFalse(Commands.runOnce(() -> RobotState.getFeeder().runFeederVoltage(0), RobotState.getFeeder()));
   }
 
   public Command getAutonomousCommand() {

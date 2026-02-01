@@ -31,4 +31,9 @@ public class Turret extends SubsystemBase {
   public Rotation3d getTurretRotation3d() {
       return new Rotation3d(0,0,Units.degreesToRotations(getPositionDegrees()));
   }
+
+  public boolean atTarget(){
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 0.2;
+  }
+
 }
