@@ -2,11 +2,7 @@ package frc.robot.subsystems.intake_arm;
 
 import org.littletonrobotics.junction.Logger;
 
-import com.ctre.phoenix6.controls.PositionDutyCycle;
-
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 
 public class IntakeArm extends SubsystemBase {
   public IntakeArmIO intakeArmIO0;
@@ -27,15 +23,13 @@ public class IntakeArm extends SubsystemBase {
     Logger.processInputs("IntakeArm1", inputs1);
   }
 
-private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
+  private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
 
-public boolean intakeArm0AtTarget() {
-  return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
-}
+  public boolean intakeArm0AtTarget() {
+    return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
+  }
 
-public boolean intakeArm1AtTarget() {
-  return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
-}
-
-
+  public boolean intakeArm1AtTarget() {
+    return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
+  }
 }

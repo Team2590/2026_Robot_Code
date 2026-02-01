@@ -46,6 +46,6 @@ public class IntakeArmIOSim implements IntakeArmIO {
   @Override
   public void setPosition(double positionDegrees) {
     targetDegrees = positionDegrees;
-      sim.setState(Units.degreesToRadians(positionDegrees), 0);
+    sim.setState(Units.degreesToRadians(positionDegrees), 0);
   }
 }
