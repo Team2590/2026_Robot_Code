@@ -27,48 +27,6 @@ public class IntakeArm extends SubsystemBase {
     Logger.processInputs("IntakeArm1", inputs1);
   }
 
-  public Command runIntakeArm0Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO0.setVoltage(voltage), intakeArmIO0::stop)
-        .withName("Run IntakeArm0 Voltage");
-  }
-
-  public Command runIntakeArm1Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO1.setVoltage(voltage), intakeArmIO1::stop)
-        .withName("Run IntakeArm1 Voltage");
-  }
-
-  public Command setIntakeArm0Position(double positionDegrees) {
-    return runOnce(() -> intakeArmIO0.setPosition(positionDegrees))
-        .withName("Set IntakeArm0 Position (deg)");
-  }
-
-  public Command setIntakeArm1Position(double positionDegrees) {
-    return runOnce(() -> intakeArmIO1.setPosition(positionDegrees))
-        .withName("Set IntakeArm1 Position (deg)");
-  }
-
-// Intake 0 semantic commands
-public Command deployIntake0Arm() {
-  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
-      .withName("Deploy Intake0 Arm");
-}
-
-public Command stowIntake0Arm() {
-  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS)
-      .withName("Stow Intake0 Arm");
-}
-
-// Intake 1 semantic commands
-public Command deployIntake1Arm() {
-  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
-      .withName("Deploy Intake1 Arm");
-}
-
-public Command stowIntake1Arm() {
-  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS)
-      .withName("Stow Intake1 Arm");
-}
-
 private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
 
 public boolean intakeArm0AtTarget() {
