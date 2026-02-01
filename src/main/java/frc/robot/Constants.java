@@ -55,5 +55,5 @@ public final class Constants {
     public static final double FEEDER_VOLTAGE = 6;
   }
 
-  public static boolean tuningMode = false;
+  public static boolean tuningMode = true;
 }

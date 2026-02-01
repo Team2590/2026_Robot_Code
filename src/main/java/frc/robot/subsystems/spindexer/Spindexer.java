@@ -9,7 +9,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Spindexer extends SubsystemBase {
   public SpindexerIO io;
   private SpindexerIOInputsAutoLogged inputs = new SpindexerIOInputsAutoLogged();
-  private boolean disabled = false;
+  private boolean disabled = true;
 
   public Spindexer(SpindexerIO io) {
     this.io = io;

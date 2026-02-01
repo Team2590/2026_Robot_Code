@@ -9,7 +9,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Feeder extends SubsystemBase {
   public FeederIO io;
   private FeederIOInputsAutoLogged inputs = new FeederIOInputsAutoLogged();
-  private boolean disabled = false;
+  private boolean disabled = true;
 
   public Feeder(FeederIO io) {
     this.io = io;

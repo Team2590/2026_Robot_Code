@@ -49,6 +49,12 @@ public class FlywheelIOSim implements FlywheelIO {
   }
 
 
+  @Override
+  public void setRPM() {
+      // TODO Auto-generated method stub
+      
+  }
+
   public void stop() {
     sim.setInputVoltage(0);
   }

@@ -36,6 +36,7 @@ public class RobotContainer {
         RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
     leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
         RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
+    leftJoystick.button(1).onTrue(Commands.runOnce(() -> RobotState.getFlywheel().getIO().setRPM()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
