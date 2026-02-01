@@ -24,6 +24,7 @@ import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.GamepieceSimConstants;
 import frc.robot.PhysicalConstants;
+import frc.robot.FieldConstants;
 
 public class FuelVisualizer {
   private static final Transform3d launcherTransform = new Transform3d(
@@ -127,8 +128,8 @@ public class FuelVisualizer {
                     position[2] += velocity[2] * SubsystemConstants.SIM_UPDATE_PERIOD;
 
                     double blueHubX = GamepieceSimConstants.HUB_DISTANCE_FROM_WALL;
-                    double blueHubY = PhysicalConstants.FIELD_WIDTH / 2.0;
-                    double redHubX = PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.HUB_DISTANCE_FROM_WALL;
+                    double blueHubY = FieldConstants.FIELD_WIDTH / 2.0;
+                    double redHubX = FieldConstants.FIELD_LENGTH - GamepieceSimConstants.HUB_DISTANCE_FROM_WALL;
                     double redHubY = blueHubY;
 
                     checkHubCollision(position, velocity, blueHubX, blueHubY, GamepieceSimConstants.FUEL_RADIUS);
@@ -261,7 +262,7 @@ public class FuelVisualizer {
     if (newZ <= GamepieceSimConstants.FUEL_RADIUS) {
       newZ = GamepieceSimConstants.FUEL_RADIUS;
       if (newVz < 0) {
-        newVz = -newVz * PhysicalConstants.FIELD_COR;
+        newVz = -newVz * FieldConstants.FIELD_COR;
         newVx *= 0.98;
         newVy *= 0.98;
       }
@@ -363,23 +364,23 @@ public class FuelVisualizer {
 
     if (pos.getX() < GamepieceSimConstants.FUEL_RADIUS && vel.getX() < 0) {
       pos = pos.plus(new Translation3d(GamepieceSimConstants.FUEL_RADIUS - pos.getX(), 0, 0));
-      vel = vel.plus(new Translation3d(-(1 + PhysicalConstants.FIELD_COR) * vel.getX(), 0, 0));
+      vel = vel.plus(new Translation3d(-(1 + FieldConstants.FIELD_COR) * vel.getX(), 0, 0));
       updated = true;
-    } else if (pos.getX() > PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS && vel.getX() > 0) {
+    } else if (pos.getX() > FieldConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS && vel.getX() > 0) {
       pos = pos.plus(
-          new Translation3d(PhysicalConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS - pos.getX(), 0, 0));
-      vel = vel.plus(new Translation3d(-(1 + PhysicalConstants.FIELD_COR) * vel.getX(), 0, 0));
+          new Translation3d(FieldConstants.FIELD_LENGTH - GamepieceSimConstants.FUEL_RADIUS - pos.getX(), 0, 0));
+      vel = vel.plus(new Translation3d(-(1 + FieldConstants.FIELD_COR) * vel.getX(), 0, 0));
       updated = true;
     }
 
     if (pos.getY() < GamepieceSimConstants.FUEL_RADIUS && vel.getY() < 0) {
       pos = pos.plus(new Translation3d(0, GamepieceSimConstants.FUEL_RADIUS - pos.getY(), 0));
-      vel = vel.plus(new Translation3d(0, -(1 + PhysicalConstants.FIELD_COR) * vel.getY(), 0));
+      vel = vel.plus(new Translation3d(0, -(1 + FieldConstants.FIELD_COR) * vel.getY(), 0));
       updated = true;
-    } else if (pos.getY() > PhysicalConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS && vel.getY() > 0) {
+    } else if (pos.getY() > FieldConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS && vel.getY() > 0) {
       pos = pos.plus(
-          new Translation3d(0, PhysicalConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS - pos.getY(), 0));
-      vel = vel.plus(new Translation3d(0, -(1 + PhysicalConstants.FIELD_COR) * vel.getY(), 0));
+          new Translation3d(0, FieldConstants.FIELD_WIDTH - GamepieceSimConstants.FUEL_RADIUS - pos.getY(), 0));
+      vel = vel.plus(new Translation3d(0, -(1 + FieldConstants.FIELD_COR) * vel.getY(), 0));
       updated = true;
     }
 
@@ -424,8 +425,8 @@ public class FuelVisualizer {
     fuelVelocities.clear();
     collidingFuel.clear();
 
-    Translation3d center = new Translation3d(PhysicalConstants.FIELD_LENGTH / 2,
-        PhysicalConstants.FIELD_WIDTH / 2, GamepieceSimConstants.FUEL_RADIUS);
+    Translation3d center = new Translation3d(FieldConstants.FIELD_LENGTH / 2,
+        FieldConstants.FIELD_WIDTH / 2, GamepieceSimConstants.FUEL_RADIUS);
     for (int i = 0; i < 15; i++) {
       for (int j = 0; j < 6; j++) {
         spawnFuel(center.plus(new Translation3d(0.076 + 0.152 * j, 0.0254 + 0.076 + 0.152 * i, 0)));
@@ -439,9 +440,9 @@ public class FuelVisualizer {
       for (int j = 0; j < 4; j++) {
         spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 + 0.076 + 0.152 * i, GamepieceSimConstants.FUEL_RADIUS));
         spawnFuel(new Translation3d(0.076 + 0.152 * j, 5.95 - 0.076 - 0.152 * i, GamepieceSimConstants.FUEL_RADIUS));
-        spawnFuel(new Translation3d(PhysicalConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 + 0.076 + 0.152 * i,
+        spawnFuel(new Translation3d(FieldConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 + 0.076 + 0.152 * i,
             GamepieceSimConstants.FUEL_RADIUS));
-        spawnFuel(new Translation3d(PhysicalConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 - 0.076 - 0.152 * i,
+        spawnFuel(new Translation3d(FieldConstants.FIELD_LENGTH - 0.076 - 0.152 * j, 2.09 - 0.076 - 0.152 * i,
             GamepieceSimConstants.FUEL_RADIUS));
       }
     }

@@ -3,6 +3,7 @@ package frc.robot;
 public final class FieldConstants {
   public static final double FIELD_LENGTH = 16.54;
   public static final double FIELD_WIDTH = 8.21;
+  public static final double FIELD_COR = 0.1;
 
   public static final class Blue {
     public static final double HUMAN_PLAYER_X = 0.378;
