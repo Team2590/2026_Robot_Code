@@ -24,7 +24,6 @@ public class FeederIOTalonFX implements FeederIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
-  private double voltage;
 
   public FeederIOTalonFX(
       int canId,
@@ -71,12 +70,11 @@ public class FeederIOTalonFX implements FeederIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    talon.setVoltage(this.voltage);
   }
 
   @Override
   public void setVoltage(double voltage) {
-    this.voltage = voltage;
+    talon.setVoltage(voltage);
   }
 
   @Override

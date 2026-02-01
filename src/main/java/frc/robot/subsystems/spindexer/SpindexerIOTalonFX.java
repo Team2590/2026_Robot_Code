@@ -24,7 +24,6 @@ public class SpindexerIOTalonFX implements SpindexerIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
-  private double voltage;
 
   public SpindexerIOTalonFX(
       int canId,
@@ -71,12 +70,11 @@ public class SpindexerIOTalonFX implements SpindexerIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    talon.setVoltage(this.voltage);
   }
 
   @Override
   public void setVoltage(double voltage) {
-    this.voltage = voltage;
+    talon.setVoltage(voltage);
   }
 
   @Override
