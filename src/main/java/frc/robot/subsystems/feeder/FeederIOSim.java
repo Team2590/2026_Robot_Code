@@ -4,16 +4,15 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 
 public class FeederIOSim implements FeederIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
 
   public FeederIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
+    sim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
   @Override
@@ -25,7 +24,7 @@ public class FeederIOSim implements FeederIO {
   @Override
   public void updateInputs(FeederIOInputs inputs) {
     inputs.connected = true;
-    sim.update(Constants.SIM_UPDATE_PERIOD);
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();

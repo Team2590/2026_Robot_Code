@@ -7,7 +7,7 @@
 
 package frc.robot.util;
 
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,7 +16,8 @@ import java.util.function.DoubleSupplier;
 import org.littletonrobotics.junction.networktables.LoggedNetworkNumber;
 
 /**
- * Class for a tunable number. Gets value from dashboard in tuning mode, returns default if not or
+ * Class for a tunable number. Gets value from dashboard in tuning mode, returns
+ * default if not or
  * value not in dashboard.
  */
 public class LoggedTunableNumber implements DoubleSupplier {
@@ -57,7 +58,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
     if (!hasDefault) {
       hasDefault = true;
       this.defaultValue = defaultValue;
-      if (Constants.tuningMode) {
+      if (SubsystemConstants.tuningMode) {
         dashboardNumber = new LoggedNetworkNumber(key, defaultValue);
       }
     }
@@ -72,17 +73,19 @@ public class LoggedTunableNumber implements DoubleSupplier {
     if (!hasDefault) {
       return 0.0;
     } else {
-      return Constants.tuningMode ? dashboardNumber.get() : defaultValue;
+      return SubsystemConstants.tuningMode ? dashboardNumber.get() : defaultValue;
     }
   }
 
   /**
    * Checks whether the number has changed since our last check
    *
-   * @param id Unique identifier for the caller to avoid conflicts when shared between multiple
-   *     objects. Recommended approach is to pass the result of "hashCode()"
-   * @return True if the number has changed since the last time this method was called, false
-   *     otherwise.
+   * @param id Unique identifier for the caller to avoid conflicts when shared
+   *           between multiple
+   *           objects. Recommended approach is to pass the result of "hashCode()"
+   * @return True if the number has changed since the last time this method was
+   *         called, false
+   *         otherwise.
    */
   public boolean hasChanged(int id) {
     double currentValue = get();
@@ -98,10 +101,13 @@ public class LoggedTunableNumber implements DoubleSupplier {
   /**
    * Runs action if any of the tunableNumbers have changed
    *
-   * @param id Unique identifier for the caller to avoid conflicts when shared between multiple *
-   *     objects. Recommended approach is to pass the result of "hashCode()"
-   * @param action Callback to run when any of the tunable numbers have changed. Access tunable
-   *     numbers in order inputted in method
+   * @param id             Unique identifier for the caller to avoid conflicts
+   *                       when shared between multiple *
+   *                       objects. Recommended approach is to pass the result of
+   *                       "hashCode()"
+   * @param action         Callback to run when any of the tunable numbers have
+   *                       changed. Access tunable
+   *                       numbers in order inputted in method
    * @param tunableNumbers All tunable numbers to check
    */
   public static void ifChanged(
