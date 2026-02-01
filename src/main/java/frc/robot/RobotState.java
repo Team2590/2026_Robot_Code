@@ -31,6 +31,7 @@ import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIO;
 import frc.robot.subsystems.localization.LocalizationIOPhotonVision;
 import frc.robot.subsystems.localization.LocalizationIOPhotonVision.CameraConfig;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVisionSim;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
@@ -137,6 +138,10 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
+                localization = new Localization(
+                    drive::addVisionMeasurement,
+                    null,
+                    new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
                 feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
