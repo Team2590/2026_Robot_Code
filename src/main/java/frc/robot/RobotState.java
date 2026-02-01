@@ -31,6 +31,7 @@ import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
 import frc.robot.subsystems.feeder.Feeder;
+import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
@@ -84,6 +85,7 @@ public class RobotState extends SubsystemBase {
                 intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
@@ -127,6 +129,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
@@ -136,6 +139,7 @@ public class RobotState extends SubsystemBase {
                 intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
                         new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+                feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
                 turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 1, 1));
                 hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
