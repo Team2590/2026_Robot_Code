@@ -1,9 +1,7 @@
 package frc.robot.subsystems.flywheel;
 
-import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Flywheel extends SubsystemBase {
@@ -21,13 +19,17 @@ public class Flywheel extends SubsystemBase {
 
   }
 
-  public Command runFlywheelRPM(double rpm) {
-    return runEnd(() -> flywheelIO.setRPM(rpm), flywheelIO::stop)
-        .withName("Run Flywheel RPM");
+  public void runFlywheelRPM(double rpm) {
+    flywheelIO.setRPM(rpm);
   }
 
   public double getRPM(){
-    return Units.radiansPerSecondToRotationsPerMinute(inputs.velocityRadsPerSec);
+    return inputs.velocityRPM;
+  }
+
+  public boolean atTarget(){
+    double tolerance = 15;
+    return Math.abs(inputs.targetRPM-inputs.velocityRPM) <= tolerance;
   }
 }
 

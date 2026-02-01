@@ -6,9 +6,10 @@ public interface HoodIO {
   @AutoLog
   class HoodIOInputs {
     public boolean connected = false;
-    public double positionRads = 0.0;
-    public double velocityRadsPerSec = 0.0;
+    public double positionDegrees = 0.0;
+    public double velocityDegreesPerSec = 0.0;
     public double appliedVoltage = 0.0;
+    public double targetDegrees = 0.0;
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
@@ -23,10 +24,5 @@ public interface HoodIO {
   public default void resetRotationCount() {
   };
 
-  public default void setPositionDegrees(double degrees) {
-  };
-
-  public default double getPositionDegrees() {
-    return 0;
-  };
+  public void setPositionDegrees(double degrees);
 }

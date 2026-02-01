@@ -2,7 +2,6 @@ package frc.robot.subsystems.hood;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Hood extends SubsystemBase {
@@ -19,9 +18,13 @@ public class Hood extends SubsystemBase {
     Logger.processInputs("Hood", inputs);
   }
 
-  public Command setPositionDegrees(double degrees) {
-    return runEnd(() -> io.setPositionDegrees(degrees), io::stop)
-        .withName("Set Position Degrees");
+  public void setPositionDegrees(double degrees) {
+    io.setPositionDegrees(degrees);
+  }
+
+  public boolean atTarget() {
+    double targetDegrees = inputs.targetDegrees;
+    return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
   }
 
   public double getPositionDegrees() {

@@ -2,7 +2,6 @@ package frc.robot.subsystems.intake_arm;
 
 import org.littletonrobotics.junction.Logger;
 
-import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class IntakeArm extends SubsystemBase {
@@ -24,21 +23,13 @@ public class IntakeArm extends SubsystemBase {
     Logger.processInputs("IntakeArm1", inputs1);
   }
 
-  public Command runIntakeArm0Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO0.setVoltage(voltage), intakeArmIO0::stop)
-        .withName("Run IntakeArm0 Voltage");
+  private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
+
+  public boolean intakeArm0AtTarget() {
+    return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 
-  public Command runIntakeArm1Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO1.setVoltage(voltage), intakeArmIO1::stop)
-        .withName("Run IntakeArm1 Voltage");
-  }
-
-  public Command setIntakeArm0Position(double position) {
-    return runOnce(() -> intakeArmIO0.setPosition(position));
-  }
-
-  public Command setIntakeArm1Position(double position) {
-    return runOnce(() -> intakeArmIO1.setPosition(position));
+  public boolean intakeArm1AtTarget() {
+    return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 }
