@@ -26,7 +26,7 @@ public class Intake extends SubsystemBase {
 
   public void runIntake0Voltage(double voltage) {
     intakeIO0.setVoltage(voltage);
-    System.out.println("Running Intake 0 at "+voltage);
+    // System.out.println("Running Intake 0 at "+voltage);
   }
 
   public void runIntake1Voltage(double voltage) {
