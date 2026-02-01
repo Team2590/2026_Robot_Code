@@ -60,7 +60,8 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
-    // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
+    // Check the live match timer, if the match didn't start yet (i.e. robot
+    // disabed), then set the robot pose to new Pose2d()
     if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
       RobotState.getDrive().setPose(new Pose2d());
     }
@@ -95,18 +96,16 @@ public class Localization extends SubsystemBase {
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
         // Check whether to reject pose
-        boolean rejectPose =
-            observation.tagCount() == 0 // Must have at least one tag
-                || (observation.tagCount() == 1
-                    && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
-                || Math.abs(observation.pose().getZ())
-                    > maxZError // Must have realistic Z coordinate
+        boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
+            || (observation.tagCount() == 1
+                && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
+            || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
 
-                // Must be within the field boundaries
-                || observation.pose().getX() < 0.0
-                || observation.pose().getX() > aprilTagLayout.getFieldLength()
-                || observation.pose().getY() < 0.0
-                || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+            // Must be within the field boundaries
+            || observation.pose().getX() < 0.0
+            || observation.pose().getX() > aprilTagLayout.getFieldLength()
+            || observation.pose().getY() < 0.0
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
         // Add pose to log
         robotPoses.add(observation.pose());
         if (rejectPose) {
@@ -121,10 +120,10 @@ public class Localization extends SubsystemBase {
         }
 
         // If QuestNav observation, directly update odometry
-        // For other vision observations (e.g., PhotonVision), calculate standard deviations and
+        // For other vision observations (e.g., PhotonVision), calculate standard
+        // deviations and
         // send as corrections
-        double stdDevFactor =
-            Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
         if (observation.type() == PoseObservationType.MEGATAG_2) {
@@ -135,7 +134,7 @@ public class Localization extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
-        if(observation.type() == PoseObservationType.QUESTNAV){
+        if (observation.type() == PoseObservationType.QUESTNAV) {
           linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
           angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
         }
@@ -163,7 +162,6 @@ public class Localization extends SubsystemBase {
         "Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
   }
 
-  @FunctionalInterface
   public static interface VisionConsumer {
     public void accept(
         Pose2d visionRobotPoseMeters,
