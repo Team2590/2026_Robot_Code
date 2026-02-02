@@ -5,7 +5,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 
 public class IntakeArmIOSim implements IntakeArmIO {
   private final DCMotorSim sim;
@@ -13,9 +13,8 @@ public class IntakeArmIOSim implements IntakeArmIO {
   private double appliedVoltage = 0;
 
   public IntakeArmIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
+    sim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
   @Override
@@ -27,7 +26,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
   @Override
   public void updateInputs(IntakeArmIOInputs inputs) {
     inputs.connected = true;
-    sim.update(Constants.SIM_UPDATE_PERIOD);
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
     inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
     inputs.targetDegrees = targetDegrees;
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
