@@ -29,21 +29,21 @@ public class RobotContainer {
     leftJoystick.button(1)
         .onTrue(Commands.runOnce(() -> CommandScheduler.getInstance().schedule(FuelVisualizer.shoot())));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
-    rightJoystick.button(5)
-        .onTrue(
-            Commands.runOnce(
-                () -> RobotState.getDrive().setPose(
-                    new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
-                RobotState.getDrive())
-                .ignoringDisable(true));
-    rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
-        RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
-    leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
-        RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
-    // leftJoystick.button(2).onTrue(Commands.runOnce(() -> RobotState.getHood().setPositionDegrees(45)));
-    // leftJoystick.button(3).onTrue(Commands.runOnce(() -> RobotState.getFlywheel().runFlywheelRPM(10000)));
-    // leftJoystick.button(4).onTrue(Commands.runOnce(() -> FuelVisualizer.spawnStartingFuel()));
+    // rightJoystick.button(5)
+    //     .onTrue(
+    //         Commands.runOnce(
+    //             () -> RobotState.getDrive().setPose(
+    //                 new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
+    //             RobotState.getDrive())
+    //             .ignoringDisable(true));
+    // rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
+    // rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
+    //     RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
+    // leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
+    //     RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
+    leftJoystick.button(2).onTrue(Commands.runOnce(() -> RobotState.getHood().setPositionDegrees(45)));
+    leftJoystick.button(3).onTrue(Commands.runOnce(() -> RobotState.getFlywheel().runFlywheelRPM(10000)));
+    leftJoystick.button(4).onTrue(Commands.runOnce(() -> FuelVisualizer.spawnStartingFuel()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
