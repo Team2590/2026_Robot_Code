@@ -31,5 +31,9 @@ public class Flywheel extends SubsystemBase {
     double tolerance = 15;
     return Math.abs(inputs.targetRPM-inputs.velocityRPM) <= tolerance;
   }
+
+  public FlywheelIO getIO() {
+    return flywheelIO;
+  }
 }
 
