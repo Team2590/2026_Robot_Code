@@ -6,6 +6,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
@@ -42,6 +44,7 @@ import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.RobotZone;
 import frc.robot.util.ShootWhileMove;
+import frc.robot.util.RobotZone.Zones;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
 
@@ -54,6 +57,8 @@ public class RobotState extends SubsystemBase {
   private static IntakeArm intakeArm;
   @Getter
   private static Pose2d targetRobotPose;
+  @Getter
+  private static Pose2d targetShootPose;
   @Getter
   private static Drive drive;
   @Getter
@@ -71,8 +76,6 @@ public class RobotState extends SubsystemBase {
       new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
   @Getter
   private static Localization localization;
-
-  private ShootWhileMoveOutputs shootWhileMoveOutputs;
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -174,9 +177,9 @@ public class RobotState extends SubsystemBase {
   @Override
   public void periodic() {
     Logger.recordOutput("sim/componentPoses", componentPoses);
-    shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
     drive.periodic();
     updateComponentPoses();
+    updateShootTarget();
     updateAim();
     Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
   }
@@ -186,6 +189,19 @@ public class RobotState extends SubsystemBase {
   }
 
   public void updateAim() {
-    // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+    if (targetShootPose != null) {
+      CommandScheduler.getInstance().schedule(new Aim());
+    }
+  }
+
+  public void updateShootTarget() {
+    if (DriverStation.getAlliance().isPresent() && RobotZone.getZone().equals(Zones.SCORING)) {
+      targetShootPose = DriverStation.getAlliance().get().equals(Alliance.Blue) ? FieldConstants.BLUE_HUB
+          : FieldConstants.RED_HUB;
+    } else if (DriverStation.getAlliance().isPresent() && RobotZone.getZone().equals(Zones.FEEDING)) {
+      targetShootPose = new Pose2d();
+    } else {
+      targetShootPose = null;
+    }
   }
 }

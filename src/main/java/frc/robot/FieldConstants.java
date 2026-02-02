@@ -1,8 +1,13 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+
 public final class FieldConstants {
   public static final double FIELD_LENGTH = 16.54;
   public static final double FIELD_WIDTH = 8.21;
+  public static final Pose2d BLUE_HUB = new Pose2d(Blue.HUB_CENTER_X, Blue.HUB_CENTER_Y, new Rotation2d());
+  public static final Pose2d RED_HUB = new Pose2d(Red.HUB_CENTER_X, Red.HUB_CENTER_Y, new Rotation2d());
 
   public static final class Blue {
     public static final double HUMAN_PLAYER_X = 0.378;
