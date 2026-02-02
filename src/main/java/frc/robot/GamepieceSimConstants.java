@@ -11,15 +11,15 @@ public final class GamepieceSimConstants {
   public static final double KINEMATIC_VISCOSITY = 1.5e-5;
   public static final double CROSS_SECTIONAL_AREA = Math.PI * FUEL_RADIUS * FUEL_RADIUS;
 
-  public static final double MAGNUS_CONSTANT = 1.0;
+  public static final double MAGNUS_CONSTANT = 0.2;
   public static final double FLYWHEEL_DIAMETER = Units.inchesToMeters(2.0);
   public static final double FLYWHEEL_EFFICIENCY = 0.99;
   public static final double INITIAL_SPIN_RATE = 100.0;
   public static final double SPIN_DECAY_COEFFICIENT = 0.01;
 
-  public static final double LAUNCHER_X_OFFSET = 0.35;
-  public static final double LAUNCHER_Y_OFFSET = 0.0;
-  public static final double LAUNCHER_Z_OFFSET = 0.8;
+  public static final double LAUNCHER_X_OFFSET = 0;
+  public static final double LAUNCHER_Y_OFFSET = -0.28;
+  public static final double LAUNCHER_Z_OFFSET = 0.5;
 
   public static final double HUB_SIZE = Units.inchesToMeters(47.0);
   public static final double HUB_OPENING_SIZE = Units.inchesToMeters(41.7);

@@ -6,15 +6,17 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.RobotBase;
 
 import java.io.File;
 import java.io.IOException;
 
 import frc.robot.RobotState;
+import frc.robot.GamepieceSimConstants;
 
 public class ShootWhileMove {
 
-  private static final double HUB_CENTER_X = 3.497;
+  private static final double HUB_CENTER_X = 4.501;
   private static final double HUB_CENTER_Y = 4.045;
 
   private static final double MAX_RPM = 6000.0;
@@ -155,17 +157,31 @@ public class ShootWhileMove {
 
     // Get robot state
     Rotation2d robotHeading = robotPose.getRotation();
-    double fieldVx = robotSpeeds.vxMetersPerSecond * robotHeading.getCos()
+    double omega = robotSpeeds.omegaRadiansPerSecond;
+
+    double shotOffsetX = GamepieceSimConstants.LAUNCHER_X_OFFSET;
+    double shotOffsetY = GamepieceSimConstants.LAUNCHER_Y_OFFSET;
+    double tanVelX_robot = shotOffsetY * omega;
+    double tanVelY_robot = -shotOffsetX * omega;
+    double tanVx = tanVelX_robot * robotHeading.getCos() - tanVelY_robot * robotHeading.getSin();
+    double tanVy = tanVelX_robot * robotHeading.getSin() + tanVelY_robot * robotHeading.getCos();
+
+    double robotVx = robotSpeeds.vxMetersPerSecond * robotHeading.getCos()
         - robotSpeeds.vyMetersPerSecond * robotHeading.getSin();
-    double fieldVy = robotSpeeds.vxMetersPerSecond * robotHeading.getSin()
+    double robotVy = robotSpeeds.vxMetersPerSecond * robotHeading.getSin()
         + robotSpeeds.vyMetersPerSecond * robotHeading.getCos();
+    double fieldVx = robotVx + tanVx;
+    double fieldVy = robotVy + tanVy;
 
     double targetX = HUB_CENTER_X;
     double targetY = HUB_CENTER_Y;
 
-    double latency = 0.05;
-    double predX = robotPose.getX() + fieldVx * latency;
-    double predY = robotPose.getY() + fieldVy * latency;
+    double launchX = robotPose.getX() + shotOffsetX * robotHeading.getCos() - shotOffsetY * robotHeading.getSin();
+    double launchY = robotPose.getY() + shotOffsetX * robotHeading.getSin() + shotOffsetY * robotHeading.getCos();
+
+    double latency = RobotBase.isSimulation() ? 0.0 : 0.005;
+    double predX = launchX + fieldVx * latency;
+    double predY = launchY + fieldVy * latency;
 
     double dx = targetX - predX;
     double dy = targetY - predY;
