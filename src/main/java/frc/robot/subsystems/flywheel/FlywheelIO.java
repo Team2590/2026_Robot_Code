@@ -14,10 +14,11 @@ public interface FlywheelIO {
     public double tempCelsius = 0.0;
   }
 
-  public void stop();
+  public default void stop() {};
   
-  public void updateInputs(FlywheelIOInputs io);
+  public default void updateInputs(FlywheelIOInputs io) {};
 
-  public void setRPM(double rpm);
+  public default void setRPM(double rpm) {};
 
+  public void setRPMTuning();
 }

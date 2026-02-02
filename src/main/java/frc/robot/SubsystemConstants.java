@@ -3,6 +3,7 @@
 // the WPILib BSD license file in the root directory of this project.
 
 package frc.robot;
+
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -17,7 +18,7 @@ import edu.wpi.first.wpilibj.RobotBase;
  * wherever the
  * constants are needed, to reduce verbosity.
  */
-public final class Constants {
+public final class SubsystemConstants {
   public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : Mode.SIM;
 
   public static enum Mode {
@@ -43,11 +44,15 @@ public final class Constants {
   }
 
   public final class Intake1ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 3;
+    public static final double INTAKE_VOLTAGE = 6;
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 3;
+    public static final double SPINDEXER_VOLTAGE = 6;
+  }
+
+  public final class FeederConstants {
+    public static final double FEEDER_VOLTAGE = 6;
   }
 
   public static boolean tuningMode = false;
