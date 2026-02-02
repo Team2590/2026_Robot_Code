@@ -5,21 +5,21 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 
 public class RobotDirection {
     public static enum Directions {
-        FRONT,
-        BACK
+        LEFT,
+        RIGHT
     }
 
     private static final double MIN_SPEED_MPS = 0.2;
-    private static Directions lastDirection = Directions.FRONT;
+    private static Directions lastDirection = Directions.LEFT;
 
     public static Directions getDirection() {
         ChassisSpeeds chassisSpeeds = RobotState.getDrive().getChassisSpeeds();
-        double vx = chassisSpeeds.vxMetersPerSecond;
+        double vy = chassisSpeeds.vyMetersPerSecond;
 
-        if (vx > MIN_SPEED_MPS) {
-            lastDirection = Directions.FRONT;
-        } else if (vx < -MIN_SPEED_MPS) {
-            lastDirection = Directions.BACK;
+        if (vy > MIN_SPEED_MPS) {
+            lastDirection = Directions.LEFT;
+        } else if (vy < -MIN_SPEED_MPS) {
+            lastDirection = Directions.RIGHT;
         }
 
         return lastDirection;
