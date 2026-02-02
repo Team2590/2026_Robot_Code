@@ -50,14 +50,38 @@ public class FuelVisualizer {
               final double robotYaw = RobotState.getDrive().getPose().getRotation().getRadians();
               final double turretAngle = Units.degreesToRadians(RobotState.getTurret().getPositionDegrees());
               final double totalYaw = robotYaw + turretAngle;
-              final double launchAngle = Units.degreesToRadians(RobotState.getHood().getPositionDegrees());
+              final double launchAngle = Units.degreesToRadians(90.0 - RobotState.getHood().getPositionDegrees());
               final double flywheelRPM = RobotState.getFlywheel().getRPM();
-              final double shotSpeed = flywheelRPM * Math.PI * GamepieceSimConstants.FLYWHEEL_DIAMETER
-                  * GamepieceSimConstants.FLYWHEEL_EFFICIENCY / 60.0;
+
+              double rpmToRads = 2 * Math.PI / 60.0;
+              double vPerRpmBack = (8.0 / 6.0) * (4.0 * 0.0254 / 2.0) * rpmToRads;
+              double vPerRpmTop = (7.0 / 6.0) * (2.0 * 0.0254 / 2.0) * rpmToRads;
+              double vFactor = (vPerRpmBack + vPerRpmTop) / 2.0;
+
+              final double shotSpeed = flywheelRPM * vFactor;
               final double horizontalSpeed = shotSpeed * Math.cos(launchAngle);
-              final double initialVx = horizontalSpeed * Math.cos(totalYaw);
-              final double initialVy = horizontalSpeed * Math.sin(totalYaw);
-              final double initialVz = shotSpeed * Math.sin(launchAngle);
+
+              final double shooterVx = horizontalSpeed * Math.cos(totalYaw);
+              final double shooterVy = horizontalSpeed * Math.sin(totalYaw);
+              final double shooterVz = shotSpeed * Math.sin(launchAngle);
+
+              ChassisSpeeds robotSpeeds = RobotState.getDrive().getChassisSpeeds();
+              double omega = robotSpeeds.omegaRadiansPerSecond;
+
+              double shotOffsetX = GamepieceSimConstants.LAUNCHER_X_OFFSET;
+              double shotOffsetY = GamepieceSimConstants.LAUNCHER_Y_OFFSET;
+              double tanVelX_robot = shotOffsetY * omega;
+              double tanVelY_robot = -shotOffsetX * omega;
+              double tanVx = tanVelX_robot * Math.cos(robotYaw) - tanVelY_robot * Math.sin(robotYaw);
+              double tanVy = tanVelX_robot * Math.sin(robotYaw) + tanVelY_robot * Math.cos(robotYaw);
+
+              double robotVx = robotSpeeds.vxMetersPerSecond * Math.cos(robotYaw)
+                  - robotSpeeds.vyMetersPerSecond * Math.sin(robotYaw);
+              double robotVy = robotSpeeds.vxMetersPerSecond * Math.sin(robotYaw)
+                  + robotSpeeds.vyMetersPerSecond * Math.cos(robotYaw);
+              final double initialVx = shooterVx + robotVx + tanVx;
+              final double initialVy = shooterVy + robotVy + tanVy;
+              final double initialVz = shooterVz;
 
               int id = NEXT_FUEL_ID.getAndIncrement();
               RobotState.getFuelPoses().put(id, startPose);
@@ -80,18 +104,8 @@ public class FuelVisualizer {
                             + velocity[1] * velocity[1]
                             + velocity[2] * velocity[2]);
 
-                    double reynoldsNumber = (speed * GamepieceSimConstants.FUEL_DIAMETER)
-                        / GamepieceSimConstants.KINEMATIC_VISCOSITY;
-                    double dragCoefficient;
-                    if (reynoldsNumber < 1.0) {
-                      dragCoefficient = 24.0 / reynoldsNumber;
-                    } else if (reynoldsNumber < 1000.0) {
-                      dragCoefficient = 24.0 / reynoldsNumber * (1.0 + 0.15 * Math.pow(reynoldsNumber, 0.687));
-                    } else if (reynoldsNumber < 200000.0) {
-                      dragCoefficient = 0.47;
-                    } else {
-                      dragCoefficient = 0.2;
-                    }
+                    // Used fixed drag coefficient to match shot_table.json
+                    double dragCoefficient = 0.47;
 
                     double spinParameter = (spinRate[0] * GamepieceSimConstants.FUEL_RADIUS) / speed;
                     double liftCoefficient = GamepieceSimConstants.MAGNUS_CONSTANT * spinParameter;
@@ -403,19 +417,19 @@ public class FuelVisualizer {
     double halfLength = PhysicalConstants.ROBOT_LENGTH / 2.0;
     double halfWidth = PhysicalConstants.ROBOT_WIDTH / 2.0;
     double intakeDepth = PhysicalConstants.BUMPER_THICKNESS + PhysicalConstants.INTAKE_DISTANCE_FROM_BUMPER;
-    
+
     double intakeYMin = -halfWidth * 0.8;
     double intakeYMax = halfWidth * 0.8;
-    
+
     boolean inIntakeYRange = relativePos.getY() >= intakeYMin && relativePos.getY() <= intakeYMax;
-    
-    boolean inLeftIntake = inIntakeYRange && 
-                          relativePos.getX() >= halfLength && 
-                          relativePos.getX() <= halfLength + intakeDepth;
-    
-    boolean inRightIntake = inIntakeYRange && 
-                           relativePos.getX() <= -halfLength && 
-                           relativePos.getX() >= -(halfLength + intakeDepth);
+
+    boolean inLeftIntake = inIntakeYRange &&
+        relativePos.getX() >= halfLength &&
+        relativePos.getX() <= halfLength + intakeDepth;
+
+    boolean inRightIntake = inIntakeYRange &&
+        relativePos.getX() <= -halfLength &&
+        relativePos.getX() >= -(halfLength + intakeDepth);
 
     return inLeftIntake || inRightIntake;
   }
