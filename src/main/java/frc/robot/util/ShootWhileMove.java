@@ -23,12 +23,12 @@ public class ShootWhileMove {
   private static final double MOTOR_TO_BACKSPIN_RATIO = 8.0 / 6.0;
   private static final double MOTOR_TO_TOPSPIN_RATIO = 7.0 / 6.0;
 
+  private static final double FIXED_HOOD_ANGLE_DEG = 28.0;
+  private static final double FIXED_ELEVATION_DEG = 90.0 - FIXED_HOOD_ANGLE_DEG;
+
   public static class ShootWhileMoveOutputs {
     public double motorRPM = 0.0;
-    public double backspinRPM = 0.0;
-    public double topspinRPM = 0.0;
-    public Rotation2d turretAngle = new Rotation2d(); // Field relative
-    public Rotation2d hoodAngle = new Rotation2d(); // From vertical which is what to set hood to
+    public Rotation2d hoodAngle = Rotation2d.fromDegrees(FIXED_HOOD_ANGLE_DEG);
     public double shotTime = 0.0;
     public double distToHub = 0.0;
 
@@ -191,75 +191,50 @@ public class ShootWhileMove {
     double effectiveBias = 0.15 * depthBiasFactor;
     double lookupDist = horizDist + effectiveBias;
 
-    double approxAngleFromVert = lookupDist * 4.4;
-    double centerElevDeg = 90.0 - approxAngleFromVert;
-    centerElevDeg = Math.max(45.0, Math.min(centerElevDeg, 74.0));
-
     ShotLookupTable table = ShotLookupTable.getInstance();
-
-    double bestDiff = Double.MAX_VALUE;
-    double bestElevDeg = 0.0;
-    boolean found = false;
 
     double headingToTarget = Math.atan2(dy, dx);
     double cosHeading = Math.cos(headingToTarget);
     double sinHeading = Math.sin(headingToTarget);
 
-    for (double elev = 45.0; elev <= 74.0; elev += 0.5) {
-      double[] lookup = table.lookup(lookupDist, elev);
-      if (lookup == null)
-        continue;
-
-      double earthSpeed = lookup[0];
-      double tof = lookup[1];
-
-      double elevRad = Math.toRadians(elev);
-      double earthVz = earthSpeed * Math.sin(elevRad);
-      double earthVh = earthSpeed * Math.cos(elevRad);
-
-      double earthVx = earthVh * cosHeading;
-      double earthVy = earthVh * sinHeading;
-
-      double shooterVx = earthVx - fieldVx;
-      double shooterVy = earthVy - fieldVy;
-
-      double shooterVh = Math.hypot(shooterVx, shooterVy);
-      double shooterSpeed = Math.hypot(shooterVh, earthVz);
-      double shooterElevRad = Math.atan2(earthVz, shooterVh);
-      double shooterElevDeg = Math.toDegrees(shooterElevRad);
-
-      double rpmToRads = 2 * Math.PI / 60.0;
-      double vPerRpmBack = MOTOR_TO_BACKSPIN_RATIO * (4.0 * 0.0254 / 2.0) * rpmToRads;
-      double vPerRpmTop = MOTOR_TO_TOPSPIN_RATIO * (2.0 * 0.0254 / 2.0) * rpmToRads;
-
-      double vFactor = (vPerRpmBack + vPerRpmTop) / 2.0;
-      double requiredRPM = shooterSpeed / vFactor;
-
-      if (requiredRPM > MAX_RPM)
-        continue;
-      if (shooterElevDeg < 45.0 || shooterElevDeg > 74.0)
-        continue;
-
-      double diff = Math.abs(shooterElevDeg - centerElevDeg);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestElevDeg = shooterElevDeg;
-
-        outputs.motorRPM = requiredRPM;
-        outputs.backspinRPM = requiredRPM * MOTOR_TO_BACKSPIN_RATIO;
-        outputs.topspinRPM = requiredRPM * MOTOR_TO_TOPSPIN_RATIO;
-
-        double turretRad = Math.atan2(shooterVy, shooterVx);
-        outputs.turretAngle = new Rotation2d(turretRad);
-        outputs.hoodAngle = Rotation2d.fromDegrees(90.0 - bestElevDeg);
-        outputs.shotTime = tof;
-        outputs.distToHub = horizDist;
-
-        found = true;
-      }
+    double[] lookup = table.lookup(lookupDist, FIXED_ELEVATION_DEG);
+    if (lookup == null) {
+      outputs.isPossible = false;
+      return outputs;
     }
 
-    outputs.isPossible = found;
+    double earthSpeed = lookup[0];
+    double tof = lookup[1];
+
+    double elevRad = Math.toRadians(FIXED_ELEVATION_DEG);
+    double earthVz = earthSpeed * Math.sin(elevRad);
+    double earthVh = earthSpeed * Math.cos(elevRad);
+
+    double earthVx = earthVh * cosHeading;
+    double earthVy = earthVh * sinHeading;
+
+    double shooterVx = earthVx - fieldVx;
+    double shooterVy = earthVy - fieldVy;
+
+    double shooterVh = Math.hypot(shooterVx, shooterVy);
+    double shooterSpeed = Math.hypot(shooterVh, earthVz);
+
+    double rpmToRads = 2 * Math.PI / 60.0;
+    double vPerRpmBack = MOTOR_TO_BACKSPIN_RATIO * (4.0 * 0.0254 / 2.0) * rpmToRads;
+    double vPerRpmTop = MOTOR_TO_TOPSPIN_RATIO * (2.0 * 0.0254 / 2.0) * rpmToRads;
+
+    double vFactor = (vPerRpmBack + vPerRpmTop) / 2.0;
+    double requiredRPM = shooterSpeed / vFactor;
+
+    if (requiredRPM > MAX_RPM) {
+      outputs.isPossible = false;
+      return outputs;
+    }
+
+    outputs.motorRPM = requiredRPM;
+    outputs.shotTime = tof;
+    outputs.distToHub = horizDist;
+    outputs.isPossible = true;
     return outputs;
   }
 }

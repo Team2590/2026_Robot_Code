@@ -15,9 +15,6 @@ public class Aim extends Command {
     public void execute() {
         ShootWhileMoveOutputs outputs = ShootWhileMove.updateOutputs();
         if (outputs.isPossible) {
-            RobotState.getTurret()
-                    .setPosition(outputs.turretAngle.minus(RobotState.getDrive().getPose().getRotation()).getDegrees());
-            RobotState.getHood().setPositionDegrees(outputs.hoodAngle.getDegrees());
             RobotState.getFlywheel().runFlywheelRPM(outputs.motorRPM);
         }
     }
