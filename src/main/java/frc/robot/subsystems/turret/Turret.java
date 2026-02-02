@@ -29,7 +29,7 @@ public class Turret extends SubsystemBase {
   }
 
   public Rotation3d getTurretRotation3d() {
-      return new Rotation3d(0,0,Units.degreesToRotations(getPositionDegrees()));
+      return new Rotation3d(0,0,Units.degreesToRadians(getPositionDegrees()));
   }
 
   public boolean atTarget(){
