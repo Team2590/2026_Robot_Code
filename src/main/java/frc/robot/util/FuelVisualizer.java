@@ -48,13 +48,15 @@ public class FuelVisualizer {
               final Pose3d startPose = new Pose3d(RobotState.getDrive().getPose())
                   .transformBy(launcherTransform.plus(new Transform3d(new Translation3d(), launcherRotation)));
               final double robotYaw = RobotState.getDrive().getPose().getRotation().getRadians();
+              final double turretAngle = Units.degreesToRadians(RobotState.getTurret().getPositionDegrees());
+              final double totalYaw = robotYaw + turretAngle;
               final double launchAngle = Units.degreesToRadians(RobotState.getHood().getPositionDegrees());
               final double flywheelRPM = RobotState.getFlywheel().getRPM();
               final double shotSpeed = flywheelRPM * Math.PI * GamepieceSimConstants.FLYWHEEL_DIAMETER
                   * GamepieceSimConstants.FLYWHEEL_EFFICIENCY / 60.0;
               final double horizontalSpeed = shotSpeed * Math.cos(launchAngle);
-              final double initialVx = horizontalSpeed * Math.cos(robotYaw);
-              final double initialVy = horizontalSpeed * Math.sin(robotYaw);
+              final double initialVx = horizontalSpeed * Math.cos(totalYaw);
+              final double initialVy = horizontalSpeed * Math.sin(totalYaw);
               final double initialVz = shotSpeed * Math.sin(launchAngle);
 
               int id = NEXT_FUEL_ID.getAndIncrement();
@@ -409,13 +411,11 @@ public class FuelVisualizer {
     
     boolean inLeftIntake = inIntakeYRange && 
                           relativePos.getX() >= halfLength && 
-                          relativePos.getX() <= halfLength + intakeDepth &&
-                          relativePos.getX() < halfLength + intakeDepth * 0.8;
+                          relativePos.getX() <= halfLength + intakeDepth;
     
     boolean inRightIntake = inIntakeYRange && 
                            relativePos.getX() <= -halfLength && 
-                           relativePos.getX() >= -(halfLength + intakeDepth) &&
-                           relativePos.getX() > -(halfLength + intakeDepth * 0.8);
+                           relativePos.getX() >= -(halfLength + intakeDepth);
 
     return inLeftIntake || inRightIntake;
   }
