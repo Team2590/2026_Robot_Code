@@ -6,36 +6,38 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import edu.wpi.first.units.measure.LinearVelocity;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import lombok.Getter;
 
 public class TunerConstantsWrapper {
-  @Getter public CANBus kCANBus;
-  @Getter public CANBus pigeonCanbusName;
-  @Getter public LinearVelocity kSpeedAt12Volts;
-  @Getter public SwerveDrivetrainConstants DrivetrainConstants;
+  @Getter
+  public CANBus kCANBus;
+  @Getter
+  public CANBus pigeonCanbusName;
+  @Getter
+  public LinearVelocity kSpeedAt12Volts;
+  @Getter
+  public SwerveDrivetrainConstants DrivetrainConstants;
 
   @Getter
-  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      FrontLeft;
+  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> FrontLeft;
 
   @Getter
-  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      FrontRight;
+  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> FrontRight;
 
   @Getter
-  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      BackLeft;
+  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> BackLeft;
 
   @Getter
-  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
-      BackRight;
+  public SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration> BackRight;
 
-  @Getter public double driveBaseRadius;
-  @Getter public double odometryFrequency;
+  @Getter
+  public double driveBaseRadius;
+  @Getter
+  public double odometryFrequency;
 
   public TunerConstantsWrapper() {
-    switch (Constants.currentMode) {
+    switch (SubsystemConstants.currentMode) {
       case SIM:
         kCANBus = TunerConstantsLeonidas.kCANBus;
         kSpeedAt12Volts = TunerConstantsLeonidas.kSpeedAt12Volts;
@@ -45,14 +47,13 @@ public class TunerConstantsWrapper {
         BackLeft = TunerConstantsLeonidas.BackLeft;
         BackRight = TunerConstantsLeonidas.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
-        driveBaseRadius =
+        driveBaseRadius = Math.max(
             Math.max(
-                Math.max(
-                    Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
-                    Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
-                Math.max(
-                    Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
-                    Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+                Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+            Math.max(
+                Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
       case MARVIN:
         kCANBus = TunerConstantsMarvin.kCANBus;
@@ -63,14 +64,13 @@ public class TunerConstantsWrapper {
         BackLeft = TunerConstantsMarvin.BackLeft;
         BackRight = TunerConstantsMarvin.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
-        driveBaseRadius =
+        driveBaseRadius = Math.max(
             Math.max(
-                Math.max(
-                    Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
-                    Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
-                Math.max(
-                    Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
-                    Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+                Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+            Math.max(
+                Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
       case MILANO:
         kCANBus = TunerConstantsMilano.kCANBus;
@@ -81,14 +81,13 @@ public class TunerConstantsWrapper {
         BackLeft = TunerConstantsMilano.BackLeft;
         BackRight = TunerConstantsMilano.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
-        driveBaseRadius =
+        driveBaseRadius = Math.max(
             Math.max(
-                Math.max(
-                    Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
-                    Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
-                Math.max(
-                    Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
-                    Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+                Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+            Math.max(
+                Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
       default:
         kCANBus = TunerConstantsMilano.kCANBus;
@@ -99,14 +98,13 @@ public class TunerConstantsWrapper {
         BackLeft = TunerConstantsMilano.BackLeft;
         BackRight = TunerConstantsMilano.BackRight;
         odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
-        driveBaseRadius =
+        driveBaseRadius = Math.max(
             Math.max(
-                Math.max(
-                    Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
-                    Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
-                Math.max(
-                    Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
-                    Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+                Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+            Math.max(
+                Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
     }
   }

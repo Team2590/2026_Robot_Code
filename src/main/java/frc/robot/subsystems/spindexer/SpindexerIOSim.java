@@ -4,16 +4,15 @@ import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 
 public class SpindexerIOSim implements SpindexerIO {
   private final DCMotorSim sim;
   private double appliedVoltage = 0;
 
   public SpindexerIOSim(DCMotor motorModel, double reduction, double inertia) {
-    sim =
-        new DCMotorSim(
-            LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
+    sim = new DCMotorSim(
+        LinearSystemId.createDCMotorSystem(motorModel, inertia, reduction), motorModel);
   }
 
   @Override
@@ -25,7 +24,7 @@ public class SpindexerIOSim implements SpindexerIO {
   @Override
   public void updateInputs(SpindexerIOInputs inputs) {
     inputs.connected = true;
-    sim.update(Constants.SIM_UPDATE_PERIOD);
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();

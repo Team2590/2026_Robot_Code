@@ -24,7 +24,6 @@ public class IntakeIOTalonFX implements IntakeIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
-  private double voltage;
 
   public IntakeIOTalonFX(
       int canId,
@@ -36,8 +35,7 @@ public class IntakeIOTalonFX implements IntakeIO {
     talon = new TalonFX(canId, new CANBus(canBus));
     cfg = new TalonFXConfiguration();
 
-    cfg.MotorOutput.Inverted =
-        invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
@@ -57,29 +55,27 @@ public class IntakeIOTalonFX implements IntakeIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-        // cancoderPosition,
-        // cancoderAbsPosition
-        );
+    // cancoderPosition,
+    // cancoderAbsPosition
+    );
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(IntakeIOInputs inputs) {
-    inputs.connected =
-        BaseStatusSignal.refreshAll(
-                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
-            .isOK();
+    inputs.connected = BaseStatusSignal.refreshAll(
+        positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        .isOK();
     inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    talon.setVoltage(this.voltage);
   }
 
   @Override
   public void setVoltage(double voltage) {
-    this.voltage = voltage;
+    talon.setVoltage(voltage);
   }
 
   @Override
