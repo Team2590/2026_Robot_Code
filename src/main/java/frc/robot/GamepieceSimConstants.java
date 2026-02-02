@@ -13,7 +13,7 @@ public final class GamepieceSimConstants {
 
   public static final double MAGNUS_CONSTANT = 1.0;
   public static final double FLYWHEEL_DIAMETER = Units.inchesToMeters(2.0);
-  public static final double FLYWHEEL_EFFICIENCY = 0.75;
+  public static final double FLYWHEEL_EFFICIENCY = 0.99;
   public static final double INITIAL_SPIN_RATE = 100.0;
   public static final double SPIN_DECAY_COEFFICIENT = 0.01;
 
