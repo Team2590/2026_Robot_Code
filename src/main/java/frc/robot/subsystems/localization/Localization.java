@@ -71,8 +71,7 @@ public class Localization extends SubsystemBase {
   @Override
   public void periodic() {
     boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
-    // Check the live match timer, if the match didn't start yet (i.e. robot
-    // disabed), then set the robot pose to new Pose2d()
+    // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
     if (updateQuest) {
       // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
@@ -82,8 +81,6 @@ public class Localization extends SubsystemBase {
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
       LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
-    // TLDR: none of the logger statements were even being printed, gotta fix and
-    // find another method of switching betwen quest/photonvision prioritization
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
