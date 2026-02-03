@@ -70,14 +70,17 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
+    boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
     // Check the live match timer, if the match didn't start yet (i.e. robot
     // disabed), then set the robot pose to new Pose2d()
-    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
-      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
-      LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
-    } else {
+    if (updateQuest) {
+      // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
       LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
+    } else {
+      // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+      LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
     // TLDR: none of the logger statements were even being printed, gotta fix and
     // find another method of switching betwen quest/photonvision prioritization
@@ -183,23 +186,24 @@ public class Localization extends SubsystemBase {
       allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
-        // Log summary data
-        Logger.recordOutput(
-            "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+    // Log summary data
+    Logger.recordOutput(
+        "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
 
-        if (DriverStation.isDisabled()) {
-            if (questNavIO != null && questNavIO.isConnected()) {
-              Pose2d robotPose2d = RobotState.getDrive().getPose();
-              Pose3d robotPose3d = new Pose3d(
-                robotPose2d.getX(), robotPose2d.getY(), 0,
-                new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
-              );
-              Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest.inverse());
-              questNavIO.resetPose(questPose3d);
-              questNavIO.resetRobotPose(robotPose2d);
-            }
-        }
+    if (updateQuest) {
+      if (questNavIO != null && questNavIO.isConnected()) {
+        Pose2d robotPose2d = RobotState.getDrive().getPose();
+        Pose3d robotPose3d = new Pose3d(
+          robotPose2d.getX(), robotPose2d.getY(), 0,
+          new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
+        );
+        Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+        questNavIO.resetPose(questPose3d);
       }
+    }
+    Logger.recordOutput("Localization/updateQuest", updateQuest);
+    Logger.recordOutput("Localization/QuestConnected", questNavIO != null && questNavIO.isConnected());
+  }
 
   @FunctionalInterface
   public static interface VisionConsumer {
