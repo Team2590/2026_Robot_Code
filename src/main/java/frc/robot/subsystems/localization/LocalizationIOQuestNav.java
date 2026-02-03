@@ -82,18 +82,18 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       }
 
       Logger.recordOutput("Localization/questPose", getQuestPose());
-      Logger.recordOutput("Localization/robotPoseViaQuest", getRobotPose());
+      Logger.recordOutput("Localization/robotPoseViaQuest", robotPose);
 
       List<PoseObservation> observations = new ArrayList<>();
       double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
 
       Pose3d robotPose3d =
           new Pose3d(
-              getRobotPose().getX(),
-              getRobotPose().getY(),
+              robotPose.getX(),
+              robotPose.getY(),
               0,
               new Rotation3d(
-                  0, 0, getRobotPose().getRotation().getRadians())); // Assuming Z=0 for QuestNav
+                  0, 0, robotPose.getRotation().getRadians())); // Assuming Z=0 for QuestNav
 
       observations.add(
           new PoseObservation(

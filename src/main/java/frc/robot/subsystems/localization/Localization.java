@@ -75,6 +75,9 @@ public class Localization extends SubsystemBase {
     if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
       LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
+    } else {
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+      LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
     }
     // TLDR: none of the logger statements were even being printed, gotta fix and
     // find another method of switching betwen quest/photonvision prioritization
@@ -88,7 +91,6 @@ public class Localization extends SubsystemBase {
     // Logger.recordOutput("Localization/questActive",
     // inputs[inputs.length-1].connected);
 
-    LocalizationIO.PoseObservation bestObservation = null;
     double minStdDevFactor = Double.MAX_VALUE;
 
     // Loop over cameras
@@ -147,7 +149,6 @@ public class Localization extends SubsystemBase {
         double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
           minStdDevFactor = stdDevFactor;
-          bestObservation = observation;
         }
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
@@ -186,14 +187,20 @@ public class Localization extends SubsystemBase {
         Logger.recordOutput(
             "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
 
-        if (DriverStation.isEnabled()) {
-          if (wasDisabled) {
-            if (questNavIO != null && questNavIO.isConnected() && bestObservation != null) {
-              Pose3d robotPose3d = bestObservation.pose();
+        if (DriverStation.isDisabled()) {
+          // if (wasDisabled) {
+            if (questNavIO != null && questNavIO.isConnected()) {
+              Pose2d robotPose2d = RobotState.getDrive().getPose();
+              Pose3d robotPose3d = new Pose3d(
+                robotPose2d.getX(), robotPose2d.getY(), 0,
+                new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
+              );
               Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest.inverse());
-              setQuestPose(questPose3d);
+              // setQuestPose(questPose3d);
+              questNavIO.resetPose(questPose3d);
+              Logger.recordOutput("Localization/questUpdated", true);
             }
-          }
+          // }
           wasDisabled = false;
         } else {
           wasDisabled = true;
