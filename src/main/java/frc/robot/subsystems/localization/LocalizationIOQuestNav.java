@@ -35,6 +35,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     LocalizationConstants.robotToQuest.getY(),
     new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
   );
+  private Transform2d robotPoseOffset = new Transform2d();
 
   // private final Transform2d robotToQuest =
   //     new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
@@ -78,7 +79,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
         questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
-        robotPose = questPose.transformBy(robotToQuest2d.inverse());
+        robotPose = questPose.transformBy(robotToQuest2d.inverse()).transformBy(robotPoseOffset);
       }
 
       Logger.recordOutput("Localization/questPose", getQuestPose());
@@ -188,6 +189,14 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   public void resetPose(Pose3d pose){
     questNav.setPose(pose.plus(LocalizationConstants.robotToQuest));
+  }
+
+  /**
+   * Resets the robot pose to a new pose. This calculates an offset to apply to QuestNav's reported pose.
+   * @param newRobotPose The new pose to set the robot to.
+   */
+  public void resetRobotPose(Pose2d newRobotPose) {
+    this.robotPoseOffset = newRobotPose.minus(questPose.transformBy(robotToQuest2d.inverse()));
   }
 
   /**

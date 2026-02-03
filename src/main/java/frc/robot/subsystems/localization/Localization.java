@@ -196,8 +196,8 @@ public class Localization extends SubsystemBase {
                 new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
               );
               Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest.inverse());
-              // setQuestPose(questPose3d);
               questNavIO.resetPose(questPose3d);
+              questNavIO.resetRobotPose(robotPose2d);
               Logger.recordOutput("Localization/questUpdated", true);
             }
           // }
