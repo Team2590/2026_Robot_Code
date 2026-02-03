@@ -25,7 +25,7 @@ public class Localization extends SubsystemBase {
   private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
-  private boolean wasDisabled = true;
+  // private boolean wasDisabled = true;
 
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
@@ -188,7 +188,6 @@ public class Localization extends SubsystemBase {
             "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
 
         if (DriverStation.isDisabled()) {
-          // if (wasDisabled) {
             if (questNavIO != null && questNavIO.isConnected()) {
               Pose2d robotPose2d = RobotState.getDrive().getPose();
               Pose3d robotPose3d = new Pose3d(
@@ -198,12 +197,7 @@ public class Localization extends SubsystemBase {
               Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest.inverse());
               questNavIO.resetPose(questPose3d);
               questNavIO.resetRobotPose(robotPose2d);
-              Logger.recordOutput("Localization/questUpdated", true);
             }
-          // }
-          wasDisabled = false;
-        } else {
-          wasDisabled = true;
         }
       }
 
