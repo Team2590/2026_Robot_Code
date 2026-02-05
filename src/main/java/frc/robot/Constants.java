@@ -22,7 +22,32 @@ public final class Constants {
 
   public static enum Mode {
     SIM,
+    MARVIN,
     MILANO,
+  }
+
+  public static final double SIM_UPDATE_PERIOD = 0.02;
+
+  public final class IntakeArm0ConstantsMilano {
+    public static final double INTAKE_HOME_POS = 0;
+    public static final double INTAKE_DOWN_POS = 0;
+  }
+
+  public final class IntakeArm1ConstantsMilano {
+    public static final double INTAKE_HOME_POS = 0;
+    public static final double INTAKE_DOWN_POS = 0;
+  }
+
+  public final class Intake0ConstantsMilano {
+    public static final double INTAKE_VOLTAGE = 3;
+  }
+
+  public final class Intake1ConstantsMilano {
+    public static final double INTAKE_VOLTAGE = 3;
+  }
+
+  public final class SpindexerConstants {
+    public static final double SPINDEXER_VOLTAGE = 3;
   }
 
   public static boolean tuningMode = false;
