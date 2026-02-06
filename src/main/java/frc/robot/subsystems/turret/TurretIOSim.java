@@ -27,15 +27,25 @@ public class TurretIOSim implements TurretIO {
     this.targetDegrees = positionDegrees;
   }
 
-  @Override
-  public void updateInputs(TurretIOInputs inputs) {
-    inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
-    inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
-    inputs.appliedVoltage = appliedVoltage;
-    inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
-    inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
-    inputs.tempCelsius = 25.0; // assume room temp for simulation
+    @Override
+  public void updateInputs(HoodIOInputs inputs) {
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
+    inputs.connected = true;
+    inputs.positionDegrees = Units.radiansToDegrees(sim.getAngleRads());
+    inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getVelocityRadPerSec());
     inputs.targetDegrees = this.targetDegrees;
+    inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    if (closedLoop) {
+      double pidVolts = pid.calculate(
+          inputs.positionDegrees, targetDegrees);
+      appliedVoltage = MathUtil.clamp(pidVolts, -12, 12);
+    }
+    sim.setInputVoltage(appliedVoltage);
+    inputs.appliedVoltage = appliedVoltage;
+  }
+
+  public void resetRotationCount() {
+    sim.setState(0, 0);
   }
 
   @Override
