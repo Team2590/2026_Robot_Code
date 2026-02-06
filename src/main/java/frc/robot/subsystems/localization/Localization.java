@@ -193,7 +193,7 @@ public class Localization extends SubsystemBase {
         Pose2d robotPose2d = RobotState.getDrive().getPose();
         Pose3d robotPose3d = new Pose3d(
           robotPose2d.getX(), robotPose2d.getY(), 0,
-          new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
+          new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
         );
         Pose2d questPose2d = questNavIO.getQuestPose();
         Pose3d questPose3d = new Pose3d(
