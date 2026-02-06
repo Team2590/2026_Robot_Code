@@ -187,6 +187,7 @@ public class Localization extends SubsystemBase {
     Logger.recordOutput(
         "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
 
+    // when disabled, update the quest tranform (robot to quest)
     if (updateQuest) {
       if (questNavIO != null && questNavIO.isConnected()) {
         Pose2d robotPose2d = RobotState.getDrive().getPose();
@@ -194,8 +195,13 @@ public class Localization extends SubsystemBase {
           robotPose2d.getX(), robotPose2d.getY(), 0,
           new Rotation3d(robotPose2d.getRotation().getRadians(), 0, 0)
         );
-        Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-        questNavIO.resetPose(questPose3d);
+        Pose2d questPose2d = questNavIO.getQuestPose();
+        Pose3d questPose3d = new Pose3d(
+          questPose2d.getX(), questPose2d.getY(), 0, new Rotation3d(0,0,questPose2d.getRotation().getRadians())
+        );
+        LocalizationConstants.robotToQuest = questPose3d.minus(robotPose3d);
+        // Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+        // questNavIO.resetPose(questPose3d);
       }
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
