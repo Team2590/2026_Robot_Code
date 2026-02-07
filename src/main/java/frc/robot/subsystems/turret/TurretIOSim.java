@@ -43,7 +43,7 @@ public class TurretIOSim implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-    sim.setState(Units.degreesToRadians(positionDegrees), 0);
+    closedLoop = true;
     this.targetDegrees = positionDegrees;
   }
 
@@ -55,6 +55,7 @@ public class TurretIOSim implements TurretIO {
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getVelocityRadPerSec());
     inputs.targetDegrees = this.targetDegrees;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    inputs.supplyTorqueCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
       double pidVolts = pid.calculate(
           inputs.positionDegrees, targetDegrees);
