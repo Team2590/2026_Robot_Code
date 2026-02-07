@@ -143,7 +143,8 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         break;
       default:
-        intake = null;
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
