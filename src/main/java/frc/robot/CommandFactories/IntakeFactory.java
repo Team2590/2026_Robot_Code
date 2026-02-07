@@ -32,18 +32,20 @@ public class IntakeFactory {
 
     public static Command deployIntake0AndStow1() {
   return Commands.sequence(
-      Commands.parallel(
-          RobotState.getIntakeArm().deployIntake0Arm(),
-          RobotState.getIntakeArm().stowIntake1Arm()),
+      RobotState.getIntakeArm().stowIntake1Arm(),
+      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()),
+      RobotState.getIntakeArm().deployIntake0Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
 }
 
+
 public static Command deployIntake1AndStow0() {
   return Commands.sequence(
-      Commands.parallel(
-          RobotState.getIntakeArm().deployIntake1Arm(),
-          RobotState.getIntakeArm().stowIntake0Arm()),
+      RobotState.getIntakeArm().stowIntake0Arm(),
+      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
+      RobotState.getIntakeArm().deployIntake1Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
 }
+// should with timeout be implemented?
 
 }

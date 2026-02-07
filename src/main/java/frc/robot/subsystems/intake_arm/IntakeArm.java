@@ -47,7 +47,7 @@ public class IntakeArm extends SubsystemBase {
         .withName("Set IntakeArm1 Position (deg)");
   }
 
-// Intake 0 semantic commands
+// Intake 0
 public Command deployIntake0Arm() {
   return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
       .withName("Deploy Intake0 Arm");
@@ -58,7 +58,7 @@ public Command stowIntake0Arm() {
       .withName("Stow Intake0 Arm");
 }
 
-// Intake 1 semantic commands
+// Intake 1
 public Command deployIntake1Arm() {
   return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
       .withName("Deploy Intake1 Arm");
@@ -69,7 +69,7 @@ public Command stowIntake1Arm() {
       .withName("Stow Intake1 Arm");
 }
 
-private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
+private static final double ARM_TOLERANCE_DEG = 2.0;
 
 public boolean intakeArm0AtTarget() {
   return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
