@@ -140,6 +140,11 @@ public class Localization extends SubsystemBase {
           angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
         }
 
+        // Skip PhotonVision observations - only log them, don't use for odometry
+        if(observation.type() == PoseObservationType.PHOTONVISION){
+          continue;
+        }
+
         // Send vision observation as correction
         consumer.accept(
             observation.pose().toPose2d(),
