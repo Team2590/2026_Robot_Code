@@ -13,6 +13,8 @@ public interface TurretIO {
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
     public double targetDegrees = 0.0;
+    public double supplyTorqueAmps;
+    public double supplyTorqueCurrentAmps;
   }
 
   public void stop();
