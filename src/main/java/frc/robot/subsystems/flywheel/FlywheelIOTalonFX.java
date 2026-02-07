@@ -3,11 +3,11 @@ package frc.robot.subsystems.flywheel;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
-import com.ctre.phoenix6.configs.MotionMagicConfigs;
+import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -38,15 +38,12 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 10);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
-  private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Flywheel/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Flywheel/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Flywheel/jerk", 1500);
 
   private double reduction;
   TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
-  private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
+  private FeedbackConfigs feedbackConfigs = cfg.Feedback;
+  private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
   private double targetRPM = 0.0;
   private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0); 
 
@@ -76,9 +73,13 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     slot0Configs.kI = kI.get();
     slot0Configs.kD = kD.get();
 
-    motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
-    motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
-    motionMagicConfigs.MotionMagicJerk = jerk.get();
+    // Configure feedback: TalonFX sees motor shaft, mechanism is output shaft
+    // Since reduction is applied in software, keep ratios at 1.0
+    feedbackConfigs.SensorToMechanismRatio = 1.0;
+    feedbackConfigs.RotorToSensorRatio = 1.0;
+    // Set velocity filter time constant for smooth velocity measurements
+    // 0.1s provides good balance between noise reduction and responsiveness
+    feedbackConfigs.VelocityFilterTimeConstant = 0.1;
 
   leader.getConfigurator().apply(cfg);
   follower.getConfigurator().apply(cfg);
@@ -124,33 +125,17 @@ public class FlywheelIOTalonFX implements FlywheelIO {
       leader.getConfigurator().apply(cfg);
       follower.getConfigurator().apply(cfg);
     }
-    if (cruiseVelocity.hasChanged(0)) {
-      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
-      leader.getConfigurator().apply(cfg);
-      follower.getConfigurator().apply(cfg);
-    }
-
-    if (acceleration.hasChanged(0)) {
-      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
-      leader.getConfigurator().apply(cfg);
-      follower.getConfigurator().apply(cfg);
-    }
-    if (jerk.hasChanged(0)) {
-      motionMagicConfigs.MotionMagicJerk = jerk.get();
-      leader.getConfigurator().apply(cfg);
-      follower.getConfigurator().apply(cfg);
-    }
   }
 
   public void setRPM(double rpm){
-  double targetRPS = (rpm * reduction) / 60.0;
-  leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
-  targetRPM = rpm;
+    double targetRPS = (rpm * reduction) / 60.0;
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
+    targetRPM = rpm;
   }
 
   public void setRPMTuning() {
     double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
-    leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
   }
 
   @Override
