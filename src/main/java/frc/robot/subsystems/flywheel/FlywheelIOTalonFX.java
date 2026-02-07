@@ -12,6 +12,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
@@ -46,7 +47,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   TalonFXConfiguration cfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = cfg.Slot0;
   private MotionMagicConfigs motionMagicConfigs = cfg.MotionMagic;
-  private double targetRPM; 
+  private double targetRPM = 0.0;
+  private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0); 
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
@@ -56,7 +58,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
-    cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    cfg.CurrentLimits.SupplyCurrentLimitEnable = false;
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
@@ -106,13 +108,49 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
-    inputs.targetRPM = this.targetRPM;
+    inputs.targetRPM = targetRPM;
+    updateTunableNumbers();
+  }
+
+   private void updateTunableNumbers() {
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+    if (cruiseVelocity.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+
+    if (acceleration.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
+    if (jerk.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicJerk = jerk.get();
+      leader.getConfigurator().apply(cfg);
+      follower.getConfigurator().apply(cfg);
+    }
   }
 
   public void setRPM(double rpm){
   double targetRPS = (rpm * reduction) / 60.0;
   leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
-  this.targetRPM = rpm;
+  targetRPM = rpm;
+  }
+
+  public void setRPMTuning() {
+    double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
+    leader.setControl(new MotionMagicVelocityVoltage(targetRPS));
   }
 
   @Override
