@@ -28,7 +28,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
 
-  private Pose2d questPose = new Pose2d();
+  public Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
   private Transform2d robotToQuest2d = new Transform2d(
     LocalizationConstants.robotToQuest.getX(),
@@ -70,6 +70,12 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   @Override
   public void updateInputs(LocalizationIOInputs inputs) {
+    this.robotToQuest2d = new Transform2d(
+      LocalizationConstants.robotToQuest.getX(),
+      LocalizationConstants.robotToQuest.getY(),
+      new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
+    );
+
     questNav.commandPeriodic();
     inputs.connected = questNav.isConnected();
 

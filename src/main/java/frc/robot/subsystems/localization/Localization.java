@@ -76,11 +76,27 @@ public class Localization extends SubsystemBase {
       // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
       LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
+      if (questNavIO != null) {
+        Pose2d robotPose2d = RobotState.getDrive().getPose();
+        Pose3d robotPose3d = new Pose3d(
+          robotPose2d.getX(), robotPose2d.getY(), 0,
+          new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
+        );
+        Pose2d questPose2d = questNavIO.questPose;
+        Pose3d questPose3d = new Pose3d(
+          questPose2d.getX(), questPose2d.getY(), 0, new Rotation3d(0,0,questPose2d.getRotation().getRadians())
+        );
+        LocalizationConstants.robotToQuest = questPose3d.minus(robotPose3d);
+        // Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+        // questNavIO.resetPose(questPose3d);
+      }
     } else {
       // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
       LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
+    Logger.recordOutput("Localization/updateQuest", updateQuest);
+    // Logger.recordOutput("Localization/QuestConnected", questNavIO != null && questNavIO.isConnected());
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
@@ -186,26 +202,6 @@ public class Localization extends SubsystemBase {
     // Log summary data
     Logger.recordOutput(
         "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
-
-    // when disabled, update the quest tranform (robot to quest)
-    if (updateQuest) {
-      if (questNavIO != null && questNavIO.isConnected()) {
-        Pose2d robotPose2d = RobotState.getDrive().getPose();
-        Pose3d robotPose3d = new Pose3d(
-          robotPose2d.getX(), robotPose2d.getY(), 0,
-          new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
-        );
-        Pose2d questPose2d = questNavIO.getQuestPose();
-        Pose3d questPose3d = new Pose3d(
-          questPose2d.getX(), questPose2d.getY(), 0, new Rotation3d(0,0,questPose2d.getRotation().getRadians())
-        );
-        LocalizationConstants.robotToQuest = questPose3d.minus(robotPose3d);
-        // Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-        // questNavIO.resetPose(questPose3d);
-      }
-    }
-    Logger.recordOutput("Localization/updateQuest", updateQuest);
-    Logger.recordOutput("Localization/QuestConnected", questNavIO != null && questNavIO.isConnected());
   }
 
   @FunctionalInterface
