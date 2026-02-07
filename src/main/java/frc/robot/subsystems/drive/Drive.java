@@ -18,7 +18,9 @@ import static edu.wpi.first.units.Units.*;
 import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
+import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -70,6 +72,11 @@ public class Drive extends SubsystemBase {
       };
   private SwerveDrivePoseEstimator poseEstimator;
 
+  // Choreo trajectory following controllers
+  private final PIDController xController = new PIDController(10.0, 0.0, 0.0);
+  private final PIDController yController = new PIDController(10.0, 0.0, 0.0);
+  private final PIDController headingController = new PIDController(7.5, 0.0, 0.0);
+
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
   public static LoggedTunableNumber maxAccelerationMPSSqScaler = new LoggedTunableNumber(
@@ -101,6 +108,9 @@ public class Drive extends SubsystemBase {
 
     // Start odometry thread
     PhoenixOdometryThread.getInstance().start();
+
+    // Configure heading controller for continuous input
+    headingController.enableContinuousInput(-Math.PI, Math.PI);
 
     // Configure SysId
     sysId = new SysIdRoutine(
@@ -201,6 +211,17 @@ public class Drive extends SubsystemBase {
   /** Stops the drive. */
   public void stop() {
     runVelocity(new ChassisSpeeds());
+  }
+
+  /** Follows a Choreo trajectory sample with feedback. */
+  public void followTrajectory(SwerveSample sample) {
+    Pose2d pose = getPose();
+    ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
+        sample.vx + xController.calculate(pose.getX(), sample.x),
+        sample.vy + yController.calculate(pose.getY(), sample.y),
+        sample.omega + headingController.calculate(pose.getRotation().getRadians(), sample.heading),
+        pose.getRotation());
+    runVelocity(speeds);
   }
 
   /**

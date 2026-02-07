@@ -17,6 +17,8 @@ public class RobotContainer {
   private static final CommandJoystick leftJoystick = new CommandJoystick(0);
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+  @Getter
+  private static Autos autos;
 
   public RobotContainer() {
     // Configure the trigger bindings
@@ -36,12 +38,13 @@ public class RobotContainer {
         RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
     leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
         RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
-    // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
+  }
+
+  public static void initAutos() {
+    autos = new Autos();
   }
 
   public Command getAutonomousCommand() {
-    return Commands.none();
-    // // An example command will be run in autonomous
-    // return Autos.exampleAuto(m_exampleSubsystem);
+    return autos != null ? autos.getSelectedCommand() : Commands.none();
   }
 }

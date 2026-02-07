@@ -163,6 +163,7 @@ public class RobotState extends SubsystemBase {
     }
 
     RobotContainer.configureBindings();
+    RobotContainer.initAutos();
     initDefaultCommands();
   }
 
@@ -173,16 +174,16 @@ public class RobotState extends SubsystemBase {
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
   }
 
-    @Override
-    public void periodic() {
-        Logger.recordOutput("sim/componentPoses", componentPoses);
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        drive.periodic();
-        updateComponentPoses();
-        updateAim();
-        Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
-        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
-    }
+  @Override
+  public void periodic() {
+    Logger.recordOutput("sim/componentPoses", componentPoses);
+    shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+    drive.periodic();
+    updateComponentPoses();
+    updateAim();
+    Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
+    Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
+  }
 
   public void updateComponentPoses() {
     componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
