@@ -204,4 +204,3 @@ public class RobotState extends SubsystemBase {
     // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
   }
 }
-

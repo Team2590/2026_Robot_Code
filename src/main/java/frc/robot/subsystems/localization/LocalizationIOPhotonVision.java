@@ -1,16 +1,3 @@
-// Copyright 2021-2025 FRC 6328
-// http://github.com/Mechanical-Advantage
-//
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// version 3 as published by the Free Software Foundation or
-// available in the root directory of this project.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-
 package frc.robot.subsystems.localization;
 
 import static frc.robot.subsystems.localization.LocalizationConstants.*;
@@ -22,6 +9,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import org.photonvision.PhotonCamera;
@@ -111,58 +99,56 @@ public class LocalizationIOPhotonVision implements LocalizationIO {
             synchronized (observationLock) {
               // Update target observation
               if (result.hasTargets()) {
-                for (int i = 0; i < result.targets.size(); i++) {
-                  Transform3d camTransform3d = result.targets.get(i).getBestCameraToTarget();
-                  double distance =
-                      Math.hypot(
-                          Math.hypot(camTransform3d.getX(), camTransform3d.getY()),
-                          camTransform3d.getZ());
-                  // try{
-                  if ((distance >= LocalizationConstants.DISTANCE_THRESHOLD)) {
-                    // System.out.println(distance);
-                    // System.out.println(targets.get(i));
-                    result.targets.remove(i);
-                    i--;
-                    //   }
-                    // } catch (Exception e){
-                    //   e.printStackTrace();
-                    //   continue;
+                // Filter out targets beyond distance threshold using iterator for safe removal
+                Iterator<org.photonvision.targeting.PhotonTrackedTarget> iterator = result.targets.iterator();
+                while (iterator.hasNext()) {
+                  var target = iterator.next();
+                  Transform3d cameraToTarget = target.getBestCameraToTarget();
+                  double distance = cameraToTarget.getTranslation().getNorm();
+                  if (distance >= LocalizationConstants.DISTANCE_THRESHOLD) {
+                    iterator.remove();
                   }
-
-                  // System.out.println(result.targets);
                 }
 
+                // Update target observation if valid targets remain after filtering
                 if (result.hasTargets()) {
                   latestTargetObservation =
                       new TargetObservation(
                           Rotation2d.fromDegrees(result.getBestTarget().getYaw()),
                           Rotation2d.fromDegrees(result.getBestTarget().getPitch()));
+                } else {
+                  // Reset target observation if all targets were filtered out
+                  latestTargetObservation =
+                      new TargetObservation(new Rotation2d(), new Rotation2d());
                 }
               }
 
               // Process pose observations (existing multi-tag and single-tag logic)
               if (result.targets != null && result.targets.size() > 1) {
-                var multitagResult = result.multitagResult.get();
-                Transform3d fieldToCamera = multitagResult.estimatedPose.best;
-                Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
-                Pose3d robotPose =
-                    new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
+                var multitagResultOpt = result.multitagResult;
+                if (multitagResultOpt.isPresent()) {
+                  var multitagResult = multitagResultOpt.get();
+                  Transform3d fieldToCamera = multitagResult.estimatedPose.best;
+                  Transform3d fieldToRobot = fieldToCamera.plus(robotToCamera.inverse());
+                  Pose3d robotPose =
+                      new Pose3d(fieldToRobot.getTranslation(), fieldToRobot.getRotation());
 
-                double totalTagDistance = 0.0;
-                for (var target : result.targets) {
-                  totalTagDistance += target.bestCameraToTarget.getTranslation().getNorm();
+                  double totalTagDistance = 0.0;
+                  for (var target : result.targets) {
+                    totalTagDistance += target.bestCameraToTarget.getTranslation().getNorm();
+                  }
+
+                  latestTagIds.addAll(multitagResult.fiducialIDsUsed);
+
+                  latestPoseObservations.add(
+                      new PoseObservation(
+                          result.getTimestampSeconds(),
+                          robotPose,
+                          multitagResult.estimatedPose.ambiguity,
+                          multitagResult.fiducialIDsUsed.size(),
+                          totalTagDistance / result.targets.size(),
+                          PoseObservationType.PHOTONVISION));
                 }
-
-                latestTagIds.addAll(multitagResult.fiducialIDsUsed);
-
-                latestPoseObservations.add(
-                    new PoseObservation(
-                        result.getTimestampSeconds(),
-                        robotPose,
-                        multitagResult.estimatedPose.ambiguity,
-                        multitagResult.fiducialIDsUsed.size(),
-                        totalTagDistance / result.targets.size(),
-                        PoseObservationType.PHOTONVISION));
               } else if (!result.targets.isEmpty()) {
                 var target = result.targets.get(0);
 
