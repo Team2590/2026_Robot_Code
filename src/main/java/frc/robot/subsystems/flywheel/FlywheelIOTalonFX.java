@@ -35,14 +35,16 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   // kV: Velocity feedforward (V/(rot/s)) - critical for reaching target RPM
   //     Should be tuned using Phoenix Tuner or by measuring voltage vs velocity
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Flywheel/kS", 0);
+      new LoggedTunableNumber("Flywheel/kS", 0.1);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Flywheel/kV", 0);
+      new LoggedTunableNumber("Flywheel/kV", 0.115);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Flywheel/kG", 0);
   // PID gains
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 10);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 1);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
+  private LoggedTunableNumber velocityFilterTimeConstant =
+      new LoggedTunableNumber("Flywheel/velocityFilterTimeConstant", 0.1);
 
   private double reduction;
   TalonFXConfiguration leaderCfg = new TalonFXConfiguration();
@@ -51,13 +53,14 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private FeedbackConfigs feedbackConfigs = leaderCfg.Feedback;
   private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
   private double targetRPM = 0.0;
-  private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0); 
+  private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0);
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
       boolean invert,
       boolean brake,
-      double reduction, boolean followerOpposeLeader) {
+      double reduction,
+      boolean followerOpposeLeader) {
     // Configure leader motor (full config with PID and feedback)
     leaderCfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     leaderCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
@@ -74,16 +77,10 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     slot0Configs.kI = kI.get();
     slot0Configs.kD = kD.get();
 
-    // Configure feedback: TalonFX sees motor shaft, mechanism is output shaft
-    // Since reduction is applied in software, keep ratios at 1.0
     feedbackConfigs.SensorToMechanismRatio = 1.0;
     feedbackConfigs.RotorToSensorRatio = 1.0;
-    // Set velocity filter time constant for smooth velocity measurements
-    // 0.1s provides good balance between noise reduction and responsiveness
-    feedbackConfigs.VelocityFilterTimeConstant = 0.1;
+    feedbackConfigs.VelocityFilterTimeConstant = velocityFilterTimeConstant.get();
 
-    // Configure follower motor (only essential configs - no PID/feedback needed)
-    // If follower opposes leader, invert the motor output direction
     boolean followerInverted = followerOpposeLeader ? !invert : invert;
     followerCfg.MotorOutput.Inverted = followerInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     followerCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
@@ -122,7 +119,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
         BaseStatusSignal.refreshAll(
                 position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
             .isOK();
-    inputs.velocityRPM = (velocity.getValueAsDouble() / reduction)*60;
+    inputs.velocityRPM = (velocity.getValueAsDouble() / reduction) * 60;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
@@ -131,24 +128,24 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     updateTunableNumbers();
   }
 
-   private void updateTunableNumbers() {
+  private void updateTunableNumbers() {
     boolean configChanged = false;
-    
+
     if (kS.hasChanged(0)) {
       slot0Configs.kS = kS.get();
       configChanged = true;
     }
-    
+
     if (kV.hasChanged(0)) {
       slot0Configs.kV = kV.get();
       configChanged = true;
     }
-    
+
     if (kG.hasChanged(0)) {
       slot0Configs.kG = kG.get();
       configChanged = true;
     }
-    
+
     if (kP.hasChanged(0)) {
       slot0Configs.kP = kP.get();
       configChanged = true;
@@ -163,14 +160,18 @@ public class FlywheelIOTalonFX implements FlywheelIO {
       slot0Configs.kD = kD.get();
       configChanged = true;
     }
-    
+
+    if (velocityFilterTimeConstant.hasChanged(0)) {
+      feedbackConfigs.VelocityFilterTimeConstant = velocityFilterTimeConstant.get();
+      configChanged = true;
+    }
+
     if (configChanged) {
       leader.getConfigurator().apply(leaderCfg);
-      // Follower doesn't need PID updates - it follows leader's output
     }
   }
 
-  public void setRPM(double rpm){
+  public void setRPM(double rpm) {
     double targetRPS = (rpm * reduction) / 60.0;
     leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
     targetRPM = rpm;
