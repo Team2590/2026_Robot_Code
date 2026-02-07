@@ -27,15 +27,14 @@ import org.littletonrobotics.junction.Logger;
 public class LocalizationIOQuestNav implements LocalizationIO {
   private final QuestNav questNav;
   private final String name;
+  // Pose of the Quest when the pose was reset
+  private Pose2d resetPoseOculus = new Pose2d();
+  // Pose of the robot when the pose was reset
+  private Pose2d resetPoseRobot = new Pose2d();
 
-  public Pose2d questPose = new Pose2d();
+  private Pose2d questPose = new Pose2d();
   private Pose2d robotPose = new Pose2d();
-  private Transform2d robotToQuest2d = new Transform2d(
-    LocalizationConstants.robotToQuest.getX(),
-    LocalizationConstants.robotToQuest.getY(),
-    new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
-  );
-
+  private Transform2d robotToQuest = new Transform2d(0.31, 0, new Rotation2d());
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -68,12 +67,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   @Override
   public void updateInputs(LocalizationIOInputs inputs) {
-    this.robotToQuest2d = new Transform2d(
-      LocalizationConstants.robotToQuest.getX(),
-      LocalizationConstants.robotToQuest.getY(),
-      new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
-    );
-
     questNav.commandPeriodic();
     inputs.connected = questNav.isConnected();
 
@@ -82,22 +75,22 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
         questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
-        robotPose = questPose.transformBy(robotToQuest2d.inverse());
+        robotPose = questPose.transformBy(robotToQuest.inverse());
       }
 
-      Logger.recordOutput("Localization/questPose", getQuestPose());
-      Logger.recordOutput("Localization/robotPoseViaQuest", robotPose);
+      Logger.recordOutput("Vision/questPose", getQuestPose());
+      Logger.recordOutput("Vision/robotPose", getRobotPose());
 
       List<PoseObservation> observations = new ArrayList<>();
       double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
 
       Pose3d robotPose3d =
           new Pose3d(
-              robotPose.getX(),
-              robotPose.getY(),
+              getRobotPose().getX(),
+              getRobotPose().getY(),
               0,
               new Rotation3d(
-                  0, 0, robotPose.getRotation().getRadians())); // Assuming Z=0 for QuestNav
+                  0, 0, getRobotPose().getRotation().getRadians())); // Assuming Z=0 for QuestNav
 
       observations.add(
           new PoseObservation(
@@ -187,11 +180,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    * @param newPose new robot pose
    */
   public void resetPose() {
-    questNav.setPose(new Pose3d().plus(LocalizationConstants.robotToQuest));
-  }
-
-  public void resetPose(Pose3d pose){
-    questNav.setPose(pose);
+    questNav.setPose(new Pose3d(new Translation3d(0.31, 0, 0), new Rotation3d()));
   }
 
   /**

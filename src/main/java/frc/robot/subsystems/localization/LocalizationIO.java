@@ -29,8 +29,7 @@ public interface LocalizationIO {
   public static enum PoseObservationType {
     MEGATAG_1,
     MEGATAG_2,
-    QUESTNAV,
-    PHOTONVISION
+    QUESTNAV
   }
 
   public default void updateInputs(LocalizationIOInputs inputs) {}
