@@ -1,0 +1,367 @@
+package frc.robot.Autos;
+
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import frc.robot.RobotState;
+import org.littletonrobotics.junction.Logger;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Supplier;
+
+public class NemesisAutoBuilder {
+
+    public enum Strategy {
+        SCORE,
+        PASS,
+        HYBRID
+    }
+
+    private static AutoExecutor sharedExecutor;
+
+    private static AutoStateMachine stateMachine;
+
+    private static final Map<String, Command> autoRegistry = new HashMap<>();
+
+    private static SendableChooser<Command> autoChooser;
+
+    private static SendableChooser<Strategy> strategyChooser;
+
+    private static double autoStartTime = 0;
+
+    private static int currentBallCount = 8;
+
+    private final String autoName;
+
+    private final List<Command> commandSequence = new ArrayList<>();
+
+    private final AutoExecutor executor;
+
+    public static void initialize() {
+        PathManager.initialize();
+
+        sharedExecutor = new AutoExecutor();
+        stateMachine = new AutoStateMachine(
+                () -> currentBallCount,
+                NemesisAutoBuilder::getTimeRemaining);
+
+        autoChooser = new SendableChooser<>();
+        autoChooser.setDefaultOption("None", Commands.none());
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+
+        strategyChooser = new SendableChooser<>();
+        strategyChooser.setDefaultOption("Score", Strategy.SCORE);
+        strategyChooser.addOption("Pass", Strategy.PASS);
+        strategyChooser.addOption("Hybrid", Strategy.HYBRID);
+        SmartDashboard.putData("Auto Strategy", strategyChooser);
+
+        Logger.recordOutput("Auto/System/Initialized", true);
+    }
+
+    public static AutoExecutor getExecutor() {
+        if (sharedExecutor == null) {
+            sharedExecutor = new AutoExecutor();
+        }
+        return sharedExecutor;
+    }
+
+    public static AutoStateMachine getStateMachine() {
+        if (stateMachine == null) {
+            stateMachine = new AutoStateMachine();
+        }
+        return stateMachine;
+    }
+
+    public static Command getSelectedAuto() {
+        if (autoChooser == null) {
+            return Commands.none();
+        }
+        Command selected = autoChooser.getSelected();
+        return selected != null ? selected : Commands.none();
+    }
+
+    public static Strategy getSelectedStrategy() {
+        if (strategyChooser == null) {
+            return Strategy.SCORE;
+        }
+        return strategyChooser.getSelected();
+    }
+
+    public static void registerAuto(String name, Command auto) {
+        autoRegistry.put(name, auto);
+        if (autoChooser != null) {
+            autoChooser.addOption(name, auto);
+        }
+    }
+
+    public static void startAutoTimer() {
+        autoStartTime = Timer.getFPGATimestamp();
+        Logger.recordOutput("Auto/Timer/Started", true);
+    }
+
+    public static double getTimeRemaining() {
+        double elapsed = Timer.getFPGATimestamp() - autoStartTime;
+        return Math.max(0, AutoConfig.AUTO_DURATION_SECONDS - elapsed);
+    }
+
+    public static boolean hasTimeFor(double requiredSeconds) {
+        return getTimeRemaining() > requiredSeconds;
+    }
+
+    public static boolean shouldClimb() {
+        return getTimeRemaining() <= AutoConfig.CLIMB_TRANSITION_TIME;
+    }
+
+    public static Command createDynamicAuto(Strategy strategy) {
+        return Commands.sequence(
+                Commands.runOnce(() -> {
+                    startAutoTimer();
+                    stateMachine.reset();
+                    Logger.recordOutput("Auto/Dynamic/Strategy", strategy.name());
+                }),
+
+                Commands.repeatingSequence(
+                        Commands.runOnce(() -> stateMachine.update()),
+
+                        Commands.defer(() -> getCommandForCurrentState(strategy),
+                                Set.of(RobotState.getDrive())))
+                        .until(NemesisAutoBuilder::shouldClimb),
+
+                Commands.runOnce(() -> {
+                    stateMachine.transitionTo(AutoStateMachine.State.CLIMBING);
+                    Logger.recordOutput("Auto/Dynamic/ClimbTransition", true);
+                }),
+
+                PathManager.pathfindToClimb()
+                        .withTimeout(getTimeRemaining())
+
+        ).withName("DynamicAuto_" + strategy.name());
+    }
+
+    private static Command getCommandForCurrentState(Strategy strategy) {
+        return switch (stateMachine.getCurrentState()) {
+            case IDLE, TRANSITING -> getTransitCommand(strategy);
+            case INTAKING -> getIntakeCommand();
+            case SCORING -> getScoringCommand();
+            case INTAKE_AND_SCORE -> getIntakeAndScoreCommand();
+            case PASSING -> getPassingCommand();
+            case CLIMBING -> PathManager.pathfindToClimb();
+        };
+    }
+
+    private static Command getTransitCommand(Strategy strategy) {
+        Pose2d currentPose = RobotState.getDrive().getPose();
+        double timeRemaining = getTimeRemaining();
+
+        Optional<TaskOptimizer.FuelTarget> optimalTarget = TaskOptimizer.getOptimalTarget(currentPose, currentBallCount,
+                timeRemaining, strategy);
+
+        if (optimalTarget.isPresent()) {
+            TaskOptimizer.FuelTarget target = optimalTarget.get();
+            Logger.recordOutput("Auto/Dynamic/TargetSelected", target.name());
+
+            return Commands.sequence(
+                    PathManager.pathfindToPose(target.pose()),
+                    Commands.runOnce(() -> stateMachine.transitionTo(AutoStateMachine.State.INTAKING)));
+        }
+
+        return Commands.sequence(
+                PathManager.pathfindToHub(),
+                Commands.runOnce(() -> stateMachine.transitionTo(AutoStateMachine.State.SCORING)));
+    }
+
+    private static Command getIntakeCommand() {
+        return Commands.sequence(
+                // Placeholder: Run intake while driving through zone
+                Commands.waitSeconds(2.0).withName("IntakingFuel"),
+                Commands.runOnce(() -> {
+                    currentBallCount = Math.min(8, currentBallCount + 3);
+                    Logger.recordOutput("Auto/Dynamic/BallCount", currentBallCount);
+                    stateMachine.transitionTo(AutoStateMachine.State.TRANSITING);
+                }));
+    }
+
+    private static Command getScoringCommand() {
+        return Commands.sequence(
+                PathManager.pathfindToHub(),
+                // Placeholder: Score all balls
+                Commands.waitSeconds(1.5).withName("ScoringFuel"),
+                Commands.runOnce(() -> {
+                    Logger.recordOutput("Auto/Dynamic/Scored", currentBallCount);
+                    currentBallCount = 0;
+                    stateMachine.transitionTo(AutoStateMachine.State.TRANSITING);
+                }));
+    }
+
+    private static Command getPassingCommand() {
+        return Commands.sequence(
+                PathManager.pathfindToDepot(),
+                // Placeholder: Pass balls to alliance
+                Commands.waitSeconds(1.0).withName("PassingFuel"),
+                Commands.runOnce(() -> {
+                    Logger.recordOutput("Auto/Dynamic/Passed", currentBallCount);
+                    currentBallCount = 0;
+                    stateMachine.transitionTo(AutoStateMachine.State.TRANSITING);
+                }));
+    }
+
+    private static Command getIntakeAndScoreCommand() {
+        return Commands.parallel(
+                // Placeholder: Intake runs continuously during movement
+                Commands.run(() -> {
+                    Logger.recordOutput("Auto/Dynamic/IntakeActive", true);
+                }).withTimeout(4.0).withName("ContinuousIntake"),
+
+                // Placeholder: Scoring runs in parallel
+                Commands.sequence(
+                        Commands.waitSeconds(0.5).withName("SpinUp"),
+                        Commands.run(() -> {
+                            Logger.recordOutput("Auto/Dynamic/ShootingWhileMoving", true);
+                        }).withTimeout(3.0).withName("ShootWhileMove")))
+                .finallyDo(() -> {
+                    currentBallCount = Math.max(0, currentBallCount - 2);
+                    if (currentBallCount <= 1) {
+                        stateMachine.transitionTo(AutoStateMachine.State.TRANSITING);
+                    }
+                    Logger.recordOutput("Auto/Dynamic/BallCount", currentBallCount);
+                }).withName("IntakeAndScore");
+    }
+
+    public NemesisAutoBuilder(String autoName) {
+        this.autoName = autoName;
+        this.executor = getExecutor();
+    }
+
+    public NemesisAutoBuilder startWith(Command pathCommand) {
+        commandSequence.add(Commands.runOnce(NemesisAutoBuilder::startAutoTimer)
+                .withName("StartAutoTimer"));
+        commandSequence.add(pathCommand);
+        return this;
+    }
+
+    public NemesisAutoBuilder startWithPose(Pose2d targetPose) {
+        return startWith(PathManager.pathfindToPose(targetPose));
+    }
+
+    public NemesisAutoBuilder thenPath(Command pathCommand) {
+        commandSequence.add(pathCommand);
+        return this;
+    }
+
+    public NemesisAutoBuilder thenPathfindTo(Pose2d targetPose) {
+        commandSequence.add(PathManager.pathfindToPose(targetPose));
+        return this;
+    }
+
+    public NemesisAutoBuilder thenPathfindTo(Supplier<Pose2d> targetSupplier) {
+        commandSequence.add(Commands.defer(
+                () -> PathManager.pathfindToPose(targetSupplier.get()),
+                Set.of(RobotState.getDrive())).withName("DynamicPathfind"));
+        return this;
+    }
+
+    public NemesisAutoBuilder thenAction(Command action) {
+        commandSequence.add(action);
+        return this;
+    }
+
+    /**
+     * Adds a wait command.
+     */
+    public NemesisAutoBuilder thenWait(double seconds) {
+        commandSequence.add(Commands.waitSeconds(seconds).withName("Wait_" + seconds + "s"));
+        return this;
+    }
+
+    /**
+     * Adds a conditional command based on remaining time.
+     */
+    public NemesisAutoBuilder withTimeCheck(double requiredTime, Command command) {
+        commandSequence.add(Commands.either(
+                command,
+                Commands.none(),
+                () -> hasTimeFor(requiredTime)).withName("TimeCheck"));
+        return this;
+    }
+
+    /**
+     * Adds a conditional command with fallback.
+     */
+    public NemesisAutoBuilder withTimeCheck(double requiredTime, Command command, Command fallback) {
+        commandSequence.add(Commands.either(
+                command,
+                fallback,
+                () -> hasTimeFor(requiredTime)).withName("TimeCheck"));
+        return this;
+    }
+
+    /**
+     * Adds a deadline group where a command runs until another completes.
+     */
+    public NemesisAutoBuilder thenDeadline(Command deadline, Command... parallelCommands) {
+        commandSequence.add(Commands.deadline(deadline, parallelCommands));
+        return this;
+    }
+
+    /**
+     * Builds the autonomous command.
+     */
+    public Command build() {
+        if (commandSequence.isEmpty()) {
+            Logger.recordOutput("Auto/Builder/" + autoName + "/Error", "Empty sequence");
+            return Commands.none().withName(autoName + "_Empty");
+        }
+
+        Command auto = new SequentialCommandGroup(
+                commandSequence.toArray(new Command[0])).withName(autoName);
+
+        Logger.recordOutput("Auto/Builder/" + autoName + "/Built", true);
+        return auto;
+    }
+
+    /**
+     * Builds and registers the auto for dashboard selection.
+     */
+    public Command buildAndRegister() {
+        Command auto = build();
+        registerAuto(autoName, auto);
+        return auto;
+    }
+
+    // ==================== EXAMPLE AUTOS ====================
+
+    /**
+     * Registers example autonomous routines.
+     */
+    public static void registerExampleAutos() {
+        // Dynamic scoring auto
+        registerAuto("Dynamic Score", createDynamicAuto(Strategy.SCORE));
+
+        // Dynamic passing auto
+        registerAuto("Dynamic Pass", createDynamicAuto(Strategy.PASS));
+
+        // Dynamic hybrid auto
+        registerAuto("Dynamic Hybrid", createDynamicAuto(Strategy.HYBRID));
+
+        // Simple neutral zone auto using builder
+        new NemesisAutoBuilder("SimpleNeutral")
+                .startWith(PathManager.pathfindToNeutralZone())
+                .thenWait(2.0)
+                .thenPath(PathManager.pathfindToHub())
+                .withTimeCheck(4.0,
+                        PathManager.pathfindToClimb(),
+                        Commands.none())
+                .buildAndRegister();
+
+        Logger.recordOutput("Auto/ExampleAutos/Registered", true);
+    }
+}
