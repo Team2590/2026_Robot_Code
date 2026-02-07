@@ -40,7 +40,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private double reduction;
     private double targetDegrees = 0.0;
 
-
     public IntakeArmIOTalonFX(
             int canID,
             String canBus,
@@ -94,7 +93,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
         inputs.tempCelsius = tempCelsius.getValueAsDouble();
         inputs.targetDegrees = targetDegrees;
-
     }
 
     @Override

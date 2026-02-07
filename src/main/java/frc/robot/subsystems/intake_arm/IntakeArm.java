@@ -2,11 +2,10 @@ package frc.robot.subsystems.intake_arm;
 
 import org.littletonrobotics.junction.Logger;
 
-import com.ctre.phoenix6.controls.PositionDutyCycle;
+import frc.robot.SubsystemConstants;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.Constants;
 
 public class IntakeArm extends SubsystemBase {
   public IntakeArmIO intakeArmIO0;
@@ -27,14 +26,14 @@ public class IntakeArm extends SubsystemBase {
     Logger.processInputs("IntakeArm1", inputs1);
   }
 
-  public Command runIntakeArm0Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO0.setVoltage(voltage), intakeArmIO0::stop)
-        .withName("Run IntakeArm0 Voltage");
+  private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
+
+  public boolean intakeArm0AtTarget() {
+    return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 
-  public Command runIntakeArm1Voltage(double voltage) {
-    return runEnd(() -> intakeArmIO1.setVoltage(voltage), intakeArmIO1::stop)
-        .withName("Run IntakeArm1 Voltage");
+  public boolean intakeArm1AtTarget() {
+    return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 
   public Command setIntakeArm0Position(double positionDegrees) {
@@ -49,35 +48,24 @@ public class IntakeArm extends SubsystemBase {
 
 // Intake 0
 public Command deployIntake0Arm() {
-  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
+  return setIntakeArm0Position(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
       .withName("Deploy Intake0 Arm");
 }
 
 public Command stowIntake0Arm() {
-  return setIntakeArm0Position(Constants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS)
+  return setIntakeArm0Position(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS)
       .withName("Stow Intake0 Arm");
 }
 
 // Intake 1
 public Command deployIntake1Arm() {
-  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
+  return setIntakeArm1Position(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
       .withName("Deploy Intake1 Arm");
 }
 
 public Command stowIntake1Arm() {
-  return setIntakeArm1Position(Constants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS)
+  return setIntakeArm1Position(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS)
       .withName("Stow Intake1 Arm");
 }
-
-private static final double ARM_TOLERANCE_DEG = 2.0;
-
-public boolean intakeArm0AtTarget() {
-  return Math.abs(inputs0.positionDegrees - inputs0.targetDegrees) <= ARM_TOLERANCE_DEG;
-}
-
-public boolean intakeArm1AtTarget() {
-  return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
-}
-
 
 }

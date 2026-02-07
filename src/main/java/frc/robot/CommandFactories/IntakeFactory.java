@@ -2,21 +2,21 @@ package frc.robot.CommandFactories;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import frc.robot.RobotState;
 
 public class IntakeFactory {
     public static Command runIntake0() {
      return Commands.sequence(
       deployIntake0AndStow1(),
-      RobotState.getIntake().runIntake0Voltage(Constants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+      RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
 }
 
 
     public static Command runIntake1() {
     return Commands.sequence(
       deployIntake1AndStow0(),
-      RobotState.getIntake().runIntake1Voltage(Constants.Intake1ConstantsMilano.INTAKE_VOLTAGE));
+      RobotState.getIntake().runIntake1Voltage(SubsystemConstants.Intake1ConstantsMilano.INTAKE_VOLTAGE));
 }
 
 

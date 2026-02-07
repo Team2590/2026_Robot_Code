@@ -13,26 +13,29 @@ import frc.robot.CommandFactories.DriveFactory;
 import lombok.Getter;
 
 public class RobotContainer {
-  @Getter private static final CommandJoystick leftJoystick = new CommandJoystick(0);
-  @Getter private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+  @Getter
+  private static final CommandJoystick leftJoystick = new CommandJoystick(0);
+  @Getter
+  private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
   public RobotContainer() {
     // Configure the trigger bindings
   }
 
   public static void configureBindings() {
-    leftJoystick.button(1).onTrue(Commands.run(() -> System.out.println("Hello, World!")));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     rightJoystick.button(5)
         .onTrue(
             Commands.runOnce(
-                    () ->
-                        RobotState.getDrive().setPose(
-                            new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
-                    RobotState.getDrive())
-                .ignoringDisable(true)
-        );
+                () -> RobotState.getDrive().setPose(
+                    new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
+                RobotState.getDrive())
+                .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
+    rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
+        RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
+    leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
+        RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
