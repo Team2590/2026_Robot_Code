@@ -54,12 +54,10 @@ public class LocalizationConstants {
 
   public static double DISTANCE_THRESHOLD = Units.inchesToMeters(120); // TODO: TUNE VALUE FOR COMP
 
-//   public static Matrix<N3, N1> QUESTNAV_STD_DEVS =
-//       VecBuilder.fill(
-//           0.02,
-//           0.02,
-//           0.035
-//           );
-
-  public static Matrix<N3, N1> QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+  public static Matrix<N3, N1> QUESTNAV_STD_DEVS =
+      VecBuilder.fill(
+          0.02,
+          0.02,
+          0.035
+          );
 }

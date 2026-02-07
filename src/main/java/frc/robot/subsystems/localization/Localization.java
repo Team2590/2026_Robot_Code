@@ -24,6 +24,7 @@ public class Localization extends SubsystemBase {
   private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
+  private final int questNavIndex;
 
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
@@ -40,7 +41,10 @@ public class Localization extends SubsystemBase {
 
     // Add questNavIO to the array if it exists
     if (questNavIO != null) {
+      this.questNavIndex = ioIndex;
       this.io[ioIndex] = questNavIO;
+    } else {
+      this.questNavIndex = -1;
     }
 
     // Initialize inputs
@@ -51,7 +55,9 @@ public class Localization extends SubsystemBase {
   }
 
   public void resetQuestPose() {
-    questNavIO.resetPose();
+    if (questNavIO != null) {
+      questNavIO.resetPose();
+    }
   }
 
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
@@ -60,7 +66,7 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
-    // Check the live match timer, if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
+    // Check the live match timer, if the match didn't start yet (i.e. robot disabled), then set the robot pose to new Pose2d()
     if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
       RobotState.getDrive().setPose(new Pose2d());
     }
@@ -70,16 +76,17 @@ public class Localization extends SubsystemBase {
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[1]);
-    Logger.recordOutput("Vision/questActive", inputs[1].connected);
 
-    // Loop over cameras
+    // Loop over all IO objects (cameras and QuestNav)
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
       io[cameraIndex].updateInputs(inputs[cameraIndex]);
+      
+      // Log QuestNav connection status separately (only if QuestNav is present)
+      if (questNavIndex >= 0 && cameraIndex == questNavIndex) {
+        Logger.recordOutput("Vision/questActive", inputs[cameraIndex].connected);
+      }
+      
       Logger.processInputs("Vision/Camera" + cameraIndex, inputs[cameraIndex]);
-
-      // Update disconnected alert
-      // disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
 
       // Initialize logging values
       List<Pose3d> tagPoses = new LinkedList<>();
