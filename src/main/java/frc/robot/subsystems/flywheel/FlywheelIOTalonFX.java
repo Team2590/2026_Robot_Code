@@ -44,7 +44,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
   private LoggedTunableNumber velocityFilterTimeConstant =
-      new LoggedTunableNumber("Flywheel/velocityFilterTimeConstant", 0.1);
+      new LoggedTunableNumber("Flywheel/velocityFilterTimeConstant", 0.05);
 
   private double reduction;
   TalonFXConfiguration leaderCfg = new TalonFXConfiguration();
