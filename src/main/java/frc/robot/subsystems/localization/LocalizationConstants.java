@@ -24,7 +24,7 @@ public class LocalizationConstants {
           Units.inchesToMeters(-7),
           Units.inchesToMeters(-12),
           Units.inchesToMeters(18.5),
-          new Rotation3d(-Math.PI/2, Math.toRadians(0), Math.toRadians(0)));
+          new Rotation3d(-Math.PI/2, Math.toRadians(0), -Math.PI/2));
 
   // Robot to quest transforms
   public static Transform3d robotToQuest =
