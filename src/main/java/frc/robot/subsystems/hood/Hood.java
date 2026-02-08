@@ -7,6 +7,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Hood extends SubsystemBase {
   private final HoodIO io;
   private HoodIOInputsAutoLogged inputs = new HoodIOInputsAutoLogged();
+  double min = 0.0;
+  double max = 45.0;
 
   public Hood(HoodIO io) {
     this.io = io;
@@ -19,7 +21,7 @@ public class Hood extends SubsystemBase {
   }
 
   public void setPositionDegrees(double degrees) {
-    double limitDegrees = Math.max(0, Math.min(degrees, 45));
+    double limitDegrees = Math.max(min, Math.min(degrees, max));
     io.setPositionDegrees(limitDegrees);
   }
 
