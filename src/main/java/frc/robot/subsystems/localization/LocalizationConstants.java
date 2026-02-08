@@ -21,9 +21,9 @@ public class LocalizationConstants {
   // Robot to camera transforms
   public static Transform3d robotToPhotonTestCamera =
       new Transform3d(
-          Units.inchesToMeters(0),
-          Units.inchesToMeters(0),
-          Units.inchesToMeters(0),
+          Units.inchesToMeters(-7),
+          Units.inchesToMeters(-12),
+          Units.inchesToMeters(18.5),
           new Rotation3d(-Math.PI/2, Math.toRadians(0), Math.toRadians(0)));
 
   // Robot to quest transforms
