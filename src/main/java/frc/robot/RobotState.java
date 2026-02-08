@@ -1,5 +1,7 @@
 package frc.robot;
 
+import java.util.List;
+
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -32,7 +34,11 @@ import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.localization.Localization;
+import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIO;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVision;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVision.CameraConfig;
+import frc.robot.subsystems.localization.LocalizationIOPhotonVisionSim;
 import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
@@ -92,6 +98,10 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            new LocalizationIOQuestNav("questnav"),
+            new LocalizationIOPhotonVision(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera))));
         // Simulated subsystems
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
@@ -117,11 +127,6 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            new LocalizationIOQuestNav("questnav"),
-            new LocalizationIO[] { new LocalizationIO() {
-            } });
 
         intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
@@ -129,6 +134,10 @@ public class RobotState extends SubsystemBase {
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
 
         // Simulated subsystems
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            null,
+            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
@@ -148,6 +157,10 @@ public class RobotState extends SubsystemBase {
             new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            null,
+            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
