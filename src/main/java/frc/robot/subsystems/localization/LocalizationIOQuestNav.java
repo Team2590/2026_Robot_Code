@@ -84,7 +84,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
         questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
-        robotPose = questPose.transformBy(robotToQuest2d.inverse());
+        robotPose = questPose.plus(robotToQuest2d.inverse());
       }
 
       Logger.recordOutput("Localization/questPose", getQuestPose());
