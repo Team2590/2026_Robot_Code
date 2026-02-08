@@ -1,12 +1,14 @@
 package frc.robot.Autos;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
+import edu.wpi.first.wpilibj2.command.Subsystem;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 
@@ -337,8 +339,6 @@ public class NemesisAutoBuilder {
         return auto;
     }
 
-    // ==================== EXAMPLE AUTOS ====================
-
     /**
      * Registers example autonomous routines.
      */
@@ -362,6 +362,63 @@ public class NemesisAutoBuilder {
                         Commands.none())
                 .buildAndRegister();
 
+        new NemesisAutoBuilder("Fuel Test Auto")
+                .thenAction(driveToNearestFuel())
+                .thenAction(turn90Degrees())
+                .thenAction(driveToNearestFuel())
+                .thenAction(turn90Degrees())
+                .buildAndRegister();
+
+        AutoConfig.loadAllPaths();
+        Optional<AutoConfig.ChoreoTrajectory> choreoPath = AutoConfig.getPath("NewPath");
+
+        NemesisAutoBuilder choreoAuto = new NemesisAutoBuilder("Choreo Path Auto");
+
+        if (choreoPath.isPresent()) {
+            List<AutoConfig.TrajectorySample> samples = choreoPath.get().getSamples();
+            if (!samples.isEmpty()) {
+                choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
+                for (int i = 1; i < samples.size(); i++) {
+                    AutoConfig.TrajectorySample sample = samples.get(i);
+                    choreoAuto.thenAction(PathManager.driveToPoseFallback(sample::getPose));
+                }
+            }
+        } else {
+            Pose2d startPose = new Pose2d(3.22, 4.09, Rotation2d.fromDegrees(0));
+            Pose2d waypoint2 = new Pose2d(2.31, 4.93, Rotation2d.fromDegrees(-90));
+            Pose2d waypoint3 = new Pose2d(2.27, 3.06, Rotation2d.fromDegrees(0));
+
+            choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(startPose)))
+                    .thenAction(PathManager.driveToPoseFallback(() -> waypoint2))
+                    .thenAction(PathManager.driveToPoseFallback(() -> waypoint3));
+            Logger.recordOutput("Auto/ChoreoExample/Fallback", true);
+        }
+
+        choreoAuto.buildAndRegister();
+
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
+    }
+
+    private static Command driveToNearestFuel() {
+        return Commands.defer(() -> {
+            Pose2d currentPose = RobotState.getDrive().getPose();
+            Optional<TaskOptimizer.FuelTarget> target = TaskOptimizer.getNearestTarget(currentPose);
+
+            if (target.isPresent()) {
+                Pose2d targetPose = target.get().pose();
+                return PathManager.driveToPoseFallback(() -> targetPose);
+            } else {
+                return Commands.none();
+            }
+        }, Set.<Subsystem>of(RobotState.getDrive()));
+    }
+
+    private static Command turn90Degrees() {
+        return Commands.defer(() -> {
+            Pose2d current = RobotState.getDrive().getPose();
+            Pose2d target = new Pose2d(current.getTranslation(),
+                    current.getRotation().minus(Rotation2d.fromDegrees(90)));
+            return PathManager.driveToPoseFallback(() -> target);
+        }, Set.<Subsystem>of(RobotState.getDrive()));
     }
 }

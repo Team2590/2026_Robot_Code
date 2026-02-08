@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
+import java.util.function.Supplier;
 
 public final class PathManager {
 
@@ -120,7 +121,7 @@ public final class PathManager {
         }
     }
 
-    private static Command driveToPoseFallback(java.util.function.Supplier<Pose2d> targetSupplier) {
+    public static Command driveToPoseFallback(Supplier<Pose2d> targetSupplier) {
         ProfiledPIDController xController = new ProfiledPIDController(
                 5.0, 0, 0, new TrapezoidProfile.Constraints(4.0, 3.0));
         ProfiledPIDController yController = new ProfiledPIDController(

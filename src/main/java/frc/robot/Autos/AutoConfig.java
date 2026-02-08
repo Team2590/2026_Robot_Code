@@ -161,7 +161,6 @@ public final class AutoConfig {
                 }
             }
 
-            // Linear interpolation
             double t = (before.timestamp == after.timestamp) ? 0
                     : (time - before.timestamp) / (after.timestamp - before.timestamp);
 
@@ -234,9 +233,6 @@ public final class AutoConfig {
         Logger.recordOutput("Auto/PathLoader/Status", "Loaded " + totalLoaded + " Choreo paths");
     }
 
-    /**
-     * Recursively loads paths from a directory.
-     */
     private static int loadPathsFromDirectory(File directory) {
         int count = 0;
         File[] files = directory.listFiles();
@@ -268,9 +264,6 @@ public final class AutoConfig {
         return count;
     }
 
-    /**
-     * Loads a trajectory from a .traj JSON file.
-     */
     private static ChoreoTrajectory loadTrajectoryFromFile(File file, String name, ObjectMapper mapper) {
         try {
             JsonNode root = mapper.readTree(file);
@@ -341,8 +334,6 @@ public final class AutoConfig {
 
         return new ChoreoTrajectory(name, samples);
     }
-
-    // ==================== PATH LOOKUP ====================
 
     /**
      * Gets a trajectory by name.

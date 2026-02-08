@@ -37,27 +37,13 @@ import java.util.function.Supplier;
  */
 public class AutoExecutor {
 
-    // ==================== PID CONTROLLERS ====================
-
     private final PIDController xController = new PIDController(10.0, 0.0, 0.0);
     private final PIDController yController = new PIDController(10.0, 0.0, 0.0);
     private final PIDController headingController = new PIDController(7.5, 0.0, 0.0);
-
-    // ==================== STATE ====================
-
-    /** Timer for tracking autonomous period. */
     private final Timer autoTimer = new Timer();
-
-    /** Flag indicating if a path is currently being followed. */
     private volatile boolean pathActive = false;
-
-    /** Name of the currently active path (for logging). */
     private String activePathName = "";
-
-    /** Reference to the drive subsystem. */
     private final Drive drive;
-
-    // ==================== CONSTRUCTOR ====================
 
     /**
      * Creates a new AutoExecutor.
