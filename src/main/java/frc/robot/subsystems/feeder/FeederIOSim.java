@@ -15,8 +15,7 @@ public class FeederIOSim implements FeederIO {
   private double targetRadsPerSec = 0.0;
   private double targetRPM = 0;
 
-  public FeederIOSim(double reduction, double inertia) {
-    DCMotor motorModel = DCMotor.getKrakenX60(1);
+  public FeederIOSim(DCMotor motorModel, double reduction, double inertia) {
     var plant = LinearSystemId.createFlywheelSystem(motorModel, inertia, reduction);
     sim = new FlywheelSim(plant, motorModel, reduction);
   }
