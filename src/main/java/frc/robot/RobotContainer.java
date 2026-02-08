@@ -36,9 +36,6 @@ public class RobotContainer {
         RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
     leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
         RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
-    rightJoystick.button(3)
-        .whileTrue(Commands.run(() -> RobotState.getTurret().setPosition(180), RobotState.getTurret()))
-        .onFalse(Commands.runOnce(() -> RobotState.getTurret().setPosition(0), RobotState.getTurret()));
     // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
   }
 
