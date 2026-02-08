@@ -19,7 +19,8 @@ public class Hood extends SubsystemBase {
   }
 
   public void setPositionDegrees(double degrees) {
-    io.setPositionDegrees(degrees);
+    double limitDegrees = Math.max(0, Math.min(degrees, 45));
+    io.setPositionDegrees(limitDegrees);
   }
 
   public boolean atTarget() {
