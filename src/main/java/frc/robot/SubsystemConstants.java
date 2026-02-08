@@ -55,6 +55,7 @@ public final class SubsystemConstants {
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 6;
+    public static final double FEEDER_RPM = 2000; // Target RPM for feeder (tune as needed)
   }
 
   public static boolean tuningMode = false;

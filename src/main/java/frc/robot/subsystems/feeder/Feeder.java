@@ -21,15 +21,19 @@ public class Feeder extends SubsystemBase {
     Logger.processInputs("Feeder", inputs);
   }
 
-  public Command runFeederVoltage(double voltage) {
+  public Command runFeederRPM(double rpm) {
     if (disabled)
       return Commands.none();
 
-    return runOnce(() -> io.setVoltage(voltage));
+    return runOnce(() -> io.setRPM(rpm));
   }
 
   public FeederIO getIO() {
     return io;
+  }
+
+  public double getVelocityRPM() {
+    return inputs.velocityRPM;
   }
 
   public double getVoltage() {

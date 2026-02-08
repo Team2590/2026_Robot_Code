@@ -11,8 +11,8 @@ public class FeederDefaultCommand extends Command {
 
   @Override
   public void execute() {
-    if (RobotState.getFeeder().getVoltage() == 0 && !RobotState.getFeeder().isDisabled()) {
-      RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
+    if (RobotState.getFeeder().getVelocityRPM() == 0 && !RobotState.getFeeder().isDisabled()) {
+      RobotState.getFeeder().getIO().setRPM(SubsystemConstants.FeederConstants.FEEDER_RPM);
     } else {
       RobotState.getFeeder().getIO().stop();
     }
