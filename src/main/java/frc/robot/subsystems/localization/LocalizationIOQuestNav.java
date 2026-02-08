@@ -70,11 +70,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   @Override
   public void updateInputs(LocalizationIOInputs inputs) {
-    this.robotToQuest2d = new Transform2d(
-      LocalizationConstants.robotToQuest.getX(),
-      LocalizationConstants.robotToQuest.getY(),
-      new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
-    );
 
     questNav.commandPeriodic();
     inputs.connected = questNav.isConnected();
