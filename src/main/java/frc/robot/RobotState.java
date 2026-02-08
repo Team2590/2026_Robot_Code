@@ -7,7 +7,9 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
@@ -44,6 +46,8 @@ import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
 import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
+import frc.robot.subsystems.fuel_detection.FuelDetection;
+import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVision;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.util.RobotZone;
@@ -73,6 +77,8 @@ public class RobotState extends SubsystemBase {
   private static Flywheel flywheel;
   @Getter
   private static Feeder feeder;
+  @Getter
+  private static FuelDetection fuelDetection;
 
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
       new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
@@ -106,6 +112,12 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        fuelDetection = new FuelDetection(
+            new FuelDetectionIOPhotonVision(
+                new String[]{"HD_Pro_Webcam_C920"},
+                new Transform3d[]{new Transform3d(Units.inchesToMeters(0), Units.inchesToMeters(-12), Units.inchesToMeters(18), new Rotation3d(0, Units.degreesToRadians(24), -Math.PI/2))}
+            )
+        );
         break;
       case MILANO:
         drive = new Drive(
@@ -205,4 +217,3 @@ public class RobotState extends SubsystemBase {
     // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
   }
 }
-
