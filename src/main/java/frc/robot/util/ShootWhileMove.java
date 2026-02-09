@@ -22,12 +22,10 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs(Pose2d robotPose) {
-    ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
-    outputs.turretPositionDegrees = turretPositionToHub(robotPose);
-        return outputs;
-      }
+    return turretPositionToHub(robotPose);
+  }
     
-  public static double turretPositionToHub(Pose2d robotPose){
+  public static ShootWhileMoveOutputs turretPositionToHub(Pose2d robotPose){
     double theta = robotPose.getRotation().getRadians();
     double rotated_offset_x = (offset_x*Math.cos(theta)) - (offset_y*Math.sin(theta));
     double rotated_offset_y = (offset_x*Math.sin(theta)) + (offset_y*Math.cos(theta));
@@ -39,7 +37,19 @@ public class ShootWhileMove {
     double distance_hub = Math.sqrt((distance_x*distance_x)+(distance_y*distance_y));
     double hubAngle = Math.toDegrees(Math.atan2(distance_y,distance_x));
     double turretAngle = hubAngle - robotAngle;
-    return MathUtil.inputModulus(turretAngle,-180,180);
+    double turretPositionDegrees = MathUtil.inputModulus(turretAngle,-180,180);
+  
+
+    ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
+    outputs.turretPositionDegrees = turretPositionDegrees;
+    outputs.flywheelRPM = 0;
+    outputs.hoodPositionDegrees = 0;
+
+    return outputs;
+
+    
+
+
 
 
     
