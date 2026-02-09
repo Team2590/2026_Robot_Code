@@ -35,11 +35,14 @@ public class ShootWhileMove {
     double field_offset_y = robotPose.getY() + rotated_offset_y;
     double distance_x = hub_x - field_offset_x;
     double distance_y = hub_y - field_offset_y;
-    double robot_heading = robotPose.getRotation().getDegrees();
+    double robotAngle = robotPose.getRotation().getDegrees();
     double distance_hub = Math.sqrt((distance_x*distance_x)+(distance_y*distance_y));
-    double robotAngleToHub = Math.toDegrees(Math.atan2(distance_y,distance_x));
-    double turretAngleToHub = robotAngleToHub - robot_heading;
-    return MathUtil.inputModulus(turretAngleToHub,-180,180);
+    double hubAngle = Math.toDegrees(Math.atan2(distance_y,distance_x));
+    double turretAngle = hubAngle - robotAngle;
+    return MathUtil.inputModulus(turretAngle,-180,180);
+
+
+    
 
 
   }
