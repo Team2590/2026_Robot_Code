@@ -19,12 +19,14 @@ import edu.wpi.first.wpilibj.RobotBase;
  * constants are needed, to reduce verbosity.
  */
 public final class SubsystemConstants {
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : Mode.SIM;
+  public static final Mode simMode = Mode.SIM;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : simMode;
 
   public static enum Mode {
     SIM,
     MARVIN,
     MILANO,
+    REPLAY,
   }
 
   public static final double SIM_UPDATE_PERIOD = 0.02;
