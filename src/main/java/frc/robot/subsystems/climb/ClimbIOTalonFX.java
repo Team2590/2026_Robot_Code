@@ -19,8 +19,12 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.SubsystemConstants;
+
 
 public class ClimbIOTalonFX implements ClimbIO {
+  private static final int TUNABLE_ID = ClimbIOTalonFX.class.hashCode();
+  
   private final TalonFX leader;
   private final TalonFX follower;
 
@@ -29,6 +33,7 @@ public class ClimbIOTalonFX implements ClimbIO {
 
   private final Slot0Configs slot0Configs;
   private final MotionMagicConfigs motionMagicConfigs;
+  
 
   private final double reduction;
   private double targetDegrees = 0.0;
@@ -49,18 +54,24 @@ public class ClimbIOTalonFX implements ClimbIO {
   private final StatusSignal<Current> followerStatorCurrent;
   private final StatusSignal<Temperature> followerTempCelsius;
 
-  private final LoggedTunableNumber kS = new LoggedTunableNumber("Climb/kS", 0);
-  private final LoggedTunableNumber kV = new LoggedTunableNumber("Climb/kV", 0);
-  private final LoggedTunableNumber kP = new LoggedTunableNumber("Climb/kP", 10);
-  private final LoggedTunableNumber kI = new LoggedTunableNumber("Climb/kI", 0);
-  private final LoggedTunableNumber kD = new LoggedTunableNumber("Climb/kD", 0);
+
+  private final LoggedTunableNumber kS =
+      new LoggedTunableNumber("Climb/kS", SubsystemConstants.ClimbConstants.kS);
+  private final LoggedTunableNumber kV =
+      new LoggedTunableNumber("Climb/kV", SubsystemConstants.ClimbConstants.kV);
+  private final LoggedTunableNumber kP =
+      new LoggedTunableNumber("Climb/kP", SubsystemConstants.ClimbConstants.kP);
+  private final LoggedTunableNumber kI =
+      new LoggedTunableNumber("Climb/kI", SubsystemConstants.ClimbConstants.kI);
+  private final LoggedTunableNumber kD =
+      new LoggedTunableNumber("Climb/kD", SubsystemConstants.ClimbConstants.kD);
 
   private final LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Climb/cruiseVelocity", 3000);
+      new LoggedTunableNumber("Climb/cruiseVelocity", SubsystemConstants.ClimbConstants.cruiseVelocity);
   private final LoggedTunableNumber acceleration =
-      new LoggedTunableNumber("Climb/acceleration", 150);
+      new LoggedTunableNumber("Climb/acceleration", SubsystemConstants.ClimbConstants.acceleration);
   private final LoggedTunableNumber jerk =
-      new LoggedTunableNumber("Climb/jerk", 1500);
+      new LoggedTunableNumber("Climb/jerk", SubsystemConstants.ClimbConstants.jerk);
 
   /**
    * Two-motor TalonFX climb.
@@ -137,14 +148,14 @@ public class ClimbIOTalonFX implements ClimbIO {
     followerTempCelsius = follower.getDeviceTemp();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0,
+        SubsystemConstants.ClimbConstants.statusHz,
         leaderPosition, leaderVelocity, leaderAppliedVoltage,
         leaderSupplyCurrent, leaderTorqueCurrent, leaderStatorCurrent, leaderTempCelsius,
         followerPosition, followerVelocity, followerAppliedVoltage,
         followerSupplyCurrent, followerTorqueCurrent, followerStatorCurrent, followerTempCelsius);
 
-    leader.optimizeBusUtilization(0, 1);
-    follower.optimizeBusUtilization(0, 1);
+    leader.optimizeBusUtilization(SubsystemConstants.ClimbConstants.busUtilMin, SubsystemConstants.ClimbConstants.busUtilMax);
+    follower.optimizeBusUtilization(SubsystemConstants.ClimbConstants.busUtilMin, SubsystemConstants.ClimbConstants.busUtilMax);
   }
 
   private void configureCommon(TalonFXConfiguration cfg, int currentLimitAmps, boolean brake) {
@@ -153,13 +164,32 @@ public class ClimbIOTalonFX implements ClimbIO {
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
 
-    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = 0.05;
-    cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = 0.05;
-    cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0.05;
+    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = SubsystemConstants.ClimbConstants.closedLoopRampSec;
+    cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = SubsystemConstants.ClimbConstants.closedLoopRampSec;
+    cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = SubsystemConstants.ClimbConstants.closedLoopRampSec;
+
   }
 
   @Override
   public void updateInputs(ClimbIOInputs inputs) {
+    LoggedTunableNumber.ifChanged(
+        TUNABLE_ID,
+        () -> {
+          slot0Configs.kS = kS.get();
+          slot0Configs.kV = kV.get();
+          slot0Configs.kP = kP.get();
+          slot0Configs.kI = kI.get();
+          slot0Configs.kD = kD.get();
+
+          motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+          motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+          motionMagicConfigs.MotionMagicJerk = jerk.get();
+
+          // Only need to apply leader config; follower just follows leader
+          leader.getConfigurator().apply(leaderCfg);
+        },
+        kS, kV, kP, kI, kD, cruiseVelocity, acceleration, jerk);
+
     inputs.connectedLeader =
         BaseStatusSignal.refreshAll(
                 leaderPosition, leaderVelocity, leaderAppliedVoltage,
@@ -173,7 +203,8 @@ public class ClimbIOTalonFX implements ClimbIO {
             .isOK();
 
     inputs.positionDegrees = Units.rotationsToDegrees(leaderPosition.getValueAsDouble()) / reduction;
-    inputs.velocityDegreesPerSec = Units.rotationsToDegrees(leaderVelocity.getValueAsDouble()) / reduction;
+    inputs.velocityDegreesPerSec =
+        Units.rotationsToDegrees(leaderVelocity.getValueAsDouble()) / reduction;
 
     inputs.targetDegrees = targetDegrees;
 
@@ -192,6 +223,7 @@ public class ClimbIOTalonFX implements ClimbIO {
     inputs.statorCurrentAmpsFollower = followerStatorCurrent.getValueAsDouble();
     inputs.tempCelsiusFollower = followerTempCelsius.getValueAsDouble();
   }
+
 
   @Override
   public void setVoltage(double voltage) {
