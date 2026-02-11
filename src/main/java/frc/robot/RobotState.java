@@ -50,6 +50,9 @@ import frc.robot.subsystems.fuel_detection.FuelDetection;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVision;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.subsystems.climb.Climb;
+import frc.robot.subsystems.climb.ClimbIOSim;
+import frc.robot.subsystems.climb.ClimbIOTalonFX;
 import frc.robot.util.RobotZone;
 import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
@@ -78,6 +81,22 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static Feeder feeder;
   @Getter
+  private static Climb climb;
+  /**
+   * Helper for safely checking if the climb subsystem exists.
+   * Climb is not initialized on MARVIN/MILANO yet (no hardware)
+   * Mainly for NPE prevention
+   * 
+   * Then to add anything the code we can just do:
+   * 
+   * if (RobotState.hasClimb()) {
+        RobotState.getClimb().someMethod();
+       }
+   */
+  public static boolean hasClimb() {
+    return climb != null;
+  }
+
   private static FuelDetection fuelDetection;
 
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
@@ -112,6 +131,8 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
+        climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         fuelDetection = new FuelDetection(
             new FuelDetectionIOPhotonVision(
                 new String[]{"HD_Pro_Webcam_C920"},
@@ -132,6 +153,8 @@ public class RobotState extends SubsystemBase {
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
+        // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
+        climb = null; //new Climb(new ClimbIOTalonFX(0, 0, "Takeover", 20, false, false, true, 1.0));
 
         // Simulated subsystems
         localization = new Localization(
@@ -166,6 +189,8 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+
         break;
       default:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -177,7 +202,9 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        drive = new Drive(new GyroIO() {
+        climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+
+        drive = new Drive(new GyroIO() {  
 
         }, new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
             new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),

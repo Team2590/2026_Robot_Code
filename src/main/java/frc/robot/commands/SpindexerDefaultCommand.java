@@ -11,7 +11,7 @@ public class SpindexerDefaultCommand extends Command {
 
   @Override
   public void execute() {
-    if (RobotState.getSpindexer().getVoltage() == 0 && !RobotState.getSpindexer().isDisabled()) {
+    if (!RobotState.getSpindexer().isDisabled()) {
       RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
     } else {
       RobotState.getSpindexer().getIO().stop();
