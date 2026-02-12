@@ -25,7 +25,6 @@ public class Localization extends SubsystemBase {
   private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
-  // private boolean wasDisabled = true;
 
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
@@ -82,15 +81,8 @@ public class Localization extends SubsystemBase {
           robotPose2d.getX(), robotPose2d.getY(), 0,
           new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
         );
-        // Pose2d questPose2d = questNavIO.questPose;
-        // Pose3d questPose3d = new Pose3d(
-        //   questPose2d.getX(), questPose2d.getY(), 0, new Rotation3d(0,0,questPose2d.getRotation().getRadians())
-        // );
         Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
         questNavIO.resetPose(questPose3d);
-        // LocalizationConstants.robotToQuest = questPose3d.minus(robotPose3d);
-        // Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-        // questNavIO.resetPose(questPose3d);
       }
     } else {
       // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
@@ -98,16 +90,12 @@ public class Localization extends SubsystemBase {
       LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
-    // Logger.recordOutput("Localization/QuestConnected", questNavIO != null && questNavIO.isConnected());
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    // questNavIO.updateInputs(inputs[inputs.length-1]);
-    // Logger.recordOutput("Localization/questActive",
-    // inputs[inputs.length-1].connected);
 
     double minStdDevFactor = Double.MAX_VALUE;
 
@@ -115,9 +103,6 @@ public class Localization extends SubsystemBase {
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
       io[cameraIndex].updateInputs(inputs[cameraIndex]);
       Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
-
-      // Update disconnected alert
-      // disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
 
       // Initialize logging values
       List<Pose3d> tagPoses = new LinkedList<>();
