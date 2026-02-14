@@ -49,6 +49,7 @@ public class NemesisAutoBuilder {
     private final AutoExecutor executor;
 
     public static void initialize() {
+        Logger.recordOutput("Auto/Builder/Status", "Initializing...");
         PathManager.initialize();
 
         sharedExecutor = new AutoExecutor();
@@ -99,6 +100,7 @@ public class NemesisAutoBuilder {
     }
 
     public static void registerAuto(String name, Command auto) {
+        Logger.recordOutput("Auto/Builder/RegisteredAuto", name);
         autoRegistry.put(name, auto);
         if (autoChooser != null) {
             autoChooser.addOption(name, auto);
@@ -343,6 +345,7 @@ public class NemesisAutoBuilder {
      * Registers example autonomous routines.
      */
     public static void registerExampleAutos() {
+        Logger.recordOutput("Auto/Builder/Status", "Registering Example Autos...");
         // Dynamic scoring auto
         registerAuto("Dynamic Score", createDynamicAuto(Strategy.SCORE));
 
@@ -380,22 +383,39 @@ public class NemesisAutoBuilder {
                 choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
                 for (int i = 1; i < samples.size(); i++) {
                     AutoConfig.TrajectorySample sample = samples.get(i);
-                    choreoAuto.thenAction(PathManager.driveToPoseFallback(sample::getPose));
+                    Command driveToNextWaypoint = PathManager.driveToPoseFallback(sample::getPose);
+
+                    // EXAMPLE: Run a command IN PARALLEL with a path segment.
+                    // Here, we run the intake while driving to the waypoint at index 3.
+                    // The `thenDeadline` group will end as soon as the drive command finishes.
+                    if (i == 2) {
+                        // Replace this with your desired parallel command.
+                        // This command runs the intake at 6.0V and requires the Intake subsystem.
+                        // It will be interrupted by the deadline (the drive command).
+                        Command runIntakeCommand = Commands.run(
+                                () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
+                                RobotState.getIntake());
+                        choreoAuto.thenDeadline(driveToNextWaypoint, runIntakeCommand);
+                    } else {
+                        // For all other waypoints, just drive there sequentially.
+                        choreoAuto.thenAction(driveToNextWaypoint);
+                    }
                 }
             }
         } else {
-            Pose2d startPose = new Pose2d(3.22, 4.09, Rotation2d.fromDegrees(0));
-            Pose2d waypoint2 = new Pose2d(2.31, 4.93, Rotation2d.fromDegrees(-90));
-            Pose2d waypoint3 = new Pose2d(2.27, 3.06, Rotation2d.fromDegrees(0));
+            // Pose2d startPose = new Pose2d(3.22, 4.09, Rotation2d.fromDegrees(0));
+            // Pose2d waypoint2 = new Pose2d(2.31, 4.93, Rotation2d.fromDegrees(-90));
+            // Pose2d waypoint3 = new Pose2d(2.27, 3.06, Rotation2d.fromDegrees(0));
 
-            choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(startPose)))
-                    .thenAction(PathManager.driveToPoseFallback(() -> waypoint2))
-                    .thenAction(PathManager.driveToPoseFallback(() -> waypoint3));
+            // choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(startPose)))
+            //         .thenAction(PathManager.driveToPoseFallback(() -> waypoint2))
+            //         .thenAction(PathManager.driveToPoseFallback(() -> waypoint3));
             Logger.recordOutput("Auto/ChoreoExample/Fallback", true);
         }
 
         choreoAuto.buildAndRegister();
 
+        Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
     }
 
