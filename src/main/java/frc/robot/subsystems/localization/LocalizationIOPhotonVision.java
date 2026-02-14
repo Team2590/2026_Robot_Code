@@ -1,16 +1,3 @@
-// Copyright 2021-2025 FRC 6328
-// http://github.com/Mechanical-Advantage
-//
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// version 3 as published by the Free Software Foundation or
-// available in the root directory of this project.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-
 package frc.robot.subsystems.localization;
 
 import static frc.robot.subsystems.localization.LocalizationConstants.*;
@@ -117,19 +104,10 @@ public class LocalizationIOPhotonVision implements LocalizationIO {
                       Math.hypot(
                           Math.hypot(camTransform3d.getX(), camTransform3d.getY()),
                           camTransform3d.getZ());
-                  // try{
                   if ((distance >= LocalizationConstants.DISTANCE_THRESHOLD)) {
-                    // System.out.println(distance);
-                    // System.out.println(targets.get(i));
                     result.targets.remove(i);
                     i--;
-                    //   }
-                    // } catch (Exception e){
-                    //   e.printStackTrace();
-                    //   continue;
                   }
-
-                  // System.out.println(result.targets);
                 }
 
                 if (result.hasTargets()) {

@@ -36,8 +36,6 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
   );
 
-  // private final Transform2d robotToQuest =
-  //     new Transform2d(Units.inchesToMeters(0), Units.inchesToMeters(0), Rotation2d.fromDegrees(0));
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -149,7 +147,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     return ((RobotController.getFPGATime() - questBatteryPercent.getLastChange()) / 1000.0) < 30.0;
   }
 
-  /*
+  /**
    * Gets the battery percent of the Quest.
    *
    * @return battery percent of the Quest
