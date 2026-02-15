@@ -137,7 +137,7 @@ public class RobotState extends SubsystemBase {
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         fuelDetection = new FuelDetection(
             new FuelDetectionIOPhotonVision(
-                new String[]{"HD_Pro_Webcam_C920"},
+                new String[]{"HD_Pro_Webcam_C920 (1)"},
                 new Transform3d[]{new Transform3d(Units.inchesToMeters(0), Units.inchesToMeters(-12), Units.inchesToMeters(18), new Rotation3d(0, Units.degreesToRadians(24), -Math.PI/2))}
             )
         );

@@ -4,6 +4,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.util.Units;
 import frc.robot.RobotState;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -95,7 +97,13 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
           if (result.hasTargets()) {
             for (PhotonTrackedTarget target : result.getTargets()) {
               // Calculate the field-relative pose of the target
-              Transform3d cameraToTarget = target.getBestCameraToTarget();
+              double yawRad = Units.degreesToRadians(-target.getYaw());
+              double pitchRad = Units.degreesToRadians(-target.getPitch());
+              double dz = robotToCamera.getZ()-Units.inchesToMeters(2.45);
+              double xForward = dz / Math.tan(pitchRad);
+              double x = xForward * Math.cos(yawRad);
+              double y = xForward * Math.sin(yawRad);
+              Transform3d cameraToTarget = new Transform3d(new Translation3d(x,y,dz), new Rotation3d());
               Pose3d fieldToTarget = robotPose.plus(robotToCamera).plus(cameraToTarget);
               newSeenPoses.add(fieldToTarget);
             }
