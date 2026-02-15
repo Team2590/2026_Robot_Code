@@ -26,11 +26,11 @@ public class Intake extends SubsystemBase {
   }
 
   public Command runIntake0Voltage(double voltage) {
-    return runOnce(() -> intakeIO0.setVoltage(voltage));
+    return run(() -> intakeIO0.setVoltage(voltage));
   }
 
   public Command runIntake1Voltage(double voltage) {
-    return runOnce(() -> intakeIO1.setVoltage(voltage));
+    return run(() -> intakeIO1.setVoltage(voltage));
   }
 
   public IntakeIO getIO0() {
