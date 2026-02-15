@@ -17,9 +17,7 @@ import java.util.*;
  * Configuration and path registry for the autonomous system.
  * 
  * <p>
- * Loads all Choreo paths at robot startup and provides lookup by name
- * or by nearest starting pose. Contains timing constants for the autonomous
- * period.
+ * Loads all Choreo paths at robot startup and provides lookup by name.
  * 
  * <p>
  * This implementation loads trajectory data directly from Choreo .traj JSON
@@ -28,19 +26,9 @@ import java.util.*;
  * 
  * <p>
  * <b>Usage:</b> Call {@link #loadAllPaths()} once during robot initialization,
- * then use {@link #getPath(String)} or {@link #findNearestPath(Pose2d, Pose2d)}
- * during autonomous.
+ * then use {@link #getPath(String)}.
  */
 public final class AutoConfig {
-
-    public static final double AUTO_DURATION_SECONDS = 20.0;
-
-    public static final double CLIMB_TRANSITION_TIME = 3.5;
-
-    public static final double CLIMB_SAFETY_MARGIN = 0.5;
-    public static final double SAFETY_MARGIN_SECONDS = 1.0;
-
-    public static final double MIN_TIME_FOR_DYNAMIC_PATH = 2.0;
 
     /** Map of path names to loaded trajectories. */
     private static final Map<String, ChoreoTrajectory> pathRegistry = new HashMap<>();
@@ -53,9 +41,6 @@ public final class AutoConfig {
 
     /** Field width in meters. */
     public static final double FIELD_WIDTH = 8.21;
-
-    /** Maximum distance (meters) to consider a path's start pose as "reachable". */
-    public static final double MAX_PATH_START_DISTANCE = 0.5;
 
     private AutoConfig() {
         // Prevent instantiation
@@ -354,57 +339,6 @@ public final class AutoConfig {
         }
 
         return Optional.of(trajectory);
-    }
-
-    /**
-     * Finds the best path to reach a target pose from the current robot pose.
-     */
-    public static Optional<String> findNearestPath(Pose2d currentPose, Pose2d targetPose) {
-        if (!pathsLoaded || pathRegistry.isEmpty()) {
-            return Optional.empty();
-        }
-
-        String bestPath = null;
-        double bestScore = Double.MAX_VALUE;
-
-        Pose2d searchPose = maybeFlipPose(currentPose);
-        Pose2d searchTarget = maybeFlipPose(targetPose);
-
-        for (Map.Entry<String, ChoreoTrajectory> entry : pathRegistry.entrySet()) {
-            String pathName = entry.getKey();
-            ChoreoTrajectory trajectory = entry.getValue();
-
-            Optional<TrajectorySample> initialSample = trajectory.getInitialSample();
-            Optional<TrajectorySample> finalSample = trajectory.getFinalSample();
-
-            if (initialSample.isEmpty() || finalSample.isEmpty()) {
-                continue;
-            }
-
-            Pose2d pathStart = initialSample.get().getPose();
-            Pose2d pathEnd = finalSample.get().getPose();
-
-            double startDistance = searchPose.getTranslation().getDistance(pathStart.getTranslation());
-
-            if (startDistance > MAX_PATH_START_DISTANCE) {
-                continue;
-            }
-
-            double endDistance = pathEnd.getTranslation().getDistance(searchTarget.getTranslation());
-            double score = startDistance * 2.0 + endDistance;
-
-            if (score < bestScore) {
-                bestScore = score;
-                bestPath = pathName;
-            }
-        }
-
-        if (bestPath != null) {
-            Logger.recordOutput("Auto/PathLookup/Found", bestPath);
-            Logger.recordOutput("Auto/PathLookup/Score", bestScore);
-        }
-
-        return Optional.ofNullable(bestPath);
     }
 
     /**

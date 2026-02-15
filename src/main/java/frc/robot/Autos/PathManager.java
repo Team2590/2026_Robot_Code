@@ -114,14 +114,14 @@ public final class PathManager {
                     .withName("Pathfind_" + formatPose(flippedTarget));
         } else {
             Logger.recordOutput("PathManager/Mode", "Fallback PID");
-            return driveToPoseFallback(() -> flippedTarget)
+            return driveToPoseFallback(flippedTarget) // Changed to directly pass Pose2d
                     .beforeStarting(() -> Logger.recordOutput("PathManager/Active", true))
                     .finallyDo(() -> Logger.recordOutput("PathManager/Active", false))
                     .withName("DriveTo_" + formatPose(flippedTarget));
         }
     }
 
-    public static Command driveToPoseFallback(Supplier<Pose2d> targetSupplier) {
+    public static Command driveToPoseFallback(Pose2d targetPose) { // Changed signature
         ProfiledPIDController xController = new ProfiledPIDController(
                 5.0, 0, 0, new TrapezoidProfile.Constraints(4.0, 3.0));
         ProfiledPIDController yController = new ProfiledPIDController(
@@ -132,7 +132,7 @@ public final class PathManager {
 
         return Commands.run(() -> {
             Pose2d currentPose = RobotState.getDrive().getPose();
-            Pose2d targetPose = targetSupplier.get();
+            // Pose2d targetPose = targetSupplier.get(); // Removed dynamic access
 
             double xSpeed = xController.calculate(currentPose.getX(), targetPose.getX());
             double ySpeed = yController.calculate(currentPose.getY(), targetPose.getY());
@@ -154,7 +154,7 @@ public final class PathManager {
                 })
                 .until(() -> {
                     Pose2d currentPose = RobotState.getDrive().getPose();
-                    Pose2d targetPose = targetSupplier.get();
+                    // Pose2d targetPose = targetSupplier.get(); // Removed dynamic access
                     double positionError = currentPose.getTranslation().getDistance(targetPose.getTranslation());
                     double rotationError = Math.abs(
                             currentPose.getRotation().minus(targetPose.getRotation()).getRadians());
@@ -195,6 +195,12 @@ public final class PathManager {
         return pathfindToPose(NEUTRAL_CENTER, 0.0, STANDARD_CONSTRAINTS);
     }
 
+    // New method for pathfinding to Neutral Center with a direct name, since "NeutralZone" is too generic
+    public static Command pathfindToNeutralCenter() {
+        Logger.recordOutput("PathManager/Destination", "NeutralCenter");
+        return pathfindToPose(NEUTRAL_CENTER, 0.0, STANDARD_CONSTRAINTS);
+    }
+
     /**
      * Creates a command to drive to the left side of the Neutral Zone.
      */
@@ -229,15 +235,6 @@ public final class PathManager {
      */
     public static boolean isRedAlliance() {
         return DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
-    }
-
-    /**
-     * Estimates travel time between two poses.
-     */
-    public static double estimateTravelTime(Pose2d from, Pose2d to) {
-        double distance = from.getTranslation().getDistance(to.getTranslation());
-        double avgVelocity = 4.0 * 0.6;
-        return distance / avgVelocity + 0.5;
     }
 
     /**
