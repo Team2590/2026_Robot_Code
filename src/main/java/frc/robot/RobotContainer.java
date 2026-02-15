@@ -8,7 +8,6 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.Subsystem;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.CommandFactories.DriveFactory;
 import lombok.Getter;
@@ -35,8 +34,8 @@ public class RobotContainer {
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
         RobotState.getSpindexer().disable()));
-    leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
-        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE), RobotState.getSpindexer().enable()));
+    leftJoystick.button(2).onTrue(
+        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
   }
 
   public Command getAutonomousCommand() {

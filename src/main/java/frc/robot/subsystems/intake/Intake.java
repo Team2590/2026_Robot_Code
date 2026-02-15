@@ -11,8 +11,6 @@ public class Intake extends SubsystemBase {
   public IntakeIO intakeIO1;
   private IntakeIOInputsAutoLogged inputs0 = new IntakeIOInputsAutoLogged();
   private IntakeIOInputsAutoLogged inputs1 = new IntakeIOInputsAutoLogged();
-  private boolean disabled0 = true;
-  private boolean disabled1 = true;
 
   public Intake(IntakeIO intakeIO0, IntakeIO intakeIO1) {
     this.intakeIO0 = intakeIO0;
@@ -28,16 +26,10 @@ public class Intake extends SubsystemBase {
   }
 
   public Command runIntake0Voltage(double voltage) {
-    if (disabled0)
-      return Commands.none();
-
     return runOnce(() -> intakeIO0.setVoltage(voltage));
   }
 
   public Command runIntake1Voltage(double voltage) {
-    if (disabled1)
-      return Commands.none();
-
     return runOnce(() -> intakeIO1.setVoltage(voltage));
   }
 
