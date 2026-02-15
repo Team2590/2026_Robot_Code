@@ -32,10 +32,12 @@ public class RobotContainer {
                 RobotState.getDrive())
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    leftJoystick.button(2).whileTrue(
+    rightJoystick.button(2).whileTrue(
         Commands.parallel(
             RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
             RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    leftJoystick.button(2).whileTrue(
+        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
   }
 
   public Command getAutonomousCommand() {
