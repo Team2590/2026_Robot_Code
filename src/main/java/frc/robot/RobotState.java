@@ -170,8 +170,8 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         break;
       case SIM:
-        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 0.001),
+            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 0.001));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
         drive = new Drive(
