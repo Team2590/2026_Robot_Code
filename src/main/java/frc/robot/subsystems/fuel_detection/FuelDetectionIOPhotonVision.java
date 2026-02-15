@@ -82,12 +82,14 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
     public void run() {
       while (!Thread.interrupted()) {
         try {
+          // Get robot's 2D pose
+          Pose2d robotPose2d = RobotState.getDrive().getPose();
+          // Convert to 3D pose, assuming robot is flat on the ground
           Pose3d robotPose = new Pose3d(
-            RobotState.getDrive().getPose().getX(),
-            RobotState.getDrive().getPose().getY(),
-            0,
-            new Rotation3d(RobotState.getDrive().getPose().getRotation())
-          );
+              robotPose2d.getX(),
+              robotPose2d.getY(),
+              0.0,
+              new Rotation3d(0.0, 0.0, robotPose2d.getRotation().getRadians()));
           PhotonPipelineResult result = fuelCam.getLatestResult();
 
           // Process results and prepare new data
@@ -96,14 +98,34 @@ public class FuelDetectionIOPhotonVision implements FuelDetectionIO {
 
           if (result.hasTargets()) {
             for (PhotonTrackedTarget target : result.getTargets()) {
-              // Calculate the field-relative pose of the target
+              // --- Manual Trigonometric Pose Calculation ---
+
+              // Get yaw and pitch from target, converting to WPILib's coordinate system (CCW+ for yaw)
               double yawRad = Units.degreesToRadians(-target.getYaw());
-              double pitchRad = Units.degreesToRadians(-target.getPitch());
-              double dz = robotToCamera.getZ()-Units.inchesToMeters(2.45);
-              double xForward = dz / Math.tan(pitchRad);
-              double x = xForward * Math.cos(yawRad);
-              double y = xForward * Math.sin(yawRad);
-              Transform3d cameraToTarget = new Transform3d(new Translation3d(x,y,dz), new Rotation3d());
+              // Use pitch as positive-down for tan() calculation
+              double pitchRad = Units.degreesToRadians(target.getPitch());
+
+              // Calculate camera's absolute height on the field
+              double cameraHeight = robotPose.plus(robotToCamera).getZ();
+
+              // Calculate vertical distance from camera to target
+              // Assumes a fixed, known height for the fuel on the field
+              final double FUEL_TARGET_HEIGHT_METERS = Units.inchesToMeters(2.45);
+              double deltaZ = cameraHeight - FUEL_TARGET_HEIGHT_METERS;
+
+              // Calculate horizontal distance to the target
+              double groundDist = deltaZ / Math.tan(pitchRad);
+
+              // Decompose horizontal distance into x and y in the camera's frame
+              // +x is forward, +y is left
+              double x = groundDist * Math.cos(yawRad);
+              double y = groundDist * Math.sin(yawRad);
+
+              // Create the transform from the camera to the target
+              // The z component is negative because the target is below the camera
+              Transform3d cameraToTarget = new Transform3d(new Translation3d(x, y, -deltaZ), new Rotation3d());
+              
+              // Calculate the final field-relative pose of the target
               Pose3d fieldToTarget = robotPose.plus(robotToCamera).plus(cameraToTarget);
               newSeenPoses.add(fieldToTarget);
             }
