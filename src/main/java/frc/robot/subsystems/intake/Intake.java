@@ -56,28 +56,4 @@ public class Intake extends SubsystemBase {
   public double getVoltage1() {
     return inputs1.appliedVoltage;
   }
-
-  public Command enable0() {
-    return runOnce(() -> disabled0 = false);
-  }
-
-  public Command enable1() {
-    return runOnce(() -> disabled1 = false);
-  }
-
-  public Command disable0() {
-    return runOnce(() -> disabled0 = true);
-  }
-
-  public Command disable1() {
-    return runOnce(() -> disabled1 = true);
-  }
-
-  public boolean isDisabled0() {
-    return disabled0;
-  }
-
-  public boolean isDisabled1() {
-    return disabled1;
-  }
 }
