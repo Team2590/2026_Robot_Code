@@ -124,11 +124,13 @@ public final class AutoConfig {
     public static class ChoreoTrajectory {
         private final String name;
         private final List<TrajectorySample> samples;
+        private final List<Double> waypointTimes;
         private final double totalTime;
 
-        public ChoreoTrajectory(String name, List<TrajectorySample> samples) {
+        public ChoreoTrajectory(String name, List<TrajectorySample> samples, List<Double> waypointTimes) {
             this.name = name;
             this.samples = samples;
+            this.waypointTimes = waypointTimes;
             this.totalTime = samples.isEmpty() ? 0 : samples.get(samples.size() - 1).timestamp;
         }
 
@@ -142,6 +144,10 @@ public final class AutoConfig {
 
         public List<TrajectorySample> getSamples() {
             return samples;
+        }
+
+        public List<Double> getWaypointTimes() {
+            return waypointTimes;
         }
 
         public Optional<TrajectorySample> getInitialSample() {
@@ -313,7 +319,15 @@ public final class AutoConfig {
                 sampleList.add(new TrajectorySample(timestamp, x, y, heading, vx, vy, omega));
             }
 
-            return new ChoreoTrajectory(name, sampleList);
+            List<Double> waypointTimes = new ArrayList<>();
+            JsonNode waypointTimesNode = trajectory.get("waypoints");
+            if (waypointTimesNode != null && waypointTimesNode.isArray()) {
+                for (JsonNode wpTime : waypointTimesNode) {
+                    waypointTimes.add(wpTime.asDouble());
+                }
+            }
+
+            return new ChoreoTrajectory(name, sampleList, waypointTimes);
 
         } catch (IOException e) {
             Logger.recordOutput("Auto/PathLoader/Error/" + name, "Failed to parse: " + e.getMessage());
@@ -336,6 +350,7 @@ public final class AutoConfig {
         }
 
         List<TrajectorySample> samples = new ArrayList<>();
+        List<Double> waypointTimes = new ArrayList<>();
         double time = 0;
         double timePerWaypoint = 1.0; // Estimate 1 second between waypoints
 
@@ -349,10 +364,11 @@ public final class AutoConfig {
             double heading = headingNode.has("val") ? headingNode.get("val").asDouble() : headingNode.asDouble();
 
             samples.add(new TrajectorySample(time, x, y, heading, 0, 0, 0));
+            waypointTimes.add(time);
             time += timePerWaypoint;
         }
 
-        return new ChoreoTrajectory(name, samples);
+        return new ChoreoTrajectory(name, samples, waypointTimes);
     }
 
     /**
@@ -494,7 +510,7 @@ public final class AutoConfig {
             return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
-            return Optional.empty();
+            return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, List.of());
         }
     }
 
@@ -546,7 +562,63 @@ public final class AutoConfig {
             return Optional.of(auto);
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
+            return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, timedActions);
+        }
+    }
+
+    private static Optional<Command> buildChoreoAutoWithTimedActionsFromSamples(
+            String trajectoryName,
+            List<TimedAction> timedActions) {
+        Optional<ChoreoTrajectory> trajectoryOpt = getPath(trajectoryName);
+        if (trajectoryOpt.isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/PathNotFound/" + trajectoryName, true);
             return Optional.empty();
         }
+
+        ChoreoTrajectory trajectory = trajectoryOpt.get();
+        List<TrajectorySample> samples = trajectory.getSamples();
+        if (samples.isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+            return Optional.empty();
+        }
+
+        Pose2d startPose = shouldMirrorPaths()
+                ? samples.get(0).mirror().getPose()
+                : samples.get(0).getPose();
+
+        Command reset = Commands.runOnce(
+                () -> RobotState.getDrive().setPose(startPose),
+                RobotState.getDrive());
+
+        Command follow = new AutoExecutor().followPath(trajectoryName);
+
+        if (timedActions == null || timedActions.isEmpty()) {
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+        }
+
+        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
+
+        List<Command> actionSteps = new ArrayList<>();
+        double lastTime = 0.0;
+        for (TimedAction action : timedActions) {
+            double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
+            double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
+            if (waitTime > 0.0) {
+                actionSteps.add(Commands.waitSeconds(waitTime));
+            }
+            if (runTime > 0.0) {
+                actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
+            } else {
+                actionSteps.add(action.command);
+            }
+            lastTime = Math.max(lastTime, action.endTimeSec);
+        }
+
+        Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+        Command auto = Commands.sequence(
+                reset,
+                Commands.deadline(follow, actionsSequence))
+                .withName("FollowChoreo_" + trajectoryName);
+        return Optional.of(auto);
     }
 }

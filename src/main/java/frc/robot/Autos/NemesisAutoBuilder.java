@@ -159,13 +159,19 @@ public class NemesisAutoBuilder {
         Optional<AutoConfig.ChoreoTrajectory> choreoPathTest = AutoConfig.getPath("NewPath");
         Optional<Command> choreoNewPath = Optional.empty();
         if (choreoPathTest.isPresent()) {
-            List<AutoConfig.TrajectorySample> samples = choreoPathTest.get().getSamples();
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathTest.get();
+            List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/NewPath/SamplesSize", samples.size());
             if (samples.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
                 int i = 2;
-                double startTime = samples.get(i - 1).timestamp;
-                double endTime = samples.get(i).timestamp;
+                double startTime = (waypointTimes.size() > i - 1)
+                        ? waypointTimes.get(i - 1)
+                        : samples.get(i - 1).timestamp;
+                double endTime = (waypointTimes.size() > i)
+                        ? waypointTimes.get(i)
+                        : samples.get(i).timestamp;
                 Command runIntakeCommand = Commands.run(
                         () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
                         RobotState.getIntake());
@@ -188,20 +194,30 @@ public class NemesisAutoBuilder {
         Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrench");
         Optional<Command> choreoStartATrench = Optional.empty();
         if (choreoPathStartATrench.isPresent()) {
-            List<AutoConfig.TrajectorySample> samples = choreoPathStartATrench.get().getSamples();
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrench.get();
+            List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 int i1 = 1;
-                double t1Start = samples.get(i1 - 1).timestamp;
-                double t1End = samples.get(i1).timestamp;
+                double t1Start = (waypointTimes.size() > i1 - 1)
+                        ? waypointTimes.get(i1 - 1)
+                        : samples.get(i1 - 1).timestamp;
+                double t1End = (waypointTimes.size() > i1)
+                        ? waypointTimes.get(i1)
+                        : samples.get(i1).timestamp;
                 Command aimAndShoot1 = new Aim();
                 timedActions.add(new AutoConfig.TimedAction(t1Start, t1End, aimAndShoot1));
 
                 int i3 = 3;
-                double t3Start = samples.get(i3 - 1).timestamp;
-                double t3End = samples.get(i3).timestamp;
+                double t3Start = (waypointTimes.size() > i3 - 1)
+                        ? waypointTimes.get(i3 - 1)
+                        : samples.get(i3 - 1).timestamp;
+                double t3End = (waypointTimes.size() > i3)
+                        ? waypointTimes.get(i3)
+                        : samples.get(i3).timestamp;
                 Command dropIntake = Commands.run(
                         () -> RobotState.getIntakeArm().setPosition0(
                                 SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
@@ -209,8 +225,12 @@ public class NemesisAutoBuilder {
                 timedActions.add(new AutoConfig.TimedAction(t3Start, t3End, dropIntake));
 
                 int i4 = 4;
-                double t4Start = samples.get(i4 - 1).timestamp;
-                double t4End = samples.get(i4).timestamp;
+                double t4Start = (waypointTimes.size() > i4 - 1)
+                        ? waypointTimes.get(i4 - 1)
+                        : samples.get(i4 - 1).timestamp;
+                double t4End = (waypointTimes.size() > i4)
+                        ? waypointTimes.get(i4)
+                        : samples.get(i4).timestamp;
                 Command dropAndRunIntake = new ParallelCommandGroup(
                         Commands.run(
                                 () -> RobotState.getIntakeArm().setPosition0(
@@ -223,8 +243,12 @@ public class NemesisAutoBuilder {
                 timedActions.add(new AutoConfig.TimedAction(t4Start, t4End, dropAndRunIntake));
 
                 int i5 = 5;
-                double t5Start = samples.get(i5 - 1).timestamp;
-                double t5End = samples.get(i5).timestamp;
+                double t5Start = (waypointTimes.size() > i5 - 1)
+                        ? waypointTimes.get(i5 - 1)
+                        : samples.get(i5 - 1).timestamp;
+                double t5End = (waypointTimes.size() > i5)
+                        ? waypointTimes.get(i5)
+                        : samples.get(i5).timestamp;
                 Command raiseIntake = Commands.run(
                         () -> RobotState.getIntakeArm().setPosition0(
                                 SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
@@ -232,8 +256,12 @@ public class NemesisAutoBuilder {
                 timedActions.add(new AutoConfig.TimedAction(t5Start, t5End, raiseIntake));
 
                 int i7 = 7;
-                double t7Start = samples.get(i7 - 1).timestamp;
-                double t7End = samples.get(i7).timestamp;
+                double t7Start = (waypointTimes.size() > i7 - 1)
+                        ? waypointTimes.get(i7 - 1)
+                        : samples.get(i7 - 1).timestamp;
+                double t7End = (waypointTimes.size() > i7)
+                        ? waypointTimes.get(i7)
+                        : samples.get(i7).timestamp;
                 Command aimAndShoot7 = new Aim();
                 timedActions.add(new AutoConfig.TimedAction(t7Start, t7End, aimAndShoot7));
 

@@ -38,7 +38,7 @@ public class IntakeArm extends SubsystemBase {
   }
 
   public void setPosition1(double positionDegrees) {
-    intakeArmIO0.setPosition(positionDegrees);
+    intakeArmIO1.setPosition(positionDegrees);
   }
 
   public double getPosition0() {
