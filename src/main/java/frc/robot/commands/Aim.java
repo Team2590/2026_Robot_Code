@@ -13,7 +13,7 @@ public class Aim extends Command {
 
     @Override
     public void execute() {
-        RobotState.getTurret().setPosition(outputs.turretPositionDegrees);
+        RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
         RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
         RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
     }
