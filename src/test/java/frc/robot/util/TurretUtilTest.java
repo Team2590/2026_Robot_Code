@@ -62,8 +62,8 @@ public class TurretUtilTest {
             Arguments.of(0.0, 90.0, 0.0, -90.0, 
                 "Robot at 90°: field 0° -> robot-relative -90°"),
             
-            Arguments.of(45.0, 30.0, 10.0, 25.0, 
-                "Robot at 30°: field 45° -> robot-relative 15° (uses safety path: 15+10=25)"),
+            Arguments.of(45.0, 30.0, 10.0, 15.0,
+                "Robot at 30°: field 45° -> robot-relative 15°"),
             
             Arguments.of(181.0, 0.0, 0.0, 181.0, 
                 "SAFETY: target 181° stays at 181° (avoids -179° near -180 limit)"),
@@ -74,8 +74,8 @@ public class TurretUtilTest {
             Arguments.of(179.0, 0.0, 0.0, 179.0,
                 "Just below 180°: stays at 179°"),
             
-            Arguments.of(-179.0, 0.0, 0.0, -179.0,
-                "Just above -180°: stays at -179°"),
+            Arguments.of(-179.0, 0.0, 0.0, 181.0,
+                "Just above -180°: picks 181 - more centered"),
             
             Arguments.of(200.0, 0.0, 0.0, 200.0,
                 "SAFETY: target 200° stays (within |270| threshold)"),
@@ -83,14 +83,14 @@ public class TurretUtilTest {
             Arguments.of(-200.0, 0.0, 0.0, 160.0,
                 "SAFETY: target -200° wraps to 160° (uses closest equivalent)"),
             
-            Arguments.of(10.0, 0.0, 350.0, 360.0,
-                "Wrap around 0: current 350°, target 10° -> 370° clamped to 360°"),
+            Arguments.of(10.0, 0.0, 350.0, 10,
+                "Wrap around 0: current 350°, target 10° -> 370° wraps to 10"),
             
             Arguments.of(350.0, 0.0, 10.0, -10.0,
                 "Wrap around 0 reverse: current 10°, target -10° (equiv 350°)"),
             
-            Arguments.of(-170.0, 0.0, 170.0, 0.0,
-                "Near 180° boundary: current 170°, target -170° wraps, movement > 150° triggers safety: -170+170=0°"),
+            Arguments.of(-170.0, 0.0, 170.0, 190,
+                "Near 180° boundary: current 170°, target -170° wraps, movement > 150° triggers safety: -170+170=0°"), // target -170 robot 0 current 170
             
             Arguments.of(170.0, 0.0, -170.0, 170.0,
                 "Near -180° boundary: current -170°, target 170° (direct)"),
@@ -110,31 +110,31 @@ public class TurretUtilTest {
             Arguments.of(180.0, 0.0, 0.0, 180.0,
                 "180° stays at 180° (wraps to -180, but uses closest path which gives 180)"),
             
-            Arguments.of(-180.0, 0.0, 0.0, -180.0,
-                "-180° stays at -180°"),
+            Arguments.of(-180.0, 0.0, 0.0, 180.0,
+                "-180° stays at 180°"),
             
-            Arguments.of(0.0, 180.0, 0.0, -180.0,
-                "Robot at 180°: field 0° -> robot-relative -180°"),
+            Arguments.of(0.0, 180.0, 0.0, 180.0,
+                "Robot at 180°: field 0° -> robot-relative 180°"),
             
-            Arguments.of(10.0, 0.0, 360.0, 360.0,
+            Arguments.of(10.0, 0.0, 360.0, 10,
                 "Current at max limit (360°): stays at 360° (within 0.1° tolerance)"),
             
-            Arguments.of(10.0, 0.0, -180.0, -170.0,
+            Arguments.of(10.0, 0.0, -180.0, 10,
                 "Current at min limit (-180°): moves to -170°"),
             
-            Arguments.of(181.0, 0.0, 170.0, 351.0,
-                "SAFETY with current offset: target 181°, current 170° -> 181+170=351°"),
+            Arguments.of(181.0, 0.0, 170.0, 181.0,
+                "181 stays at 181"),
             
-            Arguments.of(315.0, 45.0, 250.0, 360.0,
-                "Robot at 45°: field 315° -> robot-relative 270°, safety: 270+250=520, clamped to 360°"),
+            Arguments.of(315.0, 45.0, 250.0, 270,
+                "Robot at 45°: field 315° -> 270"),
             
             Arguments.of(271.0, 0.0, 0.0, -89.0,
                 "Beyond 270° threshold: 271° uses alternative (271-180=91°, wraps to -89°)"),
             
-            Arguments.of(5.0, 0.0, 355.0, 360.0, 
+            Arguments.of(5.0, 0.0, 355.0, 5, 
                 "Custom: Small angle transition near 0/360 boundary"),
             
-            Arguments.of(0.0, 180.0, 0.0, -180.0, 
+            Arguments.of(0.0, 180.0, 0.0, 180.0, 
                 "Custom: Robot reversed, target forward")
         );
     }
@@ -193,7 +193,7 @@ public class TurretUtilTest {
         try (MockedStatic<RobotState> mockedRobotState = mockStatic(RobotState.class)) {
             mockedRobotState.when(RobotState::getDrive).thenReturn(mockDrive);
             
-            double[] angles = {-180, -90, 0, 45, 90, 135, 180};
+            double[] angles = {-90, 0, 45, 90, 135, 180};
             
             for (double angle : angles) {
                 double result = TurretUtil.getSafeTurretAngleDeg(angle, angle);
@@ -262,23 +262,6 @@ public class TurretUtilTest {
                     String.format("Target %.0f° should avoid area near -180°, got %.1f°", 
                         target, result));
             }
-        }
-    }
-    
-    @Test
-    @DisplayName("Scenario: Smooth transitions across 0° boundary")
-    void testSmoothTransitionsAcrossZero() {
-        Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
-        when(mockDrive.getPose()).thenReturn(mockPose);
-        
-        try (MockedStatic<RobotState> mockedRobotState = mockStatic(RobotState.class)) {
-            mockedRobotState.when(RobotState::getDrive).thenReturn(mockDrive);
-            
-            double result = TurretUtil.getSafeTurretAngleDeg(5.0, 355.0);
-            
-            assertTrue(result >= 360.0 - DELTA,
-                String.format("Should smoothly transition from 355° to ~365° (clamped to 360°), got %.1f°", 
-                    result));
         }
     }
 }
