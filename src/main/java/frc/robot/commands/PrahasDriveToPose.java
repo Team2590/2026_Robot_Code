@@ -7,7 +7,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AlignmentLogger;
 import java.util.function.Supplier;
@@ -27,27 +27,27 @@ public class PrahasDriveToPose extends Command {
         this.targetPoseSupplier = targetPoseSupplier;
 
         var constraints = new TrapezoidProfile.Constraints(
-                Constants.DriveToPoseStraight.maxVelocityMPS,
-                Constants.DriveToPoseStraight.maxVelocityMPS * 3.0);
+                SubsystemConstants.DriveToPoseStraight.maxVelocityMPS,
+                SubsystemConstants.DriveToPoseStraight.maxVelocityMPS * 3.0);
 
         var thetaConstraints = new TrapezoidProfile.Constraints(
-                Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
-                Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 3.0);
+                SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
+                SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 3.0);
 
         this.xController = new ProfiledPIDController(
-                Constants.DriveToPoseStraight.XController.kP, 0, Constants.DriveToPoseStraight.XController.kD,
+                SubsystemConstants.DriveToPoseStraight.XController.kP, 0, SubsystemConstants.DriveToPoseStraight.XController.kD,
                 constraints);
         this.yController = new ProfiledPIDController(
-                Constants.DriveToPoseStraight.YController.kP, 0, Constants.DriveToPoseStraight.YController.kD,
+                SubsystemConstants.DriveToPoseStraight.YController.kP, 0, SubsystemConstants.DriveToPoseStraight.YController.kD,
                 constraints);
         this.thetaController = new ProfiledPIDController(
-                Constants.DriveToPoseStraight.ThetaController.kP, 0, Constants.DriveToPoseStraight.ThetaController.kD,
+                SubsystemConstants.DriveToPoseStraight.ThetaController.kP, 0, SubsystemConstants.DriveToPoseStraight.ThetaController.kD,
                 thetaConstraints);
 
         this.thetaController.enableContinuousInput(-Math.PI, Math.PI);
-        this.xController.setTolerance(Constants.DriveToPoseStraight.XController.tolerance);
-        this.yController.setTolerance(Constants.DriveToPoseStraight.YController.tolerance);
-        this.thetaController.setTolerance(Constants.DriveToPoseStraight.ThetaController.tolerance);
+        this.xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
+        this.yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
+        this.thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
 
         addRequirements(drive);
     }
@@ -85,10 +85,10 @@ public class PrahasDriveToPose extends Command {
                     currentPathfindingCommand.end(true);
 
                 PathConstraints pathConstraints = new PathConstraints(
-                        Constants.DriveToPoseStraight.maxVelocityMPS,
-                        Constants.DriveToPoseStraight.maxVelocityMPS * 1.5,
-                        Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
-                        Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 1.5);
+                        SubsystemConstants.DriveToPoseStraight.maxVelocityMPS,
+                        SubsystemConstants.DriveToPoseStraight.maxVelocityMPS * 1.5,
+                        SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
+                        SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 1.5);
 
                 currentPathfindingCommand = AutoBuilder.pathfindToPose(targetPose, pathConstraints, 0.0);
                 currentPathfindingCommand.initialize();

@@ -3,7 +3,7 @@ package frc.robot.util;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.util.Units;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import org.littletonrobotics.junction.Logger;
 
 public class AlignmentLogger {
@@ -18,9 +18,9 @@ public class AlignmentLogger {
         MathUtil.angleModulus(
             targetPose.getRotation().getRadians() - currentPose.getRotation().getRadians());
 
-    double xTolerance = Constants.DriveToPoseStraight.XController.tolerance;
-    double yTolerance = Constants.DriveToPoseStraight.YController.tolerance;
-    double rotationTolerance = Constants.DriveToPoseStraight.ThetaController.tolerance;
+    double xTolerance = SubsystemConstants.DriveToPoseStraight.XController.tolerance;
+    double yTolerance = SubsystemConstants.DriveToPoseStraight.YController.tolerance;
+    double rotationTolerance = SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance;
 
     boolean xAligned = Math.abs(xError) <= xTolerance;
     boolean yAligned = Math.abs(yError) <= yTolerance;

@@ -8,7 +8,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
-import frc.robot.Constants;
+import frc.robot.SubsystemConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AlignmentLogger;
 
@@ -27,19 +27,19 @@ public class NemesisDriveToPoseStraight extends Command {
     // Create PID controllers with appropriate gains
     this.xController =
         new PIDController(
-            Constants.DriveToPoseStraight.XController.kP,
+            SubsystemConstants.DriveToPoseStraight.XController.kP,
             0.0,
-            Constants.DriveToPoseStraight.XController.kD);
+            SubsystemConstants.DriveToPoseStraight.XController.kD);
     this.yController =
         new PIDController(
-            Constants.DriveToPoseStraight.YController.kP,
+            SubsystemConstants.DriveToPoseStraight.YController.kP,
             0.0,
-            Constants.DriveToPoseStraight.YController.kD);
+            SubsystemConstants.DriveToPoseStraight.YController.kD);
     this.thetaController =
         new PIDController(
-            Constants.DriveToPoseStraight.ThetaController.kP,
+            SubsystemConstants.DriveToPoseStraight.ThetaController.kP,
             0.0,
-            Constants.DriveToPoseStraight.ThetaController.kD);
+            SubsystemConstants.DriveToPoseStraight.ThetaController.kD);
 
     // Enable continuous input for rotation controller
     thetaController.enableContinuousInput(-Math.PI, Math.PI);
@@ -48,11 +48,11 @@ public class NemesisDriveToPoseStraight extends Command {
     if (RobotState.isAutonomous()) {
       xController.setTolerance(0.015);
       yController.setTolerance(0.015);
-      thetaController.setTolerance(Constants.DriveToPoseStraight.ThetaController.tolerance);
+      thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
     } else {
-      xController.setTolerance(Constants.DriveToPoseStraight.XController.tolerance);
-      yController.setTolerance(Constants.DriveToPoseStraight.YController.tolerance);
-      thetaController.setTolerance(Constants.DriveToPoseStraight.ThetaController.tolerance);
+      xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
+      yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
+      thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
     }
 
     addRequirements(drive);
@@ -65,15 +65,15 @@ public class NemesisDriveToPoseStraight extends Command {
     yController.reset();
     thetaController.reset();
 
-    xController.setPID(Drive.xControllerP.get(), 0, Constants.DriveToPoseStraight.XController.kD);
-    xController.setTolerance(Constants.DriveToPoseStraight.XController.tolerance);
+    xController.setPID(Drive.xControllerP.get(), 0, SubsystemConstants.DriveToPoseStraight.XController.kD);
+    xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
 
-    yController.setPID(Drive.yControllerP.get(), 0, Constants.DriveToPoseStraight.YController.kD);
-    yController.setTolerance(Constants.DriveToPoseStraight.YController.tolerance);
+    yController.setPID(Drive.yControllerP.get(), 0, SubsystemConstants.DriveToPoseStraight.YController.kD);
+    yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
 
     thetaController.setPID(
-        Drive.ThetaConstrollerP.get(), 0, Constants.DriveToPoseStraight.ThetaController.kD);
-    thetaController.setTolerance(Constants.DriveToPoseStraight.ThetaController.tolerance);
+        Drive.ThetaConstrollerP.get(), 0, SubsystemConstants.DriveToPoseStraight.ThetaController.kD);
+    thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
   }
 
   @Override
@@ -94,8 +94,8 @@ public class NemesisDriveToPoseStraight extends Command {
             currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
 
     // Limit speeds for fine adjustment
-    double maxLinearSpeed = Constants.DriveToPoseStraight.maxVelocityMPS; // m/s
-    double maxRotSpeed = Constants.DriveToPoseStraight.maxAngularVelocityRadPerSec; // rad/s
+    double maxLinearSpeed = SubsystemConstants.DriveToPoseStraight.maxVelocityMPS; // m/s
+    double maxRotSpeed = SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec; // rad/s
 
     xSpeed = MathUtil.clamp(xSpeed, -maxLinearSpeed, maxLinearSpeed);
     ySpeed = MathUtil.clamp(ySpeed, -maxLinearSpeed, maxLinearSpeed);

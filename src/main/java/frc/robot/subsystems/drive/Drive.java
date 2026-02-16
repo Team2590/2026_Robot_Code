@@ -30,6 +30,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.SubsystemConstants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.concurrent.locks.Lock;
@@ -69,12 +70,12 @@ public class Drive extends SubsystemBase {
   public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
   public static LoggedTunableNumber xControllerP = new LoggedTunableNumber(
-      "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.XController.kP);
+      "DriveToPoseStraight/xControllerP", SubsystemConstants.DriveToPoseStraight.XController.kP);
   public static LoggedTunableNumber yControllerP = new LoggedTunableNumber(
-      "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.YController.kP);
+      "DriveToPoseStraight/xControllerP", SubsystemConstants.DriveToPoseStraight.YController.kP);
   public static LoggedTunableNumber ThetaConstrollerP = new LoggedTunableNumber(
       "DriveToPoseStraight/thetaConstrollerP",
-      Constants.DriveToPoseStraight.ThetaController.kP);
+      SubsystemConstants.DriveToPoseStraight.ThetaController.kP);
 
   public Drive(
       GyroIO gyroIO,
