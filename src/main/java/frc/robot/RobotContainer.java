@@ -12,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.NemesisDriveToPoseStraight;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -39,6 +40,10 @@ public class RobotContainer {
         Commands.parallel(
             RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
             RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    rightJoystick.button(1)
+        .onTrue(
+            new NemesisDriveToPoseStraight(
+                RobotState.getDrive(), () -> new Pose2d(1.0, 0.0, new Rotation2d())));
     leftJoystick.button(2).whileTrue(
         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
     

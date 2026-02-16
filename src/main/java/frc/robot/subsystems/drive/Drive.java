@@ -1,5 +1,11 @@
 package frc.robot.subsystems.drive;
 
+import com.google.flatbuffers.Constants;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+
 import static edu.wpi.first.units.Units.*;
 
 import edu.wpi.first.hal.FRCNetComm.tInstances;
@@ -24,6 +30,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.SubsystemConstants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.concurrent.locks.Lock;
@@ -47,10 +54,10 @@ public class Drive extends SubsystemBase {
   private Rotation2d rawGyroRotation = new Rotation2d();
   private SwerveModulePosition[] lastModulePositions = // For delta tracking
       new SwerveModulePosition[] {
-          new SwerveModulePosition(),
-          new SwerveModulePosition(),
-          new SwerveModulePosition(),
-          new SwerveModulePosition()
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition()
       };
   private SwerveDrivePoseEstimator poseEstimator;
 
@@ -62,6 +69,13 @@ public class Drive extends SubsystemBase {
       "DriveToPoseConstaints/maxAngularVelocityRadPerSecScaler", .5);
   public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
+  public static LoggedTunableNumber xControllerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/xControllerP", SubsystemConstants.DriveToPoseStraight.XController.kP);
+  public static LoggedTunableNumber yControllerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/xControllerP", SubsystemConstants.DriveToPoseStraight.YController.kP);
+  public static LoggedTunableNumber ThetaConstrollerP = new LoggedTunableNumber(
+      "DriveToPoseStraight/thetaConstrollerP",
+      SubsystemConstants.DriveToPoseStraight.ThetaController.kP);
 
   public Drive(
       GyroIO gyroIO,
@@ -96,6 +110,29 @@ public class Drive extends SubsystemBase {
         new SysIdRoutine.Mechanism(
             (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
 
+    // Configure AutoBuilder for PathPlanner
+    try {
+      RobotConfig config = RobotConfig.fromGUISettings();
+      AutoBuilder.configure(
+          this::getPose,
+          this::setPose,
+          this::getChassisSpeeds,
+          this::runVelocity,
+          new PPHolonomicDriveController(
+              new PIDConstants(5.0, 0.0, 0.0),
+              new PIDConstants(5.0, 0.0, 0.0)),
+          config,
+          () -> {
+            var alliance = DriverStation.getAlliance();
+            if (alliance.isPresent()) {
+              return alliance.get() == DriverStation.Alliance.Red;
+            }
+            return false;
+          },
+          this);
+    } catch (Exception e) {
+      e.printStackTrace();
+    }
   }
 
   @Override
