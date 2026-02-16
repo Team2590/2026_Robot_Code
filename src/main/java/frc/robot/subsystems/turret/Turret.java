@@ -5,6 +5,7 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.TurretUtil;
 
 public class Turret extends SubsystemBase {
   public TurretIO turretIO;
@@ -21,7 +22,7 @@ public class Turret extends SubsystemBase {
   }
 
   public void setPosition(double positionDegrees) {
-    turretIO.setPositionDegrees(positionDegrees);
+    turretIO.setPositionDegrees(TurretUtil.getSafeTurretAngleDeg(positionDegrees, getPositionDegrees()));
   }
 
   public double getPositionDegrees() {

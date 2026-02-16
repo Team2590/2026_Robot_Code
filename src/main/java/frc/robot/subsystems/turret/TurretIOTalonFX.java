@@ -18,7 +18,6 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
-import frc.robot.util.TurretUtil;
 
 public class TurretIOTalonFX implements TurretIO {
   private final TalonFX talon;
@@ -116,7 +115,7 @@ public class TurretIOTalonFX implements TurretIO {
   @Override
   public void setPositionDegrees(double positionDegrees) {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
-    talon.setControl(mmd.withPosition(Units.degreesToRotations(TurretUtil.getSafeTurretAngleDeg(positionDegrees, Units.rotationsToDegrees(position.getValueAsDouble()) / reduction)) * reduction));
+    talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
     this.targetDegrees = positionDegrees;
   }
 }
