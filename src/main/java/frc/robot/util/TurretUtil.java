@@ -29,6 +29,10 @@ public class TurretUtil {
     private static double getClosestEquivalent(double target, double current) {
         double currentWrapped = wrapTo180(current);
         double delta = wrapTo180(target - currentWrapped);
+        double closest = current + delta;
+        if (closest < -180) {
+            return closest + 360;
+        }
         return current + delta;
     }
 
