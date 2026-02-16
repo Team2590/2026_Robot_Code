@@ -40,16 +40,13 @@ public class RobotContainer {
         Commands.parallel(
             RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
             RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
-    rightJoystick.button(1)
-        .onTrue(
-            new NemesisDriveToPoseStraight(
-                RobotState.getDrive(), () -> new Pose2d(1.0, 0.0, new Rotation2d())));
     leftJoystick.button(2).whileTrue(
         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-    
     // New binding: Drive to best fuel target while right joystick button 3 is held
-    rightJoystick.button(3).whileTrue(
-        DriveCommands.driveToBestFuelTarget());
+    rightJoystick.button(1)
+        .whileTrue(
+            new NemesisDriveToPoseStraight(
+                RobotState.getDrive(), () -> RobotState.getFuelDetection().getBestFuelPose()));
   }
 
   public Command getAutonomousCommand() {

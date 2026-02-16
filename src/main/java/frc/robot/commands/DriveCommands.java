@@ -2,12 +2,15 @@ package frc.robot.commands;
 
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -315,64 +318,5 @@ public class DriveCommands {
     double[] positions = new double[4];
     Rotation2d lastAngle = new Rotation2d();
     double gyroDelta = 0.0;
-  }
-
-  /**
-   * Creates a command to drive to the most effective fuel target.
-   * The robot will continuously drive towards the target provided by the FuelDetection subsystem.
-   */
-  public static Command driveToBestFuelTarget() {
-    return Commands.defer(() -> {
-      // Create PID controllers using existing ANGLE_KP and ANGLE_KD as requested
-      PIDController xController = new PIDController(ANGLE_KP, 0, ANGLE_KD);
-      PIDController yController = new PIDController(ANGLE_KP, 0, ANGLE_KD);
-      ProfiledPIDController angleController = new ProfiledPIDController(
-          ANGLE_KP, 0.0, ANGLE_KD,
-          new TrapezoidProfile.Constraints(ANGLE_MAX_VELOCITY, ANGLE_MAX_ACCELERATION));
-      angleController.enableContinuousInput(-Math.PI, Math.PI);
-
-      // Get the target supplier
-      Supplier<Transform3d> targetSupplier = RobotState.getFuelDetection().getMostEffectiveFuelTargetSupplier();
-
-      return Commands.runEnd(() -> {
-            Drive drive = RobotState.getDrive();
-            Pose2d currentPose = drive.getPose();
-
-            // Get the latest target from the supplier
-            Transform3d targetTransform = targetSupplier.get();
-
-            // If no target, stop
-            if (targetTransform == null) {
-              drive.runVelocity(new ChassisSpeeds());
-              return;
-            }
-
-            Pose3d targetPose3d = new Pose3d(
-              currentPose.getX(),
-              currentPose.getY(),
-              0,
-              new Rotation3d(currentPose.getRotation())
-            ).plus(targetTransform);
-
-            Pose2d targetPose = new Pose2d(targetPose3d.getX(), targetPose3d.getY(), new Rotation2d(targetPose3d.getRotation().getZ()));
-
-            // Calculate speeds
-            double xSpeed = xController.calculate(currentPose.getX(), targetPose.getX());
-            double ySpeed = yController.calculate(currentPose.getY(), targetPose.getY());
-            double omega = angleController.calculate(currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
-            
-            // Limit speeds
-            xSpeed = MathUtil.clamp(xSpeed, -drive.getMaxLinearSpeedMetersPerSec(), drive.getMaxLinearSpeedMetersPerSec());
-            ySpeed = MathUtil.clamp(ySpeed, -drive.getMaxLinearSpeedMetersPerSec(), drive.getMaxLinearSpeedMetersPerSec());
-
-            // Convert to field relative speeds & send command
-            ChassisSpeeds speeds = new ChassisSpeeds(xSpeed, ySpeed, omega);
-            
-            drive.runVelocity(ChassisSpeeds.fromFieldRelativeSpeeds(speeds, drive.getRotation()));
-          },
-          () -> RobotState.getDrive().stop(),
-          RobotState.getDrive(), RobotState.getFuelDetection()
-      );
-    }, new HashSet<>(Set.of(RobotState.getDrive(), RobotState.getFuelDetection())));
   }
 }
