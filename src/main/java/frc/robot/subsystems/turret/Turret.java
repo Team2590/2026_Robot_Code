@@ -21,16 +21,16 @@ public class Turret extends SubsystemBase {
     Logger.processInputs("Turret", inputs);
   }
 
-  public void setPosition(double positionDegrees) {
-    turretIO.setPositionDegrees(TurretUtil.getSafeTurretAngleDeg(positionDegrees, getPositionDegrees()));
+  public void setPositionDegreesFieldRelative(double positionDegrees) {
+    turretIO.setPositionDegrees(TurretUtil.getSafeTurretAngleDeg(positionDegrees, getPositionDegreesRobotRelative()));
   }
 
-  public double getPositionDegrees() {
+  public double getPositionDegreesRobotRelative() {
     return inputs.positionDegrees;
   }
 
   public Rotation3d getTurretRotation3d() {
-      return new Rotation3d(0,0,Units.degreesToRotations(getPositionDegrees()));
+      return new Rotation3d(0,0,Units.degreesToRotations(getPositionDegreesRobotRelative()));
   }
 
   public boolean atTarget(){
