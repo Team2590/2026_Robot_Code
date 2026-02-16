@@ -33,7 +33,7 @@ public class TurretUtil {
         if (closest < -180) {
             return closest + 360;
         }
-        return current + delta;
+        return closest;
     }
 
     private static double clamp(double value, double min, double max) {
