@@ -1,14 +1,20 @@
 package frc.robot.subsystems.turret;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.system.plant.LinearSystemId;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import frc.robot.SubsystemConstants;
+
 
 public class TurretIOSim implements TurretIO {
   private final DCMotorSim sim;
+  private boolean closedLoop = false;
   private double appliedVoltage = 0;
+  private double targetDegrees = 0;
+  private PIDController pid = new PIDController(.1, 0.00005, 0.0);
 
   public TurretIOSim(DCMotor motorModel, double reduction, double inertia) {
     sim = new DCMotorSim(
@@ -22,22 +28,27 @@ public class TurretIOSim implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-    sim.setState(Units.degreesToRadians(positionDegrees), 0);
-  }
-
-  @Override
-  public double getPositionDegrees() {
-    return Units.radiansToDegrees(sim.getAngularPositionRad());
+    closedLoop = true;
+    this.targetDegrees = positionDegrees;
   }
 
   @Override
   public void updateInputs(TurretIOInputs inputs) {
+    sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
+    inputs.connected = true;
     inputs.positionDegrees = Units.radiansToDegrees(sim.getAngularPositionRad());
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
-    inputs.appliedVoltage = appliedVoltage;
+    inputs.targetDegrees = this.targetDegrees;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
-    inputs.tempCelsius = 25.0; // assume room temp for simulation
+    if (closedLoop) {
+      double pidVolts = pid.calculate(
+          inputs.positionDegrees, targetDegrees);
+      appliedVoltage = MathUtil.clamp(pidVolts, -12, 12);
+    }
+    sim.setInputVoltage(appliedVoltage);
+    inputs.appliedVoltage = appliedVoltage;
+    inputs.tempCelsius = 25.0;
   }
 
   @Override
@@ -45,3 +56,6 @@ public class TurretIOSim implements TurretIO {
     sim.setAngle(0);
   }
 }
+
+
+

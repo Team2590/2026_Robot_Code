@@ -20,7 +20,14 @@ public class Spindexer extends SubsystemBase {
   }
 
   public Command runSpindexerVoltage(double voltage) {
-    return runEnd(() -> io.setVoltage(voltage), io::stop)
-        .withName("Run Spindexer Voltage");
+    return run(() -> io.setVoltage(voltage));
+  }
+
+  public SpindexerIO getIO() {
+    return io;
+  }
+
+  public double getVoltage() {
+    return inputs.appliedVoltage;
   }
 }

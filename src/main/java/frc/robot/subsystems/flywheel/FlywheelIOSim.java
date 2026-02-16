@@ -13,6 +13,7 @@ public class FlywheelIOSim implements FlywheelIO {
   private boolean closedLoop = false;
   private PIDController pid = new PIDController(1.0, 0.0, 0.0);
   private double targetRadsPerSec = 0.0;
+  private double targetRPM = 0; 
 
   public FlywheelIOSim(double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);
@@ -24,7 +25,8 @@ public class FlywheelIOSim implements FlywheelIO {
   public void updateInputs(FlywheelIOInputs inputs) {
     sim.update(0.02);
     inputs.connected = true;
-    inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
+    inputs.velocityRPM = Units.radiansPerSecondToRotationsPerMinute(sim.getAngularVelocityRadPerSec());
+    inputs.targetRPM = this.targetRPM;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
       double pidVolts = pid.calculate(sim.getAngularVelocityRadPerSec(),targetRadsPerSec);
@@ -38,6 +40,7 @@ public class FlywheelIOSim implements FlywheelIO {
   public void setRPM(double rpm){
     closedLoop = true;
     targetRadsPerSec=(Units.rotationsPerMinuteToRadiansPerSecond(rpm));
+    this.targetRPM = rpm; 
   }
 
   public void setVoltage(double volts){
@@ -45,6 +48,12 @@ public class FlywheelIOSim implements FlywheelIO {
     appliedVoltage=MathUtil.clamp(volts, 0, 12);
   }
 
+
+  @Override
+  public void setRPMTuning() {
+      // TODO Auto-generated method stub
+      
+  }
 
   public void stop() {
     sim.setInputVoltage(0);

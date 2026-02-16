@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import edu.wpi.first.math.util.Units;
@@ -19,13 +15,15 @@ import edu.wpi.first.wpilibj.RobotBase;
  * wherever the
  * constants are needed, to reduce verbosity.
  */
-public final class Constants {
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : Mode.SIM;
+public final class SubsystemConstants {
+  public static final Mode simMode = Mode.SIM;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : simMode;
 
   public static enum Mode {
     SIM,
     MARVIN,
     MILANO,
+    REPLAY,
   }
 
   public static final double SIM_UPDATE_PERIOD = 0.02;
@@ -45,11 +43,32 @@ public final class Constants {
   }
 
   public final class Intake1ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 3;
+    public static final double INTAKE_VOLTAGE = 6;
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 3;
+    public static final double SPINDEXER_VOLTAGE = 6;
+  }
+
+  public final class FeederConstants {
+    public static final double FEEDER_VOLTAGE = 6;
+  }
+
+  public static final class ClimbConstants {
+    public static final double kS = 0.0;
+    public static final double kV = 0.0;
+    public static final double kP = 10.0;
+    public static final double kI = 0.0;
+    public static final double kD = 0.0;
+
+    public static final double cruiseVelocity = 3000.0;
+    public static final double acceleration = 150.0;
+    public static final double jerk = 1500.0;
+
+    public static final double statusHz = 50.0;
+    public static final double closedLoopRampSec = 0.05;
+    public static final int busUtilMin = 0;
+    public static final int busUtilMax = 1;
   }
 
   public static boolean tuningMode = false;

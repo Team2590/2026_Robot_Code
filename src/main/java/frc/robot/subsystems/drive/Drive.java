@@ -1,18 +1,6 @@
-// Copyright 2021-2025 FRC 6328
-// http://github.com/Mechanical-Advantage
-//
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// version 3 as published by the Free Software Foundation or
-// available in the root directory of this project.
-//
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-// GNU General Public License for more details.
-
 package frc.robot.subsystems.drive;
 
+import com.google.flatbuffers.Constants;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
@@ -37,14 +25,11 @@ import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
-// import edu.wpi.first.wpilibj.Alert;
-// import edu.wpi.first.wpilibj.Alert.AlertType;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.Constants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.concurrent.locks.Lock;
@@ -68,10 +53,10 @@ public class Drive extends SubsystemBase {
   private Rotation2d rawGyroRotation = new Rotation2d();
   private SwerveModulePosition[] lastModulePositions = // For delta tracking
       new SwerveModulePosition[] {
-          new SwerveModulePosition(),
-          new SwerveModulePosition(),
-          new SwerveModulePosition(),
-          new SwerveModulePosition()
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition(),
+            new SwerveModulePosition()
       };
   private SwerveDrivePoseEstimator poseEstimator;
 
@@ -83,7 +68,6 @@ public class Drive extends SubsystemBase {
       "DriveToPoseConstaints/maxAngularVelocityRadPerSecScaler", .5);
   public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
-
   public static LoggedTunableNumber xControllerP = new LoggedTunableNumber(
       "DriveToPoseStraight/xControllerP", Constants.DriveToPoseStraight.XController.kP);
   public static LoggedTunableNumber yControllerP = new LoggedTunableNumber(

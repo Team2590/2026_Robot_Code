@@ -3,6 +3,7 @@ package frc.robot.subsystems.intake;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Intake extends SubsystemBase {
@@ -25,12 +26,26 @@ public class Intake extends SubsystemBase {
   }
 
   public Command runIntake0Voltage(double voltage) {
-    return runEnd(() -> intakeIO0.setVoltage(voltage), intakeIO0::stop)
-        .withName("Run Intake0 Voltage");
+    return run(() -> intakeIO0.setVoltage(voltage));
   }
 
   public Command runIntake1Voltage(double voltage) {
-    return runEnd(() -> intakeIO1.setVoltage(voltage), intakeIO1::stop)
-        .withName("Run Intake1 Voltage");
+    return run(() -> intakeIO1.setVoltage(voltage));
+  }
+
+  public IntakeIO getIO0() {
+    return intakeIO0;
+  }
+
+  public IntakeIO getIO1() {
+    return intakeIO1;
+  }
+
+  public double getVoltage0() {
+    return inputs0.appliedVoltage;
+  }
+
+  public double getVoltage1() {
+    return inputs1.appliedVoltage;
   }
 }

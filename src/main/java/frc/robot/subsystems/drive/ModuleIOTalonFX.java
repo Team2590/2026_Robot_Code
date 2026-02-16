@@ -102,11 +102,6 @@ public class ModuleIOTalonFX implements ModuleIO {
       SwerveModuleConstants<TalonFXConfiguration, TalonFXConfiguration, CANcoderConfiguration>
           constants,
       TunerConstantsWrapper constantsWrapper) {
-    try {
-      Thread.sleep(1000);
-    } catch (InterruptedException e) {
-      e.printStackTrace();
-    }
     this.constants = constants;
     driveTalon =
         new TalonFX(constants.DriveMotorId, new CANBus(constantsWrapper.DrivetrainConstants.CANBusName));
