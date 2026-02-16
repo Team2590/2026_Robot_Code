@@ -207,10 +207,15 @@ public final class AutoConfig {
             }
         }
 
-        // Also try to load from the source location for simulation
+        // Also try to load from the source location for simulation and deploy directory
         File srcChoreoDir = new File("src/main/java/frc/robot/Autos/Choreo Paths");
         if (srcChoreoDir.exists() && srcChoreoDir.isDirectory()) {
             totalLoaded += loadPathsFromDirectory(srcChoreoDir);
+        }
+
+        File deployChoreoDir = new File("src/main/deploy/choreo");
+        if (deployChoreoDir.exists() && deployChoreoDir.isDirectory()) {
+            totalLoaded += loadPathsFromDirectory(deployChoreoDir);
         }
 
         pathsLoaded = true;

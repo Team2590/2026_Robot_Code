@@ -32,4 +32,20 @@ public class IntakeArm extends SubsystemBase {
   public boolean intakeArm1AtTarget() {
     return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
+
+  public void setPosition0(double positionDegrees) {
+    intakeArmIO0.setPosition(positionDegrees);
+  }
+
+  public void setPosition1(double positionDegrees) {
+    intakeArmIO0.setPosition(positionDegrees);
+  }
+
+  public double getPosition0() {
+    return inputs0.positionDegrees;
+  }
+
+  public double getPosition1() {
+    return inputs1.positionDegrees;
+  }
 }

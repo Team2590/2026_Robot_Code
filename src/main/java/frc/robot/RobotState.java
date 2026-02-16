@@ -106,6 +106,7 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static Localization localization;
 
+  static @Getter
   private ShootWhileMoveOutputs shootWhileMoveOutputs;
 
   public RobotState() {
@@ -252,6 +253,6 @@ public class RobotState extends SubsystemBase {
   }
 
   public void updateAim() {
-    // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+    CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
   }
 }

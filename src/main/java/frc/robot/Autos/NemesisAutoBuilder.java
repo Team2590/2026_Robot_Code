@@ -5,8 +5,13 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.RobotState;
+import frc.robot.SubsystemConstants;
+import frc.robot.commands.Aim;
+import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
+
 import org.littletonrobotics.junction.Logger;
 
 import java.util.ArrayList;
@@ -151,14 +156,19 @@ public class NemesisAutoBuilder {
 
 
         AutoConfig.loadAllPaths();
-        Optional<AutoConfig.ChoreoTrajectory> choreoPath = AutoConfig.getPath("NewPath");
 
-        NemesisAutoBuilder choreoAuto = new NemesisAutoBuilder("Choreo Path Auto");
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathTest = AutoConfig.getPath("NewPath");
+        NemesisAutoBuilder choreoAutoTest = new NemesisAutoBuilder("Choreo Path Auto");
 
-        if (choreoPath.isPresent()) {
-            List<AutoConfig.TrajectorySample> samples = choreoPath.get().getSamples();
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrench");
+        NemesisAutoBuilder choreoAutoStartATrench = new NemesisAutoBuilder("Start A Trench");
+
+        // Logic for choreoPathTest (NewPath)
+        if (choreoPathTest.isPresent()) {
+            Logger.recordOutput("Auto/Choreo/NewPathPresent", true);
+            List<AutoConfig.TrajectorySample> samples = choreoPathTest.get().getSamples();
             if (!samples.isEmpty()) {
-                choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
+                choreoAutoTest.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
                 for (int i = 1; i < samples.size(); i++) {
                     AutoConfig.TrajectorySample sample = samples.get(i);
                     Command driveToNextWaypoint = PathManager.pathfindToPose(sample.getPose());
@@ -173,18 +183,77 @@ public class NemesisAutoBuilder {
                         Command runIntakeCommand = Commands.run(
                                 () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
                                 RobotState.getIntake());
-                        choreoAuto.thenDeadline(driveToNextWaypoint, runIntakeCommand);
+                        choreoAutoTest.thenDeadline(driveToNextWaypoint, runIntakeCommand);
                     } else {
                         // For all other waypoints, just drive there sequentially.
-                        choreoAuto.thenAction(driveToNextWaypoint);
+                        choreoAutoTest.thenAction(driveToNextWaypoint);
                     }
                 }
+            } else {
+                Logger.recordOutput("Auto/Choreo/NewPath/EmptySamples", true);
             }
         } else {
-            Logger.recordOutput("Auto/ChoreoExample/Fallback", true);
+            Logger.recordOutput("Auto/Choreo/NewPathNotFound", true);
         }
 
-        choreoAuto.buildAndRegister();
+        // Logic for choreoPathStartATrench (Start A Trench)
+        if (choreoPathStartATrench.isPresent()) {
+            List<AutoConfig.TrajectorySample> samples = choreoPathStartATrench.get().getSamples();
+            Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
+            if (!samples.isEmpty()) {
+                choreoAutoStartATrench.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
+                Logger.recordOutput("Auto/Choreo/StartATrench/FirstCommandAdded", true);
+                for (int i = 1; i < samples.size(); i++) {
+                    AutoConfig.TrajectorySample sample = samples.get(i);
+                    Command driveToNextWaypoint = PathManager.pathfindToPose(sample.getPose());
+                    if (i == 1) {
+                        Command aim = new Aim(RobotState.getShootWhileMoveOutputs());
+                        Command shoot = Commands.run(
+                            () -> RobotState.getFlywheel().runFlywheelRPM(RobotState.getShootWhileMoveOutputs().flywheelRPM),
+                            RobotState.getFlywheel());
+                        Command aimAndShoot = new ParallelCommandGroup(aim, shoot);
+                        choreoAutoStartATrench.thenDeadline(driveToNextWaypoint, aimAndShoot);
+                    } else if (i == 3) {
+                        Command dropIntake = Commands.run(
+                            () -> RobotState.getIntakeArm().setPosition0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
+                            RobotState.getIntakeArm());
+                        choreoAutoStartATrench.thenDeadline(driveToNextWaypoint, dropIntake);
+                    } else if (i == 4) {
+                        Command dropIntake = Commands.run(
+                            () -> RobotState.getIntakeArm().setPosition0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
+                            RobotState.getIntakeArm());
+                        Command runIntake = Commands.run(
+                            () -> RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE),
+                            RobotState.getIntake());
+                        Command dropAndRunIntake = new ParallelCommandGroup(dropIntake, runIntake);
+                        choreoAutoStartATrench.thenDeadline(driveToNextWaypoint, dropAndRunIntake);
+                    } else if (i == 5) {
+                        Command raiseIntake = Commands.run(
+                            () -> RobotState.getIntakeArm().setPosition0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
+                            RobotState.getIntakeArm());
+                        choreoAutoStartATrench.thenDeadline(driveToNextWaypoint, raiseIntake);
+                    } else if (i == 7) {
+                        Command aim = new Aim(RobotState.getShootWhileMoveOutputs());
+                        Command shoot = Commands.run(
+                            () -> RobotState.getFlywheel().runFlywheelRPM(RobotState.getShootWhileMoveOutputs().flywheelRPM),
+                            RobotState.getFlywheel());
+                        Command aimAndShoot = new ParallelCommandGroup(aim, shoot);
+                        choreoAutoStartATrench.thenDeadline(driveToNextWaypoint, aimAndShoot);
+                    } else if (i == 8) {
+                        // CLIMB SEQUENCE
+                    } else {
+                        choreoAutoStartATrench.thenAction(driveToNextWaypoint);
+                    }
+                }
+            } else {
+                Logger.recordOutput("Auto/Choreo/StartATrench/EmptySamples", true);
+            }
+        } else {
+            Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
+        }
+
+        choreoAutoTest.buildAndRegister();
+        choreoAutoStartATrench.buildAndRegister();
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
