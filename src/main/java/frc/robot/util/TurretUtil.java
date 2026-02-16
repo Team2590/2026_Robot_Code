@@ -9,14 +9,29 @@ public class TurretUtil {
 
         double targetRobotRelative = desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees();
 
-        targetRobotRelative = wrapTo180(targetRobotRelative);
+        double targetRobotRelativeWrapped = wrapTo180(targetRobotRelative);
 
-        double closest = getClosestEquivalent(targetRobotRelative, currentTurretDeg);
+        double closest = getClosestEquivalent(targetRobotRelativeWrapped, currentTurretDeg);
 
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
         double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
 
-        return clamp(closest, minAllowed, maxAllowed);
+        double deltaA = targetRobotRelative - currentTurretDeg;
+        double deltaB = targetRobotRelative - currentTurretDeg - 180;
+
+        double chosen;
+        if (Math.abs(wrapTo180(targetRobotRelative - wrapTo180(currentTurretDeg))) < 0.1) {
+            chosen = currentTurretDeg;
+        } else if (Math.abs(Math.min(wrapTo180(deltaA), wrapTo180(deltaB))) <= 150) {
+            chosen = closest;
+        } else if (Math.abs(targetRobotRelative) <= 270) {
+            chosen = targetRobotRelative + currentTurretDeg;
+        } else {
+            chosen = targetRobotRelative - 180;
+        }
+
+        return clamp(chosen, minAllowed, maxAllowed);
+
     }
 
     private static double wrapTo180(double degrees) {
