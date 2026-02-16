@@ -99,6 +99,7 @@ public class RobotState extends SubsystemBase {
     return climb != null;
   }
 
+  @Getter
   private static FuelDetection fuelDetection;
 
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),

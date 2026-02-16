@@ -6,6 +6,9 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 
 public class FuelDetectionConstants {
+    public static final double ROBOT_AVERAGE_SPEED_METERS_PER_SECOND = 3.0;
+    public static final double INTAKE_SPEED_PIECES_PER_SECOND = 2.0;
+
     private static final double CAMERA_HEIGHT_METERS = 0.5;
 
     /**

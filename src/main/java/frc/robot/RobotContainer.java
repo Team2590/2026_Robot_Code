@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
+import frc.robot.commands.DriveCommands;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -40,6 +41,10 @@ public class RobotContainer {
             RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
     leftJoystick.button(2).whileTrue(
         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+    
+    // New binding: Drive to best fuel target while right joystick button 3 is held
+    rightJoystick.button(3).whileTrue(
+        DriveCommands.driveToBestFuelTarget());
   }
 
   public Command getAutonomousCommand() {
