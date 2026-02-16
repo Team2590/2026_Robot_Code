@@ -1,131 +1,148 @@
 package frc.robot.commands;
 
-import java.util.function.Supplier;
-
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.path.PathConstraints;
+import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.RobotState;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.SubsystemConstants;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.util.AlignmentLogger;
+import java.util.function.Supplier;
 
 public class NemesisDriveToPoseStraight extends Command {
-  private final Drive drive;
-  private final Supplier<Pose2d> targetPoseSupplier;
-  private final PIDController xController;
-  private final PIDController yController;
-  private final PIDController thetaController;
-  private final String prefix = "NemesisDriveToPoseStraight";
+    private final Drive drive;
+    private final Supplier<Pose2d> targetPoseSupplier;
+    private final ProfiledPIDController xController;
+    private final ProfiledPIDController yController;
+    private final ProfiledPIDController thetaController;
+    private Command currentPathfindingCommand = null;
+    private Pose2d lastTargetPose = null;
+    private final String prefix = "NemesisDriveToPoseStraight";
 
-  public NemesisDriveToPoseStraight(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
-    this.drive = drive;
-    this.targetPoseSupplier = targetPoseSupplier;
+    public NemesisDriveToPoseStraight(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
+        this.drive = drive;
+        this.targetPoseSupplier = targetPoseSupplier;
 
-    // Create PID controllers with appropriate gains
-    this.xController =
-        new PIDController(
-            SubsystemConstants.DriveToPoseStraight.XController.kP,
-            0.0,
-            SubsystemConstants.DriveToPoseStraight.XController.kD);
-    this.yController =
-        new PIDController(
-            SubsystemConstants.DriveToPoseStraight.YController.kP,
-            0.0,
-            SubsystemConstants.DriveToPoseStraight.YController.kD);
-    this.thetaController =
-        new PIDController(
-            SubsystemConstants.DriveToPoseStraight.ThetaController.kP,
-            0.0,
-            SubsystemConstants.DriveToPoseStraight.ThetaController.kD);
+        var constraints = new TrapezoidProfile.Constraints(
+                SubsystemConstants.DriveToPoseStraight.maxVelocityMPS,
+                SubsystemConstants.DriveToPoseStraight.maxVelocityMPS * 3.0);
 
-    // Enable continuous input for rotation controller
-    thetaController.enableContinuousInput(-Math.PI, Math.PI);
+        var thetaConstraints = new TrapezoidProfile.Constraints(
+                SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
+                SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 3.0);
 
-    // Set tolerances for position and rotation
-    if (RobotState.isAutonomous()) {
-      xController.setTolerance(0.015);
-      yController.setTolerance(0.015);
-      thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
-    } else {
-      xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
-      yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
-      thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
+        this.xController = new ProfiledPIDController(
+                SubsystemConstants.DriveToPoseStraight.XController.kP, 0, SubsystemConstants.DriveToPoseStraight.XController.kD,
+                constraints);
+        this.yController = new ProfiledPIDController(
+                SubsystemConstants.DriveToPoseStraight.YController.kP, 0, SubsystemConstants.DriveToPoseStraight.YController.kD,
+                constraints);
+        this.thetaController = new ProfiledPIDController(
+                SubsystemConstants.DriveToPoseStraight.ThetaController.kP, 0, SubsystemConstants.DriveToPoseStraight.ThetaController.kD,
+                thetaConstraints);
+
+        this.thetaController.enableContinuousInput(-Math.PI, Math.PI);
+        this.xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
+        this.yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
+        this.thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
+
+        addRequirements(drive);
     }
 
-    addRequirements(drive);
-  }
-
-  @Override
-  public void initialize() {
-    // Reset controllers without parameters
-    xController.reset();
-    yController.reset();
-    thetaController.reset();
-
-    xController.setPID(Drive.xControllerP.get(), 0, SubsystemConstants.DriveToPoseStraight.XController.kD);
-    xController.setTolerance(SubsystemConstants.DriveToPoseStraight.XController.tolerance);
-
-    yController.setPID(Drive.yControllerP.get(), 0, SubsystemConstants.DriveToPoseStraight.YController.kD);
-    yController.setTolerance(SubsystemConstants.DriveToPoseStraight.YController.tolerance);
-
-    thetaController.setPID(
-        Drive.ThetaConstrollerP.get(), 0, SubsystemConstants.DriveToPoseStraight.ThetaController.kD);
-    thetaController.setTolerance(SubsystemConstants.DriveToPoseStraight.ThetaController.tolerance);
-  }
-
-  @Override
-  public void execute() {
-    Pose2d currentPose = drive.getPose();
-    Pose2d targetPose = targetPoseSupplier.get();
-
-    if (targetPose == null) {
-      drive.runVelocity(new ChassisSpeeds());
-      return;
+    @Override
+    public void initialize() {
+        var currentPose = drive.getPose();
+        xController.reset(currentPose.getX(), drive.getChassisSpeeds().vxMetersPerSecond);
+        yController.reset(currentPose.getY(), drive.getChassisSpeeds().vyMetersPerSecond);
+        thetaController.reset(currentPose.getRotation().getRadians(), drive.getChassisSpeeds().omegaRadiansPerSecond);
+        currentPathfindingCommand = null;
+        lastTargetPose = null;
     }
 
-    // Calculate PID outputs
-    double xSpeed = xController.calculate(currentPose.getX(), targetPose.getX());
-    double ySpeed = yController.calculate(currentPose.getY(), targetPose.getY());
-    double rotSpeed =
-        thetaController.calculate(
-            currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
+    @Override
+    public void execute() {
+        Pose2d targetPose = targetPoseSupplier.get();
+        Pose2d currentPose = drive.getPose();
+        if (targetPose == null) {
+            drive.stop();
+            return;
+        }
 
-    // Limit speeds for fine adjustment
-    double maxLinearSpeed = SubsystemConstants.DriveToPoseStraight.maxVelocityMPS; // m/s
-    double maxRotSpeed = SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec; // rad/s
+        double dist = currentPose.getTranslation().getDistance(targetPose.getTranslation());
+        boolean shouldPathFind = dist > 0.5 && AutoBuilder.isConfigured();
 
-    xSpeed = MathUtil.clamp(xSpeed, -maxLinearSpeed, maxLinearSpeed);
-    ySpeed = MathUtil.clamp(ySpeed, -maxLinearSpeed, maxLinearSpeed);
-    rotSpeed = MathUtil.clamp(rotSpeed, -maxRotSpeed, maxRotSpeed);
+        if (shouldPathFind) {
+            if (currentPathfindingCommand == null ||
+                    (lastTargetPose != null
+                            && lastTargetPose.getTranslation().getDistance(targetPose.getTranslation()) > 0.5)
+                    ||
+                    currentPathfindingCommand.isFinished()) {
 
-    // Use AlignmentLogger for logging
-    AlignmentLogger.logAlignmentData(prefix, currentPose, targetPose);
+                if (currentPathfindingCommand != null)
+                    currentPathfindingCommand.end(true);
 
-    // Apply field-relative speeds
-    drive.runVelocity(
-        ChassisSpeeds.fromFieldRelativeSpeeds(xSpeed, ySpeed, rotSpeed, currentPose.getRotation()));
-  }
+                PathConstraints pathConstraints = new PathConstraints(
+                        SubsystemConstants.DriveToPoseStraight.maxVelocityMPS,
+                        SubsystemConstants.DriveToPoseStraight.maxVelocityMPS * 1.5,
+                        SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec,
+                        SubsystemConstants.DriveToPoseStraight.maxAngularVelocityRadPerSec * 1.5);
 
-  @Override
-  public boolean isFinished() {
-    Pose2d currentPose = drive.getPose();
-    Pose2d targetPose = targetPoseSupplier.get();
+                currentPathfindingCommand = AutoBuilder.pathfindToPose(targetPose, pathConstraints, 0.0);
+                currentPathfindingCommand.initialize();
+                lastTargetPose = targetPose;
+            }
+            currentPathfindingCommand.execute();
+            if (!currentPathfindingCommand.isFinished())
+                return;
+            currentPathfindingCommand.end(false);
+            currentPathfindingCommand = null;
+        } else {
+            if (currentPathfindingCommand != null) {
+                currentPathfindingCommand.end(true);
+                currentPathfindingCommand = null;
+            }
+        }
 
-    if (targetPose == null) {
-      return true;
+        double xOutput = xController.calculate(currentPose.getX(), targetPose.getX());
+        double yOutput = yController.calculate(currentPose.getY(), targetPose.getY());
+        double thetaOutput = thetaController.calculate(currentPose.getRotation().getRadians(),
+                targetPose.getRotation().getRadians());
+
+        if (xController.atGoal() && yController.atGoal() && thetaController.atGoal()) {
+            xOutput = 0;
+            yOutput = 0;
+            thetaOutput = 0;
+        } else {
+            double minLinearVel = 0.15;
+            double minAngularVel = 0.3;
+            if (Math.abs(xOutput) > 0.01 && Math.abs(xOutput) < minLinearVel)
+                xOutput = Math.copySign(minLinearVel, xOutput);
+            if (Math.abs(yOutput) > 0.01 && Math.abs(yOutput) < minLinearVel)
+                yOutput = Math.copySign(minLinearVel, yOutput);
+            if (Math.abs(thetaOutput) > 0.01 && Math.abs(thetaOutput) < minAngularVel)
+                thetaOutput = Math.copySign(minAngularVel, thetaOutput);
+        }
+
+        drive.runVelocity(
+                ChassisSpeeds.fromFieldRelativeSpeeds(xOutput, yOutput, thetaOutput, currentPose.getRotation()));
+        AlignmentLogger.logAlignmentData(prefix, currentPose, targetPose);
     }
 
-    return AlignmentLogger.checkAlignmentTolerances(currentPose, targetPose).fullyAligned();
-  }
+    @Override
+    public boolean isFinished() {
+        Pose2d targetPose = targetPoseSupplier.get();
+        if (targetPose == null)
+            return true;
+        return AlignmentLogger.checkAlignmentTolerances(drive.getPose(), targetPose).fullyAligned();
+    }
 
-  @Override
-  public void end(boolean interrupted) {
-    drive.runVelocity(new ChassisSpeeds());
-    xController.close();
-    yController.close();
-    thetaController.close();
-  }
+    @Override
+    public void end(boolean interrupted) {
+        if (currentPathfindingCommand != null)
+            currentPathfindingCommand.end(interrupted);
+        drive.stop();
+    }
 }

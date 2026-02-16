@@ -13,7 +13,6 @@ import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.NemesisDriveToPoseStraight;
-import frc.robot.commands.PrahasDriveToPose;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -47,11 +46,6 @@ public class RobotContainer {
                 RobotState.getDrive(), () -> new Pose2d(1.0, 0.0, new Rotation2d())));
     leftJoystick.button(2).whileTrue(
         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-    leftJoystick.button(1)
-        .onTrue(
-            new PrahasDriveToPose(
-                RobotState.getDrive(),
-                () -> new Pose2d(2.0, 2.0, new Rotation2d(Math.PI / 2))));
   }
 
   public Command getAutonomousCommand() {

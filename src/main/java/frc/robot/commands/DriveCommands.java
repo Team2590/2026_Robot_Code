@@ -305,7 +305,7 @@ public class DriveCommands {
   }
 
   public static Command driveToPoseStraight(Drive drive, Supplier<Pose2d> targetPoseSupplier) {
-    return new PrahasDriveToPose(drive, targetPoseSupplier);
+    return new NemesisDriveToPoseStraight(drive, targetPoseSupplier);
   }
 
   private static class WheelRadiusCharacterizationState {
