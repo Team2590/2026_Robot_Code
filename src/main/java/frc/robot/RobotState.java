@@ -107,7 +107,7 @@ public class RobotState extends SubsystemBase {
   private static Localization localization;
 
   static @Getter
-  private ShootWhileMoveOutputs shootWhileMoveOutputs;
+  private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -253,6 +253,6 @@ public class RobotState extends SubsystemBase {
   }
 
   public void updateAim() {
-    CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+    CommandScheduler.getInstance().schedule(new Aim());
   }
 }

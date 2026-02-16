@@ -5,14 +5,14 @@ import frc.robot.RobotState;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 
 public class Aim extends Command {
-    ShootWhileMoveOutputs outputs;
 
-    public Aim(ShootWhileMoveOutputs outputs) {
-        this.outputs = outputs;
+    public Aim() {
+        addRequirements(RobotState.getTurret(), RobotState.getHood(), RobotState.getFlywheel());
     }
 
     @Override
     public void execute() {
+        ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
         RobotState.getTurret().setPosition(outputs.turretPositionDegrees);
         RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
         RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
