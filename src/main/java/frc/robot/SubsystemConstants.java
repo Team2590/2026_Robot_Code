@@ -53,6 +53,11 @@ public final class SubsystemConstants {
     public static final double FEEDER_VOLTAGE = 6;
   }
 
+  public final class TurretConstants {
+    public static final double TURRET_CLOCKWISE_LIMIT = 180;
+    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
+  }
+
   public static final class ClimbConstants {
     public static final double kS = 0.0;
     public static final double kV = 0.0;
