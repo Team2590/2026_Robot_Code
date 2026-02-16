@@ -61,6 +61,8 @@ import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
 
+import edu.wpi.first.wpilibj.DriverStation;
+
 public class RobotState extends SubsystemBase {
   @Getter
   private static TunerConstantsWrapper constantsWrapper;
@@ -253,6 +255,8 @@ public class RobotState extends SubsystemBase {
   }
 
   public void updateAim() {
-    CommandScheduler.getInstance().schedule(new Aim());
+    if (DriverStation.isTeleop()) {
+      CommandScheduler.getInstance().schedule(new Aim());
+    }
   }
 }
