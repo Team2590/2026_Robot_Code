@@ -48,6 +48,8 @@ import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.fuel_detection.FuelDetection;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVision;
+import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
+import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVisionSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.climb.Climb;
@@ -135,7 +137,7 @@ public class RobotState extends SubsystemBase {
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         fuelDetection = new FuelDetection(
             new FuelDetectionIOPhotonVision(
-                new String[]{"HD_Pro_Webcam_C920"},
+                new String[]{"HD_Pro_Webcam_C920 (1)"},
                 new Transform3d[]{new Transform3d(Units.inchesToMeters(0), Units.inchesToMeters(-12), Units.inchesToMeters(18), new Rotation3d(0, Units.degreesToRadians(24), -Math.PI/2))}
             )
         );
@@ -190,6 +192,15 @@ public class RobotState extends SubsystemBase {
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+        fuelDetection = new FuelDetection(
+            new FuelDetectionIOPhotonVisionSim(
+                List.of(
+                  new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
+                  new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
+                ),
+                () -> drive.getPose()
+            )
+        );
 
         break;
       default:

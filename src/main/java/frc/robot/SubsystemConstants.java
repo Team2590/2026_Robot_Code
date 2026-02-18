@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import edu.wpi.first.wpilibj.RobotBase;
@@ -55,6 +51,11 @@ public final class SubsystemConstants {
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 6;
+  }
+
+  public final class TurretConstants {
+    public static final double TURRET_CLOCKWISE_LIMIT = 180;
+    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
   }
 
   public static final class ClimbConstants {
