@@ -11,15 +11,17 @@ public class IntakeArmIOSim implements IntakeArmIO {
   private final SingleJointedArmSim sim;
   private double targetDegrees = 0.0;
   private boolean closedLoop = false;
-  private PIDController pid = new PIDController(1.0, 0.05, 0.0);
+  private PIDController pid = new PIDController(0.1, 0.2, 0.0);
   private double appliedVoltage = 0;
+  // Gravity feedforward constant (volts per degree from horizontal)
+  private static final double kG = 0.35;
 
   public IntakeArmIOSim(DCMotor motorModel, double reduction, double inertia) {
     sim = new SingleJointedArmSim(
           motorModel,
           reduction,
           inertia,
-          0.05, // armLengthMeters
+          0.1, // armLengthMeters
           Units.degreesToRadians(0.0), // minAngleRads
           Units.degreesToRadians(45.0), // maxAngleRads
           true, // simulateGravity
@@ -43,7 +45,8 @@ public class IntakeArmIOSim implements IntakeArmIO {
     if (closedLoop) {
       double pidVolts = pid.calculate(
           inputs.positionDegrees, targetDegrees);
-      appliedVoltage = MathUtil.clamp(pidVolts, -12, 12);
+      double gravityFF = kG * Math.sin(Units.degreesToRadians(inputs.positionDegrees));
+      appliedVoltage = MathUtil.clamp(pidVolts + gravityFF, -12, 12);
     }
     sim.setInputVoltage(appliedVoltage);
     inputs.appliedVoltage = appliedVoltage;
