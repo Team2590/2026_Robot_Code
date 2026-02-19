@@ -219,8 +219,7 @@ public class NemesisAutoBuilder {
                         ? waypointTimes.get(i3)
                         : samples.get(i3).timestamp;
                 Command dropIntake = Commands.run(
-                        () -> RobotState.getIntakeArm().setPosition0(
-                                SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
+                        () -> RobotState.getIntakeArm().deployIntake0Arm(),
                         RobotState.getIntakeArm());
                 timedActions.add(new AutoConfig.TimedAction(t3Start, t3End, dropIntake));
 
@@ -233,8 +232,7 @@ public class NemesisAutoBuilder {
                         : samples.get(i4).timestamp;
                 Command dropAndRunIntake = new ParallelCommandGroup(
                         Commands.run(
-                                () -> RobotState.getIntakeArm().setPosition0(
-                                        SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
+                                () -> RobotState.getIntakeArm().deployIntake0Arm(),
                                 RobotState.getIntakeArm()),
                         Commands.run(
                                 () -> RobotState.getIntake().runIntake0Voltage(
@@ -250,8 +248,7 @@ public class NemesisAutoBuilder {
                         ? waypointTimes.get(i5)
                         : samples.get(i5).timestamp;
                 Command raiseIntake = Commands.run(
-                        () -> RobotState.getIntakeArm().setPosition0(
-                                SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
+                        () -> RobotState.getIntakeArm().stowIntake0Arm(),
                         RobotState.getIntakeArm());
                 timedActions.add(new AutoConfig.TimedAction(t5Start, t5End, raiseIntake));
 
