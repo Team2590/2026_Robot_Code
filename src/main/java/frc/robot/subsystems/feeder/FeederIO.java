@@ -11,6 +11,8 @@ public interface FeederIO {
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
+    public double velocityRPM;
+    public double targetRPM;
   }
 
   public void stop();

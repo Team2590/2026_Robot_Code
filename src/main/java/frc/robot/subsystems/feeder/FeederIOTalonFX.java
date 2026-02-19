@@ -31,7 +31,7 @@ public class FeederIOTalonFX implements FeederIO {
   private StatusSignal<Temperature> tempCelsius;
 
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Feeder/kS", 0.1);
+      new LoggedTunableNumber("Feeder/kS", 0.2);
   private LoggedTunableNumber kV =
       new LoggedTunableNumber("Feeder/kV", 0.115);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Feeder/kG", 0);
