@@ -2,6 +2,9 @@ package frc.robot.subsystems.intake_arm;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.SubsystemConstants;
+
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class IntakeArm extends SubsystemBase {
@@ -33,19 +36,36 @@ public class IntakeArm extends SubsystemBase {
     return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 
-  public void setPosition0(double positionDegrees) {
-    intakeArmIO0.setPosition(positionDegrees);
+  public Command setIntakeArm0Position(double positionDegrees) {
+    return runOnce(() -> intakeArmIO0.setPosition(positionDegrees))
+        .withName("Set IntakeArm0 Position (deg)");
   }
 
-  public void setPosition1(double positionDegrees) {
-    intakeArmIO1.setPosition(positionDegrees);
+  public Command setIntakeArm1Position(double positionDegrees) {
+    return runOnce(() -> intakeArmIO1.setPosition(positionDegrees))
+        .withName("Set IntakeArm1 Position (deg)");
   }
 
-  public double getPosition0() {
-    return inputs0.positionDegrees;
-  }
+// Intake 0
+public Command deployIntake0Arm() {
+  return setIntakeArm0Position(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS)
+      .withName("Deploy Intake0 Arm");
+}
 
-  public double getPosition1() {
-    return inputs1.positionDegrees;
-  }
+public Command stowIntake0Arm() {
+  return setIntakeArm0Position(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS)
+      .withName("Stow Intake0 Arm");
+}
+
+// Intake 1
+public Command deployIntake1Arm() {
+  return setIntakeArm1Position(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS)
+      .withName("Deploy Intake1 Arm");
+}
+
+public Command stowIntake1Arm() {
+  return setIntakeArm1Position(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS)
+      .withName("Stow Intake1 Arm");
+}
+
 }
