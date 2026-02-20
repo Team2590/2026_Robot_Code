@@ -9,6 +9,12 @@ public class PhysicalConstants {
   public static final double BUMPER_THICKNESS = Units.inchesToMeters(3);
   public static final double ROBOT_COR = 0.1;
 
+  public static final double FIELD_LENGTH = 16.54;
+  public static final double FIELD_WIDTH = 8.21;
+  public static final double ROBOT_MASS_KG = 74.088;
+  public static final double ROBOT_MOI = 6.883;
+  public static final double DEFAULT_WHEEL_COF = 1.2;
+
   public static final double INTAKE_HEIGHT = Units.inchesToMeters(14.0);
   public static final double INTAKE_WIDTH = Units.inchesToMeters(25.0);
   public static final double INTAKE_DISTANCE_FROM_BUMPER = Units.inchesToMeters(7.0);

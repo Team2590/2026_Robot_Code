@@ -86,6 +86,9 @@ public class RobotState extends SubsystemBase {
   private static Feeder feeder;
   @Getter
   private static Climb climb;
+  @Getter
+  private static FuelDetection fuelDetection;
+
   /**
    * Helper for safely checking if the climb subsystem exists.
    * Climb is not initialized on MARVIN/MILANO yet (no hardware)
@@ -100,8 +103,6 @@ public class RobotState extends SubsystemBase {
   public static boolean hasClimb() {
     return climb != null;
   }
-
-  private static FuelDetection fuelDetection;
 
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
       new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
@@ -245,7 +246,7 @@ public class RobotState extends SubsystemBase {
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         drive.periodic();
         updateComponentPoses();
-        updateAim();
+        // updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
     }
@@ -254,9 +255,7 @@ public class RobotState extends SubsystemBase {
     componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
   }
 
-  public void updateAim() {
-    if (DriverStation.isTeleop()) {
-      CommandScheduler.getInstance().schedule(new Aim());
-    }
-  }
+  // public void updateAim() {
+  //   // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+  // }
 }

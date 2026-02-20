@@ -18,6 +18,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
 import org.littletonrobotics.junction.Logger;
@@ -50,13 +51,11 @@ public final class AutoConfig {
     private static boolean pathsLoaded = false;
 
     /** Field length in meters. */
-    public static final double FIELD_LENGTH = 16.54;
-
-    /** Field width in meters. */
-    public static final double FIELD_WIDTH = 8.21;
-    private static final double ROBOT_MASS_KG = 74.088;
-    private static final double ROBOT_MOI = 6.883;
-    private static final double DEFAULT_WHEEL_COF = 1.2;
+    private static final double FIELD_LENGTH = PhysicalConstants.FIELD_LENGTH;
+    private static final double FIELD_WIDTH = PhysicalConstants.FIELD_WIDTH;
+    private static final double ROBOT_MASS_KG = PhysicalConstants.ROBOT_MASS_KG;
+    private static final double ROBOT_MOI = PhysicalConstants.ROBOT_MOI;
+    private static final double DEFAULT_WHEEL_COF = PhysicalConstants.DEFAULT_WHEEL_COF;
 
     private static boolean autoBuilderConfigured = false;
 

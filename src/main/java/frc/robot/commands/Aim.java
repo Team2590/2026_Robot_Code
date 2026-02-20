@@ -17,4 +17,5 @@ public class Aim extends Command {
         RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
         RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
     }
+    // REFACTOR LATER: Not good that it's a variable in RobotState
 }

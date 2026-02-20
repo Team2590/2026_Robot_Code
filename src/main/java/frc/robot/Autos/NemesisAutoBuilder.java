@@ -9,6 +9,7 @@ import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
+import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.Aim;
 
 import org.littletonrobotics.junction.Logger;
@@ -126,6 +127,26 @@ public class NemesisAutoBuilder {
         return auto;
     }
 
+    private static Optional<AutoConfig.TimedAction> createTimedActionAtWaypoint(
+        int waypointIndex,
+        List<Double> waypointTimes,
+        List<AutoConfig.TrajectorySample> samples,
+        Command command) {
+        
+        if (samples.size() <= waypointIndex) {
+            return Optional.empty();
+        }
+        
+        double startTime = (waypointTimes.size() > waypointIndex - 1)
+            ? waypointTimes.get(waypointIndex - 1)
+            : samples.get(waypointIndex - 1).timestamp;
+        double endTime = (waypointTimes.size() > waypointIndex)
+            ? waypointTimes.get(waypointIndex)
+            : samples.get(waypointIndex).timestamp;
+        
+        return Optional.of(new AutoConfig.TimedAction(startTime, endTime, command));
+    }
+
     /**
      * Registers example autonomous routines.
      */
@@ -201,66 +222,25 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                int i1 = 1;
-                double t1Start = (waypointTimes.size() > i1 - 1)
-                        ? waypointTimes.get(i1 - 1)
-                        : samples.get(i1 - 1).timestamp;
-                double t1End = (waypointTimes.size() > i1)
-                        ? waypointTimes.get(i1)
-                        : samples.get(i1).timestamp;
                 Command aimAndShoot1 = new Aim();
-                timedActions.add(new AutoConfig.TimedAction(t1Start, t1End, aimAndShoot1));
+                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShoot1)
+                    .ifPresent(timedActions::add);
 
-                int i3 = 3;
-                double t3Start = (waypointTimes.size() > i3 - 1)
-                        ? waypointTimes.get(i3 - 1)
-                        : samples.get(i3 - 1).timestamp;
-                double t3End = (waypointTimes.size() > i3)
-                        ? waypointTimes.get(i3)
-                        : samples.get(i3).timestamp;
-                Command dropIntake = Commands.run(
-                        () -> RobotState.getIntakeArm().deployIntake0Arm(),
-                        RobotState.getIntakeArm());
-                timedActions.add(new AutoConfig.TimedAction(t3Start, t3End, dropIntake));
+                Command dropIntake = IntakeFactory.deployIntake0AndStow1();
+                createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
+                    .ifPresent(timedActions::add);
 
-                int i4 = 4;
-                double t4Start = (waypointTimes.size() > i4 - 1)
-                        ? waypointTimes.get(i4 - 1)
-                        : samples.get(i4 - 1).timestamp;
-                double t4End = (waypointTimes.size() > i4)
-                        ? waypointTimes.get(i4)
-                        : samples.get(i4).timestamp;
-                Command dropAndRunIntake = new ParallelCommandGroup(
-                        Commands.run(
-                                () -> RobotState.getIntakeArm().deployIntake0Arm(),
-                                RobotState.getIntakeArm()),
-                        Commands.run(
-                                () -> RobotState.getIntake().runIntake0Voltage(
-                                        SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE),
-                                RobotState.getIntake()));
-                timedActions.add(new AutoConfig.TimedAction(t4Start, t4End, dropAndRunIntake));
+                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
+                    .ifPresent(timedActions::add);
 
-                int i5 = 5;
-                double t5Start = (waypointTimes.size() > i5 - 1)
-                        ? waypointTimes.get(i5 - 1)
-                        : samples.get(i5 - 1).timestamp;
-                double t5End = (waypointTimes.size() > i5)
-                        ? waypointTimes.get(i5)
-                        : samples.get(i5).timestamp;
-                Command raiseIntake = Commands.run(
-                        () -> RobotState.getIntakeArm().stowIntake0Arm(),
-                        RobotState.getIntakeArm());
-                timedActions.add(new AutoConfig.TimedAction(t5Start, t5End, raiseIntake));
+                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
+                    .ifPresent(timedActions::add);
 
-                int i7 = 7;
-                double t7Start = (waypointTimes.size() > i7 - 1)
-                        ? waypointTimes.get(i7 - 1)
-                        : samples.get(i7 - 1).timestamp;
-                double t7End = (waypointTimes.size() > i7)
-                        ? waypointTimes.get(i7)
-                        : samples.get(i7).timestamp;
                 Command aimAndShoot7 = new Aim();
-                timedActions.add(new AutoConfig.TimedAction(t7Start, t7End, aimAndShoot7));
+                createTimedActionAtWaypoint(7, waypointTimes, samples, aimAndShoot7)
+                    .ifPresent(timedActions::add);
 
                 choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
             }
