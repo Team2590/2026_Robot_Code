@@ -26,6 +26,16 @@ public class Localization extends SubsystemBase {
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
 
+  // Reusable lists to avoid allocations every cycle
+  private final List<Pose3d> allTagPoses = new LinkedList<>();
+  private final List<Pose3d> allRobotPoses = new LinkedList<>();
+  private final List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
+  private final List<Pose3d> allRobotPosesRejected = new LinkedList<>();
+  private final List<Pose3d> tagPoses = new LinkedList<>();
+  private final List<Pose3d> robotPoses = new LinkedList<>();
+  private final List<Pose3d> robotPosesAccepted = new LinkedList<>();
+  private final List<Pose3d> robotPosesRejected = new LinkedList<>();
+
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
     this.questNavIO = questNavIO;
@@ -76,6 +86,7 @@ public class Localization extends SubsystemBase {
       LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
       LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
       if (questNavIO != null) {
+        // Cache pose to avoid potential circular dependency issues
         Pose2d robotPose2d = RobotState.getDrive().getPose();
         Pose3d robotPose3d = new Pose3d(
           robotPose2d.getX(), robotPose2d.getY(), 0,
@@ -91,11 +102,11 @@ public class Localization extends SubsystemBase {
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
 
-    // Initialize logging values
-    List<Pose3d> allTagPoses = new LinkedList<>();
-    List<Pose3d> allRobotPoses = new LinkedList<>();
-    List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
-    List<Pose3d> allRobotPosesRejected = new LinkedList<>();
+    // Clear reusable lists (faster than creating new ones)
+    allTagPoses.clear();
+    allRobotPoses.clear();
+    allRobotPosesAccepted.clear();
+    allRobotPosesRejected.clear();
 
     double minStdDevFactor = Double.MAX_VALUE;
 
@@ -104,11 +115,11 @@ public class Localization extends SubsystemBase {
       io[cameraIndex].updateInputs(inputs[cameraIndex]);
       Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
-      // Initialize logging values
-      List<Pose3d> tagPoses = new LinkedList<>();
-      List<Pose3d> robotPoses = new LinkedList<>();
-      List<Pose3d> robotPosesAccepted = new LinkedList<>();
-      List<Pose3d> robotPosesRejected = new LinkedList<>();
+      // Clear reusable lists for this camera
+      tagPoses.clear();
+      robotPoses.clear();
+      robotPosesAccepted.clear();
+      robotPosesRejected.clear();
 
       // Add tag poses
       for (int tagId : inputs[cameraIndex].tagIds) {
@@ -175,10 +186,12 @@ public class Localization extends SubsystemBase {
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
       }
 
-      // Log camera data
-      Logger.recordOutput(
-          "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
-          robotPoses.toArray(new Pose3d[robotPoses.size()]));
+      // Log camera data (only if there are poses to avoid unnecessary array creation)
+      if (!robotPoses.isEmpty()) {
+        Logger.recordOutput(
+            "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+            robotPoses.toArray(new Pose3d[robotPoses.size()]));
+      }
 
       allTagPoses.addAll(tagPoses);
       allRobotPoses.addAll(robotPoses);
@@ -186,9 +199,11 @@ public class Localization extends SubsystemBase {
       allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
-    // Log summary data
-    Logger.recordOutput(
-        "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+    // Log summary data (only if there are poses)
+    if (!allRobotPoses.isEmpty()) {
+      Logger.recordOutput(
+          "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+    }
   }
 
   @FunctionalInterface

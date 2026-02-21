@@ -15,6 +15,7 @@ public class FuelDetection extends SubsystemBase {
     private final FuelDetectionIOInputsAutoLogged[] inputs;
 
     private final List<Pose3d> allSeenFuelPoses = new ArrayList<>();
+    private final Set<Pose3d> uniquePoses = new HashSet<>(); // Reusable to avoid allocations
 
     public FuelDetection(FuelDetectionIO... fuelDetectionIOs) {
         this.io = new FuelDetectionIO[fuelDetectionIOs.length];
@@ -47,7 +48,7 @@ public class FuelDetection extends SubsystemBase {
     @Override
     public void periodic() {
         allSeenFuelPoses.clear();
-        Set<Pose3d> uniquePoses = new HashSet<>();
+        uniquePoses.clear(); // Reuse instead of creating new HashSet
 
         for (int i = 0; i < io.length; i++) {
             io[i].updateInputs(inputs[i]);
@@ -59,9 +60,11 @@ public class FuelDetection extends SubsystemBase {
 
         allSeenFuelPoses.addAll(uniquePoses);
 
-        // Log aggregated data
+        // Log aggregated data (only create array if there are poses)
         Logger.recordOutput("FuelDetection/TotalUniqueFuels", allSeenFuelPoses.size());
-        Logger.recordOutput("FuelDetection/SeenFuelPoses", allSeenFuelPoses.toArray(new Pose3d[0]));
+        if (!allSeenFuelPoses.isEmpty()) {
+            Logger.recordOutput("FuelDetection/SeenFuelPoses", allSeenFuelPoses.toArray(new Pose3d[0]));
+        }
         
         // For compatibility with old logging, log the best overall pose
         Pose3d bestPose = getBestFuelPose();
