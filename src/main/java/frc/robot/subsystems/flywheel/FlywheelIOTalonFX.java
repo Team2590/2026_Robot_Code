@@ -97,7 +97,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     follower.getConfigurator().apply(followerCfg);
 
     follower.setControl(
-        new Follower(leaderCanId, followerOpposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned).withUpdateFreqHz(1000));
+        new Follower(leaderCanId, followerOpposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
 
     position = leader.getPosition();
     velocity = leader.getVelocity();
