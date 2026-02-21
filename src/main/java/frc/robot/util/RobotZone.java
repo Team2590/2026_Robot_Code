@@ -1,5 +1,6 @@
 package frc.robot.util;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import frc.robot.RobotState;
@@ -19,7 +20,11 @@ public class RobotZone {
     private static double OUTER_BLUE_TRENCH_MARK = 3.55;
 
     public static Zones getZone(){
-        double poseXCoord = RobotState.getDrive().getPose().getX();
+        return getZone(RobotState.getDrive().getPose());
+    }
+
+    public static Zones getZone(Pose2d pose){
+        double poseXCoord = pose.getX();
         if(DriverStation.getAlliance().isPresent()){
             if(DriverStation.getAlliance().get() == Alliance.Red){
                 if(poseXCoord > OUTER_RED_TRENCH_MARK){

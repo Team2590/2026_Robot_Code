@@ -8,6 +8,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -244,11 +245,13 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        drive.periodic();
         updateComponentPoses();
         // updateAim();
-        Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
-        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
+
+        Pose2d currentPose = drive.getPose();
+        ChassisSpeeds currentChassisSpeeds = drive.getChassisSpeeds();
+        Logger.recordOutput("Odometry/Zone", RobotZone.getZone(currentPose));
+        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection(currentChassisSpeeds));
     }
 
   public void updateComponentPoses() {

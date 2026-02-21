@@ -13,7 +13,10 @@ public class RobotDirection {
     private static Directions lastDirection = Directions.LEFT;
 
     public static Directions getDirection() {
-        ChassisSpeeds chassisSpeeds = RobotState.getDrive().getChassisSpeeds();
+        return getDirection(RobotState.getDrive().getChassisSpeeds());
+    }
+
+    public static Directions getDirection(ChassisSpeeds chassisSpeeds) {
         double vy = chassisSpeeds.vyMetersPerSecond;
 
         if (vy > MIN_SPEED_MPS) {
