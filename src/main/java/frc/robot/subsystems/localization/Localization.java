@@ -36,6 +36,12 @@ public class Localization extends SubsystemBase {
   private final List<Pose3d> robotPosesAccepted = new LinkedList<>();
   private final List<Pose3d> robotPosesRejected = new LinkedList<>();
 
+  // Cache field boundaries to avoid repeated lookups
+  private final double fieldLength;
+  private final double fieldWidth;
+
+  // Note: Matrix is immutable, so we can't reuse it, but VecBuilder.fill() is already optimized
+
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
     this.questNavIO = questNavIO;
@@ -59,6 +65,10 @@ public class Localization extends SubsystemBase {
     for (int i = 0; i < inputs.length; i++) {
       inputs[i] = new LocalizationIOInputsAutoLogged();
     }
+
+    // Cache field boundaries
+    this.fieldLength = aprilTagLayout.getFieldLength();
+    this.fieldWidth = aprilTagLayout.getFieldWidth();
   }
 
   public void resetQuestPose() {
@@ -115,73 +125,84 @@ public class Localization extends SubsystemBase {
       io[cameraIndex].updateInputs(inputs[cameraIndex]);
       Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
+      // Early exit if no observations to process
+      if (inputs[cameraIndex].poseObservations.length == 0) {
+        continue;
+      }
+
       // Clear reusable lists for this camera
       tagPoses.clear();
       robotPoses.clear();
       robotPosesAccepted.clear();
       robotPosesRejected.clear();
 
-      // Add tag poses
-      for (int tagId : inputs[cameraIndex].tagIds) {
-        var tagPose = aprilTagLayout.getTagPose(tagId);
-        if (tagPose.isPresent()) {
-          tagPoses.add(tagPose.get());
+      // Add tag poses (only if there are tag IDs to avoid unnecessary work)
+      int[] tagIds = inputs[cameraIndex].tagIds;
+      if (tagIds.length > 0) {
+        for (int tagId : tagIds) {
+          var tagPose = aprilTagLayout.getTagPose(tagId);
+          if (tagPose.isPresent()) {
+            tagPoses.add(tagPose.get());
+          }
         }
       }
       Logger.recordOutput(
-          "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
+          "Localization/Camera" + cameraIndex + "TagIds", tagIds);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
-        // Check whether to reject pose
-        boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
-            || (observation.tagCount() == 1
-                && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
-            || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
+        // Cache pose and values to avoid repeated method calls
+        Pose3d observationPose = observation.pose();
+        double poseX = observationPose.getX();
+        double poseY = observationPose.getY();
+        double poseZ = observationPose.getZ();
+        int tagCount = observation.tagCount();
 
-            // Must be within the field boundaries
-            || observation.pose().getX() < 0.0
-            || observation.pose().getX() > aprilTagLayout.getFieldLength()
-            || observation.pose().getY() < 0.0
-            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+        // Check whether to reject pose (use cached values and field boundaries)
+        boolean rejectPose = tagCount == 0 // Must have at least one tag
+            || (tagCount == 1 && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
+            || Math.abs(poseZ) > maxZError // Must have realistic Z coordinate
+            || poseX < 0.0 || poseX > fieldLength // Must be within field boundaries (use cached)
+            || poseY < 0.0 || poseY > fieldWidth;
+
         // Add pose to log
-        robotPoses.add(observation.pose());
+        robotPoses.add(observationPose);
         if (rejectPose) {
-          robotPosesRejected.add(observation.pose());
-        } else {
-          robotPosesAccepted.add(observation.pose());
+          robotPosesRejected.add(observationPose);
+          continue; // Skip processing if rejected
         }
 
-        // Skip if rejected
-        if (rejectPose) {
-          continue;
-        }
+        robotPosesAccepted.add(observationPose);
 
-        // For other vision observations (e.g., PhotonVision), calculate standard
-        // deviations and
-        // send as corrections
-        double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
-        if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
-          minStdDevFactor = stdDevFactor;
-        }
-        double linearStdDev = linearStdDevBaseline * stdDevFactor;
-        double angularStdDev = angularStdDevBaseline * stdDevFactor;
-        if (observation.type() == PoseObservationType.MEGATAG_2) {
-          linearStdDev *= linearStdDevMegatag2Factor;
-          angularStdDev *= angularStdDevMegatag2Factor;
-        } else if (cameraIndex < cameraStdDevFactors.length) {
-          linearStdDev *= cameraStdDevFactors[cameraIndex];
-          angularStdDev *= cameraStdDevFactors[cameraIndex];
-        }
+        // Calculate standard deviations and send as corrections
+        double linearStdDev;
+        double angularStdDev;
 
         if (observation.type() == PoseObservationType.QUESTNAV) {
           linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
           angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
+        } else {
+          // Use multiplication instead of Math.pow for better performance (x^2 = x*x)
+          double avgDistance = observation.averageTagDistance();
+          double stdDevFactor = (avgDistance * avgDistance) / tagCount;
+          if (stdDevFactor < minStdDevFactor) {
+            minStdDevFactor = stdDevFactor;
+          }
+          linearStdDev = linearStdDevBaseline * stdDevFactor;
+          angularStdDev = angularStdDevBaseline * stdDevFactor;
+
+          if (observation.type() == PoseObservationType.MEGATAG_2) {
+            linearStdDev *= linearStdDevMegatag2Factor;
+            angularStdDev *= angularStdDevMegatag2Factor;
+          } else if (cameraIndex < cameraStdDevFactors.length) {
+            linearStdDev *= cameraStdDevFactors[cameraIndex];
+            angularStdDev *= cameraStdDevFactors[cameraIndex];
+          }
         }
 
         // Send vision observation as correction
         consumer.accept(
-            observation.pose().toPose2d(),
+            observationPose.toPose2d(),
             observation.timestamp(),
             VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
       }
@@ -189,7 +210,7 @@ public class Localization extends SubsystemBase {
       // Log camera data (only if there are poses to avoid unnecessary array creation)
       if (!robotPoses.isEmpty()) {
         Logger.recordOutput(
-            "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+            "Localization/Camera" + cameraIndex + "/RobotPoses",
             robotPoses.toArray(new Pose3d[robotPoses.size()]));
       }
 
