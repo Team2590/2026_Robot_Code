@@ -5,8 +5,13 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
 import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.RobotState;
+import frc.robot.SubsystemConstants;
+import frc.robot.CommandFactories.IntakeFactory;
+import frc.robot.commands.Aim;
+
 import org.littletonrobotics.junction.Logger;
 
 import java.util.ArrayList;
@@ -27,6 +32,7 @@ public class NemesisAutoBuilder {
 
     public static void initialize() {
         Logger.recordOutput("Auto/Builder/Status", "Initializing...");
+        AutoConfig.configureAutoBuilder();
         PathManager.initialize();
 
         autoChooser = new SendableChooser<>();
@@ -121,6 +127,26 @@ public class NemesisAutoBuilder {
         return auto;
     }
 
+    private static Optional<AutoConfig.TimedAction> createTimedActionAtWaypoint(
+        int waypointIndex,
+        List<Double> waypointTimes,
+        List<AutoConfig.TrajectorySample> samples,
+        Command command) {
+        
+        if (samples.size() <= waypointIndex) {
+            return Optional.empty();
+        }
+        
+        double startTime = (waypointTimes.size() > waypointIndex - 1)
+            ? waypointTimes.get(waypointIndex - 1)
+            : samples.get(waypointIndex - 1).timestamp;
+        double endTime = (waypointTimes.size() > waypointIndex)
+            ? waypointTimes.get(waypointIndex)
+            : samples.get(waypointIndex).timestamp;
+        
+        return Optional.of(new AutoConfig.TimedAction(startTime, endTime, command));
+    }
+
     /**
      * Registers example autonomous routines.
      */
@@ -149,42 +175,87 @@ public class NemesisAutoBuilder {
                 .thenWait(1.0) // Simulate scoring
                 .buildAndRegister();
 
-
         AutoConfig.loadAllPaths();
-        Optional<AutoConfig.ChoreoTrajectory> choreoPath = AutoConfig.getPath("NewPath");
 
-        NemesisAutoBuilder choreoAuto = new NemesisAutoBuilder("Choreo Path Auto");
-
-        if (choreoPath.isPresent()) {
-            List<AutoConfig.TrajectorySample> samples = choreoPath.get().getSamples();
-            if (!samples.isEmpty()) {
-                choreoAuto.startWith(Commands.runOnce(() -> RobotState.getDrive().setPose(samples.get(0).getPose())));
-                for (int i = 1; i < samples.size(); i++) {
-                    AutoConfig.TrajectorySample sample = samples.get(i);
-                    Command driveToNextWaypoint = PathManager.pathfindToPose(sample.getPose());
-
-                    // EXAMPLE: Run a command IN PARALLEL with a path segment.
-                    // Here, we run the intake while driving to the waypoint at index 3.
-                    // The `thenDeadline` group will end as soon as the drive command finishes.
-                    if (i == 2) {
-                        // Replace this with your desired parallel command.
-                        // This command runs the intake at 6.0V and requires the Intake subsystem.
-                        // It will be interrupted by the deadline (the drive command).
-                        Command runIntakeCommand = Commands.run(
-                                () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
-                                RobotState.getIntake());
-                        choreoAuto.thenDeadline(driveToNextWaypoint, runIntakeCommand);
-                    } else {
-                        // For all other waypoints, just drive there sequentially.
-                        choreoAuto.thenAction(driveToNextWaypoint);
-                    }
-                }
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathTest = AutoConfig.getPath("NewPath");
+        Optional<Command> choreoNewPath = Optional.empty();
+        if (choreoPathTest.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathTest.get();
+            List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/NewPath/SamplesSize", samples.size());
+            if (samples.size() >= 3) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+                int i = 2;
+                double startTime = (waypointTimes.size() > i - 1)
+                        ? waypointTimes.get(i - 1)
+                        : samples.get(i - 1).timestamp;
+                double endTime = (waypointTimes.size() > i)
+                        ? waypointTimes.get(i)
+                        : samples.get(i).timestamp;
+                Command runIntakeCommand = Commands.run(
+                        () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
+                        RobotState.getIntake());
+                timedActions.add(new AutoConfig.TimedAction(startTime, endTime, runIntakeCommand));
+                choreoNewPath = AutoConfig.buildChoreoAutoWithTimedActions("NewPath", timedActions);
             }
-        } else {
-            Logger.recordOutput("Auto/ChoreoExample/Fallback", true);
+        }
+        if (choreoNewPath.isEmpty()) {
+            choreoNewPath = AutoConfig.buildChoreoAuto("NewPath");
         }
 
-        choreoAuto.buildAndRegister();
+        if (choreoNewPath.isPresent()) {
+            new NemesisAutoBuilder("Choreo Path Auto")
+                    .startWith(choreoNewPath.get())
+                    .buildAndRegister();
+        } else {
+            Logger.recordOutput("Auto/Choreo/NewPathNotFound", true);
+        }
+
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrench");
+        Optional<Command> choreoStartATrench = Optional.empty();
+        if (choreoPathStartATrench.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrench.get();
+            List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
+            if (samples.size() >= 8) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command aimAndShoot1 = new Aim();
+                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShoot1)
+                    .ifPresent(timedActions::add);
+
+                Command dropIntake = IntakeFactory.deployIntake0AndStow1();
+                createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
+                    .ifPresent(timedActions::add);
+
+                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
+                    .ifPresent(timedActions::add);
+
+                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
+                    .ifPresent(timedActions::add);
+
+                Command aimAndShoot7 = new Aim();
+                createTimedActionAtWaypoint(7, waypointTimes, samples, aimAndShoot7)
+                    .ifPresent(timedActions::add);
+
+                choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
+            }
+        }
+        if (choreoStartATrench.isEmpty()) {
+            choreoStartATrench = AutoConfig.buildChoreoAuto("StartATrench");
+        }
+
+        if (choreoStartATrench.isPresent()) {
+            new NemesisAutoBuilder("Start A Trench")
+                    .startWith(choreoStartATrench.get())
+                    .buildAndRegister();
+        } else {
+            Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
+        }
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
