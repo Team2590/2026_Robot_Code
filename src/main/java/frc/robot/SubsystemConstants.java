@@ -16,7 +16,7 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class SubsystemConstants {
   public static final Mode simMode = Mode.SIM;
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : simMode;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : simMode;
 
   public static enum Mode {
     SIM,
@@ -76,5 +76,5 @@ public final class SubsystemConstants {
     public static final int busUtilMax = 1;
   }
 
-  public static boolean tuningMode = false;
+  public static boolean tuningMode = true;
 }

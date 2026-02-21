@@ -108,9 +108,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
-    // leader.optimizeBusUtilization(0, 1);
-    // follower.optimizeBusUtilization(0, 1);
+        1000.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
   }
 
   @Override
@@ -173,13 +171,13 @@ public class FlywheelIOTalonFX implements FlywheelIO {
 
   public void setRPM(double rpm) {
     double targetRPS = (rpm * reduction) / 60.0;
-    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS).withUpdateFreqHz(1000));
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
     targetRPM = rpm;
   }
 
   public void setRPMTuning() {
     double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
-    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS).withUpdateFreqHz(1000));
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
   }
 
   @Override
