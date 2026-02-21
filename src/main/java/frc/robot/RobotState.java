@@ -61,6 +61,8 @@ import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
 
+import edu.wpi.first.wpilibj.DriverStation;
+
 public class RobotState extends SubsystemBase {
   @Getter
   private static TunerConstantsWrapper constantsWrapper;
@@ -84,6 +86,9 @@ public class RobotState extends SubsystemBase {
   private static Feeder feeder;
   @Getter
   private static Climb climb;
+  @Getter
+  private static FuelDetection fuelDetection;
+
   /**
    * Helper for safely checking if the climb subsystem exists.
    * Climb is not initialized on MARVIN/MILANO yet (no hardware)
@@ -99,14 +104,13 @@ public class RobotState extends SubsystemBase {
     return climb != null;
   }
 
-  private static FuelDetection fuelDetection;
-
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
       new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
   @Getter
   private static Localization localization;
 
-  private ShootWhileMoveOutputs shootWhileMoveOutputs;
+  static @Getter
+  private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -126,8 +130,8 @@ public class RobotState extends SubsystemBase {
         // Simulated subsystems
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
@@ -163,17 +167,17 @@ public class RobotState extends SubsystemBase {
             drive::addVisionMeasurement,
             null,
             new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         break;
       case SIM:
-        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 0.001),
-            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 0.001));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         drive = new Drive(
             new GyroIO() {
             },
@@ -206,8 +210,8 @@ public class RobotState extends SubsystemBase {
       default:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
@@ -242,7 +246,7 @@ public class RobotState extends SubsystemBase {
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         drive.periodic();
         updateComponentPoses();
-        updateAim();
+        // updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
     }
@@ -251,7 +255,7 @@ public class RobotState extends SubsystemBase {
     componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
   }
 
-  public void updateAim() {
-    // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
-  }
+  // public void updateAim() {
+  //   // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
+  // }
 }

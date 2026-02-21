@@ -7,16 +7,36 @@ public class TurretUtil {
             double desiredFieldDeg,
             double currentTurretDeg) {
 
-        double targetRobotRelative = desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees();
+        double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
 
-        targetRobotRelative = wrapTo180(targetRobotRelative);
-
-        double closest = getClosestEquivalent(targetRobotRelative, currentTurretDeg);
+        if (targetRobotRelative <= 180) {
+            return targetRobotRelative;
+        }
 
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
         double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
 
-        return clamp(closest, minAllowed, maxAllowed);
+        double deltaA = Math.abs(targetRobotRelative - currentTurretDeg);
+        double deltaB = Math.abs(targetRobotRelative - currentTurretDeg - 360);
+
+        double closest;
+        double chosen;
+        if (deltaA < deltaB) {
+            closest = targetRobotRelative;
+        } else {
+            closest = targetRobotRelative - 360;
+        }
+
+        if (Math.min(deltaA, deltaB) <= SubsystemConstants.TurretConstants.CLOSE_THRESHOLD) {
+            chosen = closest;
+        } else if (Math.abs(targetRobotRelative) <= 270) {
+            chosen = targetRobotRelative;
+        } else {
+            chosen = targetRobotRelative - 360;
+        }
+
+        return chosen;
+
     }
 
     private static double wrapTo180(double degrees) {
@@ -24,16 +44,6 @@ public class TurretUtil {
         if (degrees >= 180.0) degrees -= 360.0;
         if (degrees < -180.0) degrees += 360.0;
         return degrees;
-    }
-
-    private static double getClosestEquivalent(double target, double current) {
-        double currentWrapped = wrapTo180(current);
-        double delta = wrapTo180(target - currentWrapped);
-        double closest = current + delta;
-        if (closest < -180) {
-            return closest + 360;
-        }
-        return closest;
     }
 
     private static double clamp(double value, double min, double max) {

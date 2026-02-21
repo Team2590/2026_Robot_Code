@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.FieldConstants;
+import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import org.littletonrobotics.junction.Logger;
 import java.util.function.Supplier;
@@ -54,17 +55,17 @@ public final class PathManager {
             Rotation2d.fromDegrees(-90));
 
     public static final Pose2d NEUTRAL_CENTER = new Pose2d(
-            AutoConfig.FIELD_LENGTH / 2.0,
-            AutoConfig.FIELD_WIDTH / 2.0,
+            PhysicalConstants.FIELD_LENGTH / 2.0,
+            PhysicalConstants.FIELD_WIDTH / 2.0,
             Rotation2d.fromDegrees(0));
 
     public static final Pose2d NEUTRAL_LEFT = new Pose2d(
-            AutoConfig.FIELD_LENGTH / 2.0,
-            AutoConfig.FIELD_WIDTH - 1.5,
+            PhysicalConstants.FIELD_LENGTH / 2.0,
+            PhysicalConstants.FIELD_WIDTH - 1.5,
             Rotation2d.fromDegrees(90));
 
     public static final Pose2d NEUTRAL_RIGHT = new Pose2d(
-            AutoConfig.FIELD_LENGTH / 2.0,
+            PhysicalConstants.FIELD_LENGTH / 2.0,
             1.5,
             Rotation2d.fromDegrees(-90));
 
@@ -223,7 +224,7 @@ public final class PathManager {
     private static Pose2d flipForAlliance(Pose2d pose) {
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
             return new Pose2d(
-                    AutoConfig.FIELD_LENGTH - pose.getX(),
+                    PhysicalConstants.FIELD_LENGTH - pose.getX(),
                     pose.getY(),
                     new Rotation2d(Math.PI - pose.getRotation().getRadians()));
         }

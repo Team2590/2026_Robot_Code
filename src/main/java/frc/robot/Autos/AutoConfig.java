@@ -2,11 +2,25 @@ package frc.robot.Autos;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.config.ModuleConfig;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.util.FileVersionException;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import frc.robot.PhysicalConstants;
+import frc.robot.RobotState;
+import frc.robot.subsystems.drive.Drive;
 import org.littletonrobotics.junction.Logger;
 
 import java.io.File;
@@ -37,10 +51,25 @@ public final class AutoConfig {
     private static boolean pathsLoaded = false;
 
     /** Field length in meters. */
-    public static final double FIELD_LENGTH = 16.54;
+    private static final double FIELD_LENGTH = PhysicalConstants.FIELD_LENGTH;
+    private static final double FIELD_WIDTH = PhysicalConstants.FIELD_WIDTH;
+    private static final double ROBOT_MASS_KG = PhysicalConstants.ROBOT_MASS_KG;
+    private static final double ROBOT_MOI = PhysicalConstants.ROBOT_MOI;
+    private static final double DEFAULT_WHEEL_COF = PhysicalConstants.DEFAULT_WHEEL_COF;
 
-    /** Field width in meters. */
-    public static final double FIELD_WIDTH = 8.21;
+    private static boolean autoBuilderConfigured = false;
+
+    public static class TimedAction {
+        public final double startTimeSec;
+        public final double endTimeSec;
+        public final Command command;
+
+        public TimedAction(double startTimeSec, double endTimeSec, Command command) {
+            this.startTimeSec = startTimeSec;
+            this.endTimeSec = endTimeSec;
+            this.command = command;
+        }
+    }
 
     private AutoConfig() {
         // Prevent instantiation
@@ -94,11 +123,13 @@ public final class AutoConfig {
     public static class ChoreoTrajectory {
         private final String name;
         private final List<TrajectorySample> samples;
+        private final List<Double> waypointTimes;
         private final double totalTime;
 
-        public ChoreoTrajectory(String name, List<TrajectorySample> samples) {
+        public ChoreoTrajectory(String name, List<TrajectorySample> samples, List<Double> waypointTimes) {
             this.name = name;
             this.samples = samples;
+            this.waypointTimes = waypointTimes;
             this.totalTime = samples.isEmpty() ? 0 : samples.get(samples.size() - 1).timestamp;
         }
 
@@ -112,6 +143,10 @@ public final class AutoConfig {
 
         public List<TrajectorySample> getSamples() {
             return samples;
+        }
+
+        public List<Double> getWaypointTimes() {
+            return waypointTimes;
         }
 
         public Optional<TrajectorySample> getInitialSample() {
@@ -207,10 +242,15 @@ public final class AutoConfig {
             }
         }
 
-        // Also try to load from the source location for simulation
+        // Also try to load from the source location for simulation and deploy directory
         File srcChoreoDir = new File("src/main/java/frc/robot/Autos/Choreo Paths");
         if (srcChoreoDir.exists() && srcChoreoDir.isDirectory()) {
             totalLoaded += loadPathsFromDirectory(srcChoreoDir);
+        }
+
+        File deployChoreoDir = new File("src/main/deploy/choreo");
+        if (deployChoreoDir.exists() && deployChoreoDir.isDirectory()) {
+            totalLoaded += loadPathsFromDirectory(deployChoreoDir);
         }
 
         pathsLoaded = true;
@@ -278,7 +318,15 @@ public final class AutoConfig {
                 sampleList.add(new TrajectorySample(timestamp, x, y, heading, vx, vy, omega));
             }
 
-            return new ChoreoTrajectory(name, sampleList);
+            List<Double> waypointTimes = new ArrayList<>();
+            JsonNode waypointTimesNode = trajectory.get("waypoints");
+            if (waypointTimesNode != null && waypointTimesNode.isArray()) {
+                for (JsonNode wpTime : waypointTimesNode) {
+                    waypointTimes.add(wpTime.asDouble());
+                }
+            }
+
+            return new ChoreoTrajectory(name, sampleList, waypointTimes);
 
         } catch (IOException e) {
             Logger.recordOutput("Auto/PathLoader/Error/" + name, "Failed to parse: " + e.getMessage());
@@ -301,6 +349,7 @@ public final class AutoConfig {
         }
 
         List<TrajectorySample> samples = new ArrayList<>();
+        List<Double> waypointTimes = new ArrayList<>();
         double time = 0;
         double timePerWaypoint = 1.0; // Estimate 1 second between waypoints
 
@@ -314,10 +363,11 @@ public final class AutoConfig {
             double heading = headingNode.has("val") ? headingNode.get("val").asDouble() : headingNode.asDouble();
 
             samples.add(new TrajectorySample(time, x, y, heading, 0, 0, 0));
+            waypointTimes.add(time);
             time += timePerWaypoint;
         }
 
-        return new ChoreoTrajectory(name, samples);
+        return new ChoreoTrajectory(name, samples, waypointTimes);
     }
 
     /**
@@ -373,5 +423,201 @@ public final class AutoConfig {
      */
     public static boolean shouldMirrorPaths() {
         return DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
+    }
+
+    public static void configureAutoBuilder() {
+        if (autoBuilderConfigured) {
+            Logger.recordOutput("Auto/AutoBuilder/Status", "Already configured");
+            return;
+        }
+
+        try {
+            RobotConfig robotConfig = loadRobotConfig();
+            PPHolonomicDriveController controller = new PPHolonomicDriveController(
+                    new PIDConstants(5.0, 0.0, 0.0),
+                    new PIDConstants(4.0, 0.0, 0.0));
+
+            AutoBuilder.configure(
+                    RobotState.getDrive()::getPose,
+                    RobotState.getDrive()::setPose,
+                    RobotState.getDrive()::getChassisSpeeds,
+                    RobotState.getDrive()::runVelocity,
+                    controller,
+                    robotConfig,
+                    AutoConfig::shouldMirrorPaths,
+                    RobotState.getDrive());
+
+            autoBuilderConfigured = true;
+            Logger.recordOutput("Auto/AutoBuilder/Configured", true);
+        } catch (Exception e) {
+            Logger.recordOutput("Auto/AutoBuilder/Error", e.getMessage());
+        }
+    }
+
+    private static RobotConfig loadRobotConfig() {
+        try {
+            RobotConfig guiConfig = RobotConfig.fromGUISettings();
+            if (guiConfig.hasValidConfig()) {
+                Logger.recordOutput("Auto/AutoBuilder/RobotConfig", "GUI");
+                return guiConfig;
+            }
+            Logger.recordOutput("Auto/AutoBuilder/RobotConfig", "GUI invalid, using fallback");
+        } catch (Exception e) {
+            Logger.recordOutput("Auto/AutoBuilder/RobotConfig", "GUI load failed, using fallback");
+        }
+
+        return buildRobotConfigFallback();
+    }
+
+    private static RobotConfig buildRobotConfigFallback() {
+        var constants = RobotState.getConstantsWrapper();
+        var fl = constants.getFrontLeft();
+
+        double wheelRadius = fl.WheelRadius;
+        double maxSpeedMps = constants.getKSpeedAt12Volts().in(edu.wpi.first.units.Units.MetersPerSecond);
+        double driveGearing = fl.DriveMotorGearRatio;
+        double driveCurrentLimit = fl.SlipCurrent;
+
+        ModuleConfig moduleConfig = new ModuleConfig(
+                wheelRadius,
+                maxSpeedMps,
+                DEFAULT_WHEEL_COF,
+                DCMotor.getFalcon500(1),
+                driveGearing,
+                driveCurrentLimit,
+                1);
+
+        Translation2d[] moduleOffsets = Drive.getModuleTranslations();
+        return new RobotConfig(ROBOT_MASS_KG, ROBOT_MOI, moduleConfig, moduleOffsets);
+    }
+
+    public static Optional<Command> buildChoreoAuto(String trajectoryName) {
+        try {
+            Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
+            if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
+                Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+                return Optional.empty();
+            }
+            PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
+            if (path.numPoints() == 0) {
+                Logger.recordOutput("Auto/Choreo/EmptyPath/" + trajectoryName, true);
+                return Optional.empty();
+            }
+            Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
+            Command reset = AutoBuilder.resetOdom(startPose);
+            Command follow = AutoBuilder.followPath(path);
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+        } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
+            Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
+            return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, List.of());
+        }
+    }
+
+    public static Optional<Command> buildChoreoAutoWithTimedActions(
+            String trajectoryName,
+            List<TimedAction> timedActions) {
+        try {
+            Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
+            if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
+                Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+                return Optional.empty();
+            }
+            PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
+            if (path.numPoints() == 0) {
+                Logger.recordOutput("Auto/Choreo/EmptyPath/" + trajectoryName, true);
+                return Optional.empty();
+            }
+            Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
+            Command reset = AutoBuilder.resetOdom(startPose);
+            Command follow = AutoBuilder.followPath(path);
+
+            if (timedActions == null || timedActions.isEmpty()) {
+                return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+            }
+
+            timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
+
+            List<Command> actionSteps = new ArrayList<>();
+            double lastTime = 0.0;
+            for (TimedAction action : timedActions) {
+                double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
+                double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
+                if (waitTime > 0.0) {
+                    actionSteps.add(Commands.waitSeconds(waitTime));
+                }
+                if (runTime > 0.0) {
+                    actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
+                } else {
+                    actionSteps.add(action.command);
+                }
+                lastTime = Math.max(lastTime, action.endTimeSec);
+            }
+
+            Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+            Command auto = Commands.sequence(
+                    reset,
+                    Commands.deadline(follow, actionsSequence))
+                    .withName("FollowChoreo_" + trajectoryName);
+            return Optional.of(auto);
+        } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
+            Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
+            return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, timedActions);
+        }
+    }
+
+    private static Optional<Command> buildChoreoAutoWithTimedActionsFromSamples(
+            String trajectoryName,
+            List<TimedAction> timedActions) {
+        Optional<ChoreoTrajectory> trajectoryOpt = getPath(trajectoryName);
+        if (trajectoryOpt.isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/PathNotFound/" + trajectoryName, true);
+            return Optional.empty();
+        }
+
+        ChoreoTrajectory trajectory = trajectoryOpt.get();
+        List<TrajectorySample> samples = trajectory.getSamples();
+        if (samples.isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+            return Optional.empty();
+        }
+
+        Pose2d startPose = shouldMirrorPaths()
+                ? samples.get(0).mirror().getPose()
+                : samples.get(0).getPose();
+
+        Command reset = Commands.runOnce(
+                () -> RobotState.getDrive().setPose(startPose),
+                RobotState.getDrive());
+
+        Command follow = new AutoExecutor().followPath(trajectoryName);
+
+        if (timedActions == null || timedActions.isEmpty()) {
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+        }
+
+        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
+
+        List<Command> actionSteps = new ArrayList<>();
+        double lastTime = 0.0;
+        for (TimedAction action : timedActions) {
+            double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
+            double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
+            if (waitTime > 0.0) {
+                actionSteps.add(Commands.waitSeconds(waitTime));
+            }
+            if (runTime > 0.0) {
+                actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
+            } else {
+                actionSteps.add(action.command);
+            }
+            lastTime = Math.max(lastTime, action.endTimeSec);
+        }
+
+        Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+        Command auto = Commands.sequence(
+                reset,
+                Commands.deadline(follow, actionsSequence))
+                .withName("FollowChoreo_" + trajectoryName);
+        return Optional.of(auto);
     }
 }

@@ -29,12 +29,12 @@ public final class SubsystemConstants {
 
   public final class IntakeArm0ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class IntakeArm1ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class Intake0ConstantsMilano {
@@ -56,6 +56,7 @@ public final class SubsystemConstants {
   public final class TurretConstants {
     public static final double TURRET_CLOCKWISE_LIMIT = 180;
     public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
+    public static final double CLOSE_THRESHOLD = 150;
   }
 
   public static final class ClimbConstants {
