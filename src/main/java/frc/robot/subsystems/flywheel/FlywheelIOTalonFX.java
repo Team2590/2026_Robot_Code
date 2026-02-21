@@ -97,7 +97,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     follower.getConfigurator().apply(followerCfg);
 
     follower.setControl(
-        new Follower(leaderCanId, followerOpposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned));
+        new Follower(leaderCanId, followerOpposeLeader ? MotorAlignmentValue.Opposed : MotorAlignmentValue.Aligned).withUpdateFreqHz(1000));
 
     position = leader.getPosition();
     velocity = leader.getVelocity();
@@ -109,8 +109,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
-    leader.optimizeBusUtilization(0, 1);
-    follower.optimizeBusUtilization(0, 1);
+    // leader.optimizeBusUtilization(0, 1);
+    // follower.optimizeBusUtilization(0, 1);
   }
 
   @Override
