@@ -63,3 +63,4 @@ public class TurretIOSim implements TurretIO {
   public void resetPositionDegreesAbsolute(double positionDegrees) {
     sim.setAngle(Units.degreesToRadians(positionDegrees));
   }
+}
