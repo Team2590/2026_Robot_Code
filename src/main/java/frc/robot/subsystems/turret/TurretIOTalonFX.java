@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.AnalogPotentiometer;
 import frc.robot.util.LoggedTunableNumber;
 
 public class TurretIOTalonFX implements TurretIO {
@@ -40,6 +41,7 @@ public class TurretIOTalonFX implements TurretIO {
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Turret/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
+  private final AnalogPotentiometer potentiometer;
 
   public TurretIOTalonFX(
       int canId,
@@ -47,7 +49,10 @@ public class TurretIOTalonFX implements TurretIO {
       int currentLimitAmps,
       boolean invert,
       boolean brake,
-      double reduction) {
+      double reduction,
+      int potentiometerChannel,
+      double potentiometerFullRangeDegrees,
+      double potentiometerOffsetDegrees) {
     talon = new TalonFX(canId, canBus);
     cfg = new TalonFXConfiguration();
     slot0Configs = cfg.Slot0;
@@ -83,10 +88,10 @@ public class TurretIOTalonFX implements TurretIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-    // cancoderPosition,
-    // cancoderAbsPosition
     );
     talon.optimizeBusUtilization(0, 1);
+
+    potentiometer = new AnalogPotentiometer(potentiometerChannel, potentiometerFullRangeDegrees, potentiometerOffsetDegrees);
   }
 
   public void updateInputs(TurretIOInputs inputs) {
@@ -100,6 +105,9 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+
+    inputs.potentiometerConnected = true;
+    inputs.potentiometerPositionDegrees = potentiometer.get();
   }
 
   @Override
@@ -117,5 +125,10 @@ public class TurretIOTalonFX implements TurretIO {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
     talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
     this.targetDegrees = positionDegrees;
+  }
+
+  @Override
+  public void resetPositionDegreesAbsolute(double positionDegrees) {
+    talon.setPosition(Units.degreesToRotations(positionDegrees) * reduction);
   }
 }

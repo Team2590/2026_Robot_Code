@@ -10,6 +10,7 @@ import frc.robot.util.TurretUtil;
 public class Turret extends SubsystemBase {
   public TurretIO turretIO;
   private TurretIOInputsAutoLogged inputs = new TurretIOInputsAutoLogged();
+  private boolean initializedFromPotentiometer = false;
 
   public Turret(TurretIO turretIO) {
     this.turretIO = turretIO;
@@ -19,6 +20,12 @@ public class Turret extends SubsystemBase {
   public void periodic() {
     turretIO.updateInputs(inputs);
     Logger.processInputs("Turret", inputs);
+
+    // Initialize turret position from potentiometer on first valid reading
+    if (!initializedFromPotentiometer && inputs.potentiometerConnected) {
+      turretIO.resetPositionDegreesAbsolute(inputs.potentiometerPositionDegrees);
+      initializedFromPotentiometer = true;
+    }
   }
 
   public void setPositionDegreesFieldRelative(double positionDegrees) {
