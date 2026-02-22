@@ -6,7 +6,7 @@ public interface HoodIO {
   @AutoLog
   class HoodIOInputs {
     public boolean connected = false;
-    public double positionDegrees = 0.0;
+    public double positionDegrees = 15.0;
     public double velocityDegreesPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double targetDegrees = 0.0;
