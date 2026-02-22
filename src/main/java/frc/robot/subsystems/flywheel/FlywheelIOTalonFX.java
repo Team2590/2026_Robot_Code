@@ -108,9 +108,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
-    leader.optimizeBusUtilization(0, 1);
-    follower.optimizeBusUtilization(0, 1);
+        1000.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
   }
 
   @Override

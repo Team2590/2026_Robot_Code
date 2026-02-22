@@ -276,7 +276,6 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        drive.periodic();
         updateComponentPoses();
         // updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
