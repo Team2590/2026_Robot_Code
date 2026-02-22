@@ -61,6 +61,9 @@ public class TurretIOTalonFX implements TurretIO {
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
+    cfg.Voltage.PeakForwardVoltage = 0.5;
+    cfg.Voltage.PeakReverseVoltage = -0.5;
+
     slot0Configs.kS = kS.get();
     slot0Configs.kV = kV.get();
     slot0Configs.kP = kP.get();
@@ -100,6 +103,41 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+
+    updateTunableNumbers();
+  }
+
+  private void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (configChanged) {
+      talon.getConfigurator().apply(cfg);
+    }
   }
 
   @Override
