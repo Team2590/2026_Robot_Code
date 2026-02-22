@@ -41,6 +41,7 @@ public class TurretIOTalonFX implements TurretIO {
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
   private final AnalogPotentiometer potentiometer;
+  private LoggedTunableNumber turretSetpoint = new LoggedTunableNumber("Turret/setpoint", 0);
 
   public TurretIOTalonFX(
       int canId,
@@ -49,6 +50,7 @@ public class TurretIOTalonFX implements TurretIO {
       boolean invert,
       boolean brake,
       double reduction,
+      boolean initializeWithPotentiometer,
       int potentiometerChannel,
       double potentiometerFullRangeDegrees,
       double potentiometerOffsetDegrees) {
@@ -79,6 +81,10 @@ public class TurretIOTalonFX implements TurretIO {
     motionMagicConfigs.MotionMagicJerk = jerk.get();
 
     talon.getConfigurator().apply(cfg);
+    potentiometer = new AnalogPotentiometer(potentiometerChannel, potentiometerFullRangeDegrees, potentiometerOffsetDegrees);
+    if (initializeWithPotentiometer) {
+      talon.setPosition(Units.degreesToRotations(potentiometer.get()));
+    }
 
     position = talon.getPosition();
     velocity = talon.getVelocity();
@@ -92,8 +98,6 @@ public class TurretIOTalonFX implements TurretIO {
         50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
     );
     talon.optimizeBusUtilization(0, 1);
-
-    potentiometer = new AnalogPotentiometer(potentiometerChannel, potentiometerFullRangeDegrees, potentiometerOffsetDegrees);
   }
 
   public void updateInputs(TurretIOInputs inputs) {
@@ -162,6 +166,13 @@ public class TurretIOTalonFX implements TurretIO {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
     talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
     this.targetDegrees = positionDegrees;
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+    MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
+    talon.setControl(mmd.withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction));
+    this.targetDegrees = turretSetpoint.get();
   }
 
   @Override

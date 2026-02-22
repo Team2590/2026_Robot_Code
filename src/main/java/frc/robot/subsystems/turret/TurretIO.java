@@ -26,4 +26,6 @@ public interface TurretIO {
   public void resetRotationCount();
 
   public void resetPositionDegreesAbsolute(double positionDegrees);
+
+  public void setPositionDegreesTuning();
 }

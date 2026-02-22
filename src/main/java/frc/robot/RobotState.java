@@ -17,6 +17,7 @@ import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
+import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -183,7 +184,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(20, "Takeover", 20, false, true, 9.77777777778, 0, 1, 0));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -818.181818, 489.24));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
@@ -272,6 +273,7 @@ public class RobotState extends SubsystemBase {
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
+    turret.setDefaultCommand(new TurretDefaultCommand());
   }
 
     @Override
