@@ -182,36 +182,35 @@ public class RobotState extends SubsystemBase {
         break;
       case MEDUSA:
         drive = new Drive(
-            new GyroIO() {
-            },
-            new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
-            new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),
-            new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
-            new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
+            new GyroIOPigeon2(),
+            new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -818.181818, 489.24));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.9178, 494.31));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            null,
-            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
+        // localization = new Localization(
+        //     drive::addVisionMeasurement,
+        //     null,
+        //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        fuelDetection = new FuelDetection(
-            new FuelDetectionIOPhotonVisionSim(
-                List.of(
-                  new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
-                  new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
-                ),
-                () -> drive.getPose()
-            )
-        );
+        // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+        // fuelDetection = new FuelDetection(
+        //     new FuelDetectionIOPhotonVisionSim(
+        //         List.of(
+        //           new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
+        //           new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
+        //         ),
+        //         () -> drive.getPose()
+        //     )
+        // );
         break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
