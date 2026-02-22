@@ -173,6 +173,38 @@ public class RobotState extends SubsystemBase {
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         break;
+      case MEDUSA:
+        drive = new Drive(
+            new GyroIOPigeon2(),
+            new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
+            new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
+            constantsWrapper);
+        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            null,
+            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
+        spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+        feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
+        hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
+        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+        fuelDetection = new FuelDetection(
+            new FuelDetectionIOPhotonVisionSim(
+                List.of(
+                  new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
+                  new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
+                ),
+                () -> drive.getPose()
+            )
+        );
+        break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));

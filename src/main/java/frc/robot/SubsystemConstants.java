@@ -16,12 +16,13 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class SubsystemConstants {
   public static final Mode simMode = Mode.SIM;
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : simMode;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MEDUSA : simMode;
 
   public static enum Mode {
     SIM,
     MARVIN,
     MILANO,
+    MEDUSA,
     REPLAY,
   }
 
