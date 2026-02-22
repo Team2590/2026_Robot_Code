@@ -22,10 +22,10 @@ public class Turret extends SubsystemBase {
     Logger.processInputs("Turret", inputs);
 
     // Initialize turret position from potentiometer on first valid reading
-    if (!initializedFromPotentiometer && inputs.potentiometerConnected) {
-      turretIO.resetPositionDegreesAbsolute(inputs.potentiometerPositionDegrees);
-      initializedFromPotentiometer = true;
-    }
+  //  if (!initializedFromPotentiometer && inputs.potentiometerConnected) {
+  //    turretIO.resetPositionDegreesAbsolute(inputs.potentiometerPositionDegrees);
+  //    initializedFromPotentiometer = true;
+  //  }
   }
 
   public void setPositionDegreesFieldRelative(double positionDegrees) {
