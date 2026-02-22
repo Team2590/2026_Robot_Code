@@ -176,11 +176,12 @@ public class RobotState extends SubsystemBase {
         break;
       case MEDUSA:
         drive = new Drive(
-            new GyroIOPigeon2(),
-            new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
+            new GyroIO() {
+            },
+            new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
         turret = new Turret(new TurretIOTalonFX(20, "Takeover", 20, false, true, 9.77777777778, 0, 1, 0));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
