@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
 
 public class TurretIOTalonFX implements TurretIO {
@@ -66,6 +67,8 @@ public class TurretIOTalonFX implements TurretIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
+    cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
 
     cfg.Voltage.PeakForwardVoltage = 0.5;
     cfg.Voltage.PeakReverseVoltage = -0.5;
@@ -83,8 +86,8 @@ public class TurretIOTalonFX implements TurretIO {
     talon.getConfigurator().apply(cfg);
     potentiometer = new AnalogPotentiometer(potentiometerChannel, potentiometerFullRangeDegrees, potentiometerOffsetDegrees);
     if (initializeWithPotentiometer) {
-      talon.setPosition(Units.degreesToRotations(potentiometer.get()));
-    }
+      talon.setPosition(Units.degreesToRotations(potentiometer.get() * reduction));
+    };
 
     position = talon.getPosition();
     velocity = talon.getVelocity();
