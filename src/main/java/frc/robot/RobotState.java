@@ -17,6 +17,7 @@ import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
+import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -52,6 +53,7 @@ import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVisionSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.subsystems.turret.TurretIOTalonFX;
 import frc.robot.subsystems.climb.Climb;
 import frc.robot.subsystems.climb.ClimbIOSim;
 import frc.robot.subsystems.climb.ClimbIOTalonFX;
@@ -175,13 +177,14 @@ public class RobotState extends SubsystemBase {
         break;
       case MEDUSA:
         drive = new Drive(
-            new GyroIOPigeon2(),
-            new ModuleIOTalonFX(constantsWrapper.FrontLeft, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.FrontRight, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
-            new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
+            new GyroIO() {
+            },
+            new ModuleIOSim(constantsWrapper.FrontLeft, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.FrontRight, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
+            new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -818.181818, 489.24));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
@@ -270,6 +273,7 @@ public class RobotState extends SubsystemBase {
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
+    turret.setDefaultCommand(new TurretDefaultCommand());
   }
 
     @Override
