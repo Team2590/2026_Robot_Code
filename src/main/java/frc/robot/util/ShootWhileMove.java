@@ -14,19 +14,39 @@ import frc.robot.RobotState;
 
 public class ShootWhileMove {
 
+  // Field target
   private static final double HUB_CENTER_X = 3.497;
   private static final double HUB_CENTER_Y = 4.045;
 
-  private static final double MAX_RPM = 6000.0;
-  private static final double MOTOR_TO_BACKSPIN_RATIO = 8.0 / 6.0;
-  private static final double MOTOR_TO_TOPSPIN_RATIO = 7.0 / 6.0;
+  // Motor and gearing constants (1:1 flywheel-to-flywheel, 1.5:1
+  // motor-to-flywheel)
+  private static final double MOTOR_MAX_RPM = 6000.0;
+  private static final double MOTOR_TO_FLYWHEEL_RATIO = 1.0 / 1.5;
+
+  private static final double BACKSPIN_WHEEL_RADIUS_M = (4.0 * 0.0254) / 2.0;
+  private static final double TOPSPIN_WHEEL_RADIUS_M = (2.0 * 0.0254) / 2.0;
+
+  private static final double LATENCY_S = 0.05;
+
+  // Turret offset from robot center of rotation
+  private static final double TURRET_OFFSET_FROM_CENTER_M = 7.0 * 0.0254;
+
+  // Precomputed velocity factor
+  private static final double RPM_TO_RADS = 2.0 * Math.PI / 60.0;
+  private static final double V_PER_RPM_BACK = MOTOR_TO_FLYWHEEL_RATIO * BACKSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
+  private static final double V_PER_RPM_TOP = MOTOR_TO_FLYWHEEL_RATIO * TOPSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
+  private static final double V_FACTOR = (V_PER_RPM_BACK + V_PER_RPM_TOP) / 2.0;
+
+  // Ideal angle curve
+  private static final double[][] IDEAL_ANGLE_CURVE = {
+      { 1.0, 18.0 }, { 2.0, 22.0 }, { 3.0, 26.0 }, { 4.0, 30.0 },
+      { 5.0, 33.0 }, { 6.0, 36.0 }, { 7.0, 39.0 }, { 8.0, 42.0 }
+  };
 
   public static class ShootWhileMoveOutputs {
-    public double motorRPM = 0.0;
-    public double backspinRPM = 0.0;
-    public double topspinRPM = 0.0;
-    public Rotation2d turretAngle = new Rotation2d(); // Field relative
-    public Rotation2d hoodAngle = new Rotation2d(); // From vertical which is what to set hood to
+    public double flywheelRPM = 0.0;
+    public double turretPositionDegrees = 0.0; // Field-relative turret heading
+    public double hoodPositionDegrees = 0.0; // Hood angle from vertical
     public double shotTime = 0.0;
     public double distToHub = 0.0;
 
@@ -142,9 +162,9 @@ public class ShootWhileMove {
 
   /**
    * Main function to get optimal shot parameters.
-   * Call this update loop to get the latest turret/hood/flywheel setpoints.
-   * 
-   * @return ShootWhileMoveOutputs object containing targets
+   * Call this each update loop to get the latest turret/hood/flywheel setpoints.
+   *
+   * @return ShootWhileMoveOutputs with motorRPM, turretAngle, hoodAngle
    */
   public static ShootWhileMoveOutputs updateOutputs() {
     return calculate(RobotState.getDrive().getPose(), RobotState.getDrive().getChassisSpeeds());
@@ -153,41 +173,43 @@ public class ShootWhileMove {
   public static ShootWhileMoveOutputs calculate(Pose2d robotPose, ChassisSpeeds robotSpeeds) {
     ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
 
-    // Get robot state
+    // Convert robot-relative chassis speeds to field-relative
     Rotation2d robotHeading = robotPose.getRotation();
     double fieldVx = robotSpeeds.vxMetersPerSecond * robotHeading.getCos()
         - robotSpeeds.vyMetersPerSecond * robotHeading.getSin();
     double fieldVy = robotSpeeds.vxMetersPerSecond * robotHeading.getSin()
         + robotSpeeds.vyMetersPerSecond * robotHeading.getCos();
 
+    // Add tangential velocity from robot rotation at turret offset
+    double omega = robotSpeeds.omegaRadiansPerSecond;
+    double tangentialRobotVy = omega * TURRET_OFFSET_FROM_CENTER_M;
+    fieldVx += -tangentialRobotVy * robotHeading.getSin();
+    fieldVy += tangentialRobotVy * robotHeading.getCos();
+
     double targetX = HUB_CENTER_X;
     double targetY = HUB_CENTER_Y;
 
-    double latency = 0.05;
-    double predX = robotPose.getX() + fieldVx * latency;
-    double predY = robotPose.getY() + fieldVy * latency;
+    double predX = robotPose.getX() + fieldVx * LATENCY_S;
+    double predY = robotPose.getY() + fieldVy * LATENCY_S;
 
     double dx = targetX - predX;
     double dy = targetY - predY;
     double horizDist = Math.hypot(dx, dy);
 
+    // Depth bias aim slightly past rim center
     double depthBiasFactor = Math.max(0.2, 1.0 - (horizDist - 2.0) / 6.0);
     double effectiveBias = 0.15 * depthBiasFactor;
     double lookupDist = horizDist + effectiveBias;
 
-    double approxAngleFromVert = lookupDist * 4.4;
-    double centerElevDeg = 90.0 - approxAngleFromVert;
-    centerElevDeg = Math.max(45.0, Math.min(centerElevDeg, 74.0));
-
-    ShotLookupTable table = ShotLookupTable.getInstance();
-
-    double bestDiff = Double.MAX_VALUE;
-    double bestElevDeg = 0.0;
-    boolean found = false;
-
     double headingToTarget = Math.atan2(dy, dx);
     double cosHeading = Math.cos(headingToTarget);
     double sinHeading = Math.sin(headingToTarget);
+
+    ShotLookupTable table = ShotLookupTable.getInstance();
+
+    double bestScore = Double.MAX_VALUE;
+    boolean found = false;
+    double idealAngle = getIdealAngleForDistance(lookupDist);
 
     for (double elev = 45.0; elev <= 74.0; elev += 0.5) {
       double[] lookup = table.lookup(lookupDist, elev);
@@ -195,11 +217,13 @@ public class ShootWhileMove {
         continue;
 
       double earthSpeed = lookup[0];
-      double tof = lookup[1];
+      double tof = lookup[1]; // ToF from pre-computed table
 
       double elevRad = Math.toRadians(elev);
-      double earthVz = earthSpeed * Math.sin(elevRad);
-      double earthVh = earthSpeed * Math.cos(elevRad);
+      double sinElev = Math.sin(elevRad);
+      double cosElev = Math.cos(elevRad);
+      double earthVz = earthSpeed * sinElev;
+      double earthVh = earthSpeed * cosElev;
 
       double earthVx = earthVh * cosHeading;
       double earthVy = earthVh * sinHeading;
@@ -209,33 +233,37 @@ public class ShootWhileMove {
 
       double shooterVh = Math.hypot(shooterVx, shooterVy);
       double shooterSpeed = Math.hypot(shooterVh, earthVz);
-      double shooterElevRad = Math.atan2(earthVz, shooterVh);
-      double shooterElevDeg = Math.toDegrees(shooterElevRad);
+      double shooterElevDeg = Math.toDegrees(Math.atan2(earthVz, shooterVh));
 
-      double rpmToRads = 2 * Math.PI / 60.0;
-      double vPerRpmBack = MOTOR_TO_BACKSPIN_RATIO * (4.0 * 0.0254 / 2.0) * rpmToRads;
-      double vPerRpmTop = MOTOR_TO_TOPSPIN_RATIO * (2.0 * 0.0254 / 2.0) * rpmToRads;
+      double requiredMotorRPM = shooterSpeed / V_FACTOR;
 
-      double vFactor = (vPerRpmBack + vPerRpmTop) / 2.0;
-      double requiredRPM = shooterSpeed / vFactor;
-
-      if (requiredRPM > MAX_RPM)
+      if (requiredMotorRPM > MOTOR_MAX_RPM)
         continue;
       if (shooterElevDeg < 45.0 || shooterElevDeg > 74.0)
         continue;
 
-      double diff = Math.abs(shooterElevDeg - centerElevDeg);
-      if (diff < bestDiff) {
-        bestDiff = diff;
-        bestElevDeg = shooterElevDeg;
+      double angleFromVert = 90.0 - shooterElevDeg;
 
-        outputs.motorRPM = requiredRPM;
-        outputs.backspinRPM = requiredRPM * MOTOR_TO_BACKSPIN_RATIO;
-        outputs.topspinRPM = requiredRPM * MOTOR_TO_TOPSPIN_RATIO;
+      double angleScore = Math.abs(angleFromVert - idealAngle) / 45.0;
+      double tofScore = Math.max(0.0, Math.min((tof - 0.3) / 1.2, 1.0));
+
+      double speedPenalty = 0.0;
+      if (shooterSpeed > 15.0) {
+        speedPenalty = (shooterSpeed - 15.0) / 10.0;
+      } else if (shooterSpeed < 6.0) {
+        speedPenalty = (6.0 - shooterSpeed) / 6.0;
+      }
+
+      double score = 0.40 * angleScore + 0.30 * tofScore + 0.30 * speedPenalty;
+
+      if (score < bestScore) {
+        bestScore = score;
+
+        outputs.flywheelRPM = requiredMotorRPM;
 
         double turretRad = Math.atan2(shooterVy, shooterVx);
-        outputs.turretAngle = new Rotation2d(turretRad);
-        outputs.hoodAngle = Rotation2d.fromDegrees(90.0 - bestElevDeg);
+        outputs.turretPositionDegrees = Math.toDegrees(turretRad);
+        outputs.hoodPositionDegrees = angleFromVert;
         outputs.shotTime = tof;
         outputs.distToHub = horizDist;
 
@@ -245,5 +273,22 @@ public class ShootWhileMove {
 
     outputs.isPossible = found;
     return outputs;
+  }
+
+  private static double getIdealAngleForDistance(double distance) {
+    if (distance <= IDEAL_ANGLE_CURVE[0][0])
+      return IDEAL_ANGLE_CURVE[0][1];
+    if (distance >= IDEAL_ANGLE_CURVE[IDEAL_ANGLE_CURVE.length - 1][0])
+      return IDEAL_ANGLE_CURVE[IDEAL_ANGLE_CURVE.length - 1][1];
+
+    for (int i = 0; i < IDEAL_ANGLE_CURVE.length - 1; i++) {
+      double d1 = IDEAL_ANGLE_CURVE[i][0], a1 = IDEAL_ANGLE_CURVE[i][1];
+      double d2 = IDEAL_ANGLE_CURVE[i + 1][0], a2 = IDEAL_ANGLE_CURVE[i + 1][1];
+      if (distance >= d1 && distance <= d2) {
+        double t = (distance - d1) / (d2 - d1);
+        return a1 + t * (a2 - a1);
+      }
+    }
+    return IDEAL_ANGLE_CURVE[IDEAL_ANGLE_CURVE.length - 1][1];
   }
 }

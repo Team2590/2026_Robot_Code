@@ -13,12 +13,10 @@ public class Aim extends Command {
 
     @Override
     public void execute() {
-        ShootWhileMoveOutputs outputs = ShootWhileMove.updateOutputs();
-        if (outputs.isPossible) {
-            RobotState.getTurret()
-                    .setPosition(outputs.turretAngle.minus(RobotState.getDrive().getPose().getRotation()).getDegrees());
-            RobotState.getHood().setPositionDegrees(outputs.hoodAngle.getDegrees());
-            RobotState.getFlywheel().runFlywheelRPM(outputs.motorRPM);
-        }
+        ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
+        RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
+        RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
+        RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
     }
+    // REFACTOR LATER: Not good that it's a variable in RobotState
 }

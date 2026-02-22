@@ -7,6 +7,7 @@ import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
@@ -54,30 +55,54 @@ public class Localization extends SubsystemBase {
     questNavIO.resetPose();
   }
 
+  public void setQuestPose(Pose3d pose) {
+    questNavIO.resetPose(pose);
+  }
+
+  public LocalizationIOQuestNav getQuestNavIO() {
+    return questNavIO;
+  }
+
   public Localization(VisionConsumer consumer, LocalizationIO... io) {
     this(consumer, null, io);
   }
 
   @Override
   public void periodic() {
-    // Check the live match timer, if the match didn't start yet (i.e. robot
-    // disabed), then set the robot pose to new Pose2d()
-    if (DriverStation.isDSAttached() && DriverStation.isDisabled()) {
-      RobotState.getDrive().setPose(new Pose2d());
+    boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
+    // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
+    if (updateQuest) {
+      // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+      LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
+      if (questNavIO != null) {
+        Pose2d robotPose2d = RobotState.getDrive().getPose();
+        Pose3d robotPose3d = new Pose3d(
+          robotPose2d.getX(), robotPose2d.getY(), 0,
+          new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
+        );
+        Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+        questNavIO.resetPose(questPose3d);
+      }
+    } else {
+      // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+      LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
     }
+    Logger.recordOutput("Localization/updateQuest", updateQuest);
 
     // Initialize logging values
     List<Pose3d> allTagPoses = new LinkedList<>();
     List<Pose3d> allRobotPoses = new LinkedList<>();
     List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
     List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-    questNavIO.updateInputs(inputs[1]);
-    Logger.recordOutput("Vision/questActive", inputs[1].connected);
+
+    double minStdDevFactor = Double.MAX_VALUE;
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
-      // Update disconnected alert
-      // disconnectedAlerts[cameraIndex].set(!inputs[cameraIndex].connected);
+      io[cameraIndex].updateInputs(inputs[cameraIndex]);
+      Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
       // Initialize logging values
       List<Pose3d> tagPoses = new LinkedList<>();
@@ -92,6 +117,8 @@ public class Localization extends SubsystemBase {
           tagPoses.add(tagPose.get());
         }
       }
+      Logger.recordOutput(
+          "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
@@ -119,11 +146,13 @@ public class Localization extends SubsystemBase {
           continue;
         }
 
-        // If QuestNav observation, directly update odometry
         // For other vision observations (e.g., PhotonVision), calculate standard
         // deviations and
         // send as corrections
         double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+        if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
+          minStdDevFactor = stdDevFactor;
+        }
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
         if (observation.type() == PoseObservationType.MEGATAG_2) {
@@ -148,7 +177,7 @@ public class Localization extends SubsystemBase {
 
       // Log camera data
       Logger.recordOutput(
-          "Vision/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+          "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
           robotPoses.toArray(new Pose3d[robotPoses.size()]));
 
       allTagPoses.addAll(tagPoses);
@@ -159,7 +188,7 @@ public class Localization extends SubsystemBase {
 
     // Log summary data
     Logger.recordOutput(
-        "Vision/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+        "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
   }
 
   public static interface VisionConsumer {
