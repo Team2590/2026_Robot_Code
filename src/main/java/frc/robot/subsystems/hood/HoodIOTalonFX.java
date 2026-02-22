@@ -78,6 +78,8 @@ public class HoodIOTalonFX implements HoodIO {
     motionMagicConfigs.MotionMagicJerk = jerk.get();
     talon.getConfigurator().apply(cfg);
 
+    talon.setPosition(Units.degreesToRotations(15.0 * reduction));
+
     position = talon.getPosition();
     velocity = talon.getVelocity();
     appliedVoltage = talon.getMotorVoltage();
