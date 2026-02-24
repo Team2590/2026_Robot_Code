@@ -256,6 +256,51 @@ public class NemesisAutoBuilder {
         } else {
             Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
         }
+        
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartABump = AutoConfig.getPath("StartABump");
+        Optional<Command> choreoStartABump = Optional.empty();
+        if (choreoPathStartABump.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathStartABump.get();
+            List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/StartABump/SamplesSize", samples.size());
+            if (samples.size() >= 9) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command aimAndShootAndDropIntake = new ParallelCommandGroup(new Aim(), IntakeFactory.runIntake0());
+                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShootAndDropIntake)
+                    .ifPresent(timedActions::add);
+
+                Command raiseIntakeAndShoot = new ParallelCommandGroup(new Aim(), IntakeFactory.setIntake0HomePos());
+                createTimedActionAtWaypoint(2, waypointTimes, samples, raiseIntakeAndShoot)
+                    .ifPresent(timedActions::add);
+
+                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                createTimedActionAtWaypoint(5, waypointTimes, samples, dropAndRunIntake)
+                    .ifPresent(timedActions::add);
+
+                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                createTimedActionAtWaypoint(6, waypointTimes, samples, raiseIntake)
+                    .ifPresent(timedActions::add);
+
+                Command aimAndShoot = new Aim();
+                createTimedActionAtWaypoint(8, waypointTimes, samples, aimAndShoot)
+                    .ifPresent(timedActions::add);
+
+                choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);
+            }
+        }
+        if (choreoStartABump.isEmpty()) {
+            choreoStartABump = AutoConfig.buildChoreoAuto("StartABump");
+        }
+
+        if (choreoStartABump.isPresent()) {
+            new NemesisAutoBuilder("Start A Bump")
+                    .startWith(choreoStartABump.get())
+                    .buildAndRegister();
+        } else {
+            Logger.recordOutput("Auto/Choreo/StartABumpNotFound", true);
+        }
 
 
 
