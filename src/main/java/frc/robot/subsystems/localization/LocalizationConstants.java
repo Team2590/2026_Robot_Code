@@ -26,6 +26,12 @@ public class LocalizationConstants {
           Units.inchesToMeters(18.5),
           new Rotation3d(-Math.PI/2, Math.toRadians(0), -Math.PI/2));
 
+  public static final String[] PHOTON_CAMERA_NAMES =
+      new String[] {PHOTON_TEST_CAMERA_NAME};
+
+  public static final Transform3d[] ROBOT_TO_PHOTON_CAMERA_TRANSFORMS =
+      new Transform3d[] {robotToPhotonTestCamera};
+
   // Robot to quest transforms
   public static Transform3d robotToQuest =
       new Transform3d(

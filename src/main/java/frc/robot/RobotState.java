@@ -34,23 +34,14 @@ import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
-import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationConstants;
-import frc.robot.subsystems.localization.LocalizationIO;
-import frc.robot.subsystems.localization.LocalizationIOPhotonVision;
-import frc.robot.subsystems.localization.LocalizationIOPhotonVision.CameraConfig;
-import frc.robot.subsystems.localization.LocalizationIOPhotonVisionSim;
-import frc.robot.subsystems.localization.LocalizationIOQuestNav;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
 import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
-import frc.robot.subsystems.fuel_detection.FuelDetection;
-import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVision;
 import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
-import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVisionSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.turret.TurretIOTalonFX;
@@ -88,8 +79,6 @@ public class RobotState extends SubsystemBase {
   private static Feeder feeder;
   @Getter
   private static Climb climb;
-  @Getter
-  private static FuelDetection fuelDetection;
 
   /**
    * Helper for safely checking if the climb subsystem exists.
@@ -108,8 +97,6 @@ public class RobotState extends SubsystemBase {
 
   private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
       new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
-  @Getter
-  private static Localization localization;
 
   static @Getter
   private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
@@ -125,10 +112,6 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            new LocalizationIOQuestNav("questnav"),
-            new LocalizationIOPhotonVision(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera))));
         // Simulated subsystems
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
@@ -141,12 +124,6 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        fuelDetection = new FuelDetection(
-            new FuelDetectionIOPhotonVision(
-                new String[]{"HD_Pro_Webcam_C920 (1)"},
-                new Transform3d[]{new Transform3d(Units.inchesToMeters(0), Units.inchesToMeters(-12), Units.inchesToMeters(18), new Rotation3d(0, Units.degreesToRadians(24), -Math.PI/2))}
-            )
-        );
         break;
       case MILANO:
         drive = new Drive(
@@ -156,19 +133,12 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-
         intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOTalonFX(0, 0, "Takeover", 20, false, false, true, 1.0));
-
-        // Simulated subsystems
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            null,
-            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
@@ -188,24 +158,11 @@ public class RobotState extends SubsystemBase {
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
-        // localization = new Localization(
-        //     drive::addVisionMeasurement,
-        //     null,
-        //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        // fuelDetection = new FuelDetection(
-        //     new FuelDetectionIOPhotonVisionSim(
-        //         List.of(
-        //           new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
-        //           new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
-        //         ),
-        //         () -> drive.getPose()
-        //     )
-        // );
         break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -220,25 +177,12 @@ public class RobotState extends SubsystemBase {
             new ModuleIOSim(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            null,
-            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        fuelDetection = new FuelDetection(
-            new FuelDetectionIOPhotonVisionSim(
-                List.of(
-                  new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
-                  new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
-                ),
-                () -> drive.getPose()
-            )
-        );
 
         break;
       default:

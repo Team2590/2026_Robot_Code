@@ -33,7 +33,7 @@ public class RobotContainer {
                     new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
                 RobotState.getDrive())
                 .ignoringDisable(true));
-    rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
+    // rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     rightJoystick.button(2).whileTrue(
         Commands.parallel(
             RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
