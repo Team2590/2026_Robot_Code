@@ -176,46 +176,4 @@ public class QuestNavRunnable implements Runnable {
     }
     return VecBuilder.fill(0.02, 0.02, 0.035);
   }
-
-  private static final class RollingAveragePose2dLocal {
-    private final int windowSize;
-    private final ArrayDeque<Pose2d> poses = new ArrayDeque<>();
-    private double sumX = 0.0;
-    private double sumY = 0.0;
-    private double sumCos = 0.0;
-    private double sumSin = 0.0;
-
-    private RollingAveragePose2dLocal(int windowSize) {
-      this.windowSize = windowSize;
-    }
-
-    private void addPose(Pose2d pose) {
-      poses.add(pose);
-      sumX += pose.getX();
-      sumY += pose.getY();
-      sumCos += pose.getRotation().getCos();
-      sumSin += pose.getRotation().getSin();
-
-      if (poses.size() > windowSize) {
-        Pose2d removed = poses.poll();
-        sumX -= removed.getX();
-        sumY -= removed.getY();
-        sumCos -= removed.getRotation().getCos();
-        sumSin -= removed.getRotation().getSin();
-      }
-    }
-
-    private Pose2d getAveragePose() {
-      if (poses.isEmpty()) {
-        return new Pose2d();
-      }
-      int size = poses.size();
-      double avgX = sumX / size;
-      double avgY = sumY / size;
-      double avgCos = sumCos / size;
-      double avgSin = sumSin / size;
-      double avgTheta = Math.atan2(avgSin, avgCos);
-      return new Pose2d(avgX, avgY, new Rotation2d(avgTheta));
-    }
-  }
 }
