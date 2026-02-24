@@ -21,6 +21,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
+import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
 import java.util.ArrayList;
@@ -41,7 +42,7 @@ public class QuestNavRunnable implements Runnable {
           LocalizationConstants.robotToQuest.getY(),
           new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ()));
 
-  private final RollingAveragePose2dLocal rollingAvg = new RollingAveragePose2dLocal(10);
+  private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
   private final NetworkTableInstance nt4Instance = NetworkTableInstance.getDefault();
