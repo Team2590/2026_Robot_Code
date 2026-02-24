@@ -10,6 +10,7 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
@@ -17,7 +18,7 @@ import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
-import frc.robot.commands.TurretDefaultCommand;
+// import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -35,6 +36,9 @@ import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.localization.LocalizationConstants;
+import frc.robot.subsystems.localization.PhotonRunnable;
+import frc.robot.subsystems.localization.PhotonRunnableSim;
+import frc.robot.subsystems.localization.QuestNavRunnable;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerIOSim;
 import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
@@ -42,6 +46,8 @@ import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
+import frc.robot.subsystems.fuel_detection.FuelDetectionRunnable;
+import frc.robot.subsystems.fuel_detection.FuelDetectionRunnableSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.turret.TurretIOTalonFX;
@@ -79,6 +85,18 @@ public class RobotState extends SubsystemBase {
   private static Feeder feeder;
   @Getter
   private static Climb climb;
+  @Getter
+  private static PhotonRunnable[] photonRunnables;
+  @Getter
+  private static QuestNavRunnable questNavRunnable;
+  @Getter
+  private static FuelDetectionRunnable fuelDetectionRunnable;
+  @Getter
+  private static PhotonRunnableSim[] photonRunnablesSim;
+  @Getter
+  private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
+
+  private Notifier[] photonSimNotifiers;
 
   /**
    * Helper for safely checking if the climb subsystem exists.
@@ -124,6 +142,8 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+
+        initMarvinLocalization();
         break;
       case MILANO:
         drive = new Drive(
@@ -184,6 +204,8 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
 
+        initSimLocalization();
+
         break;
       default:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -216,7 +238,7 @@ public class RobotState extends SubsystemBase {
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
-    turret.setDefaultCommand(new TurretDefaultCommand());
+    // turret.setDefaultCommand(new TurretDefaultCommand());
   }
 
     @Override
@@ -224,6 +246,7 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
+        updateDriveVisionMeasurements();
         // updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
@@ -231,6 +254,70 @@ public class RobotState extends SubsystemBase {
 
   public void updateComponentPoses() {
     componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
+  }
+
+  private void updateDriveVisionMeasurements() {
+    if (drive == null) {
+      return;
+    }
+    if (photonRunnables != null) {
+      for (var photonRunnable : photonRunnables) {
+        if (photonRunnable == null) {
+          continue;
+        }
+        var visionUpdate = photonRunnable.grabLatestVisionUpdate();
+        if (visionUpdate != null) {
+          drive.addVisionMeasurement(
+              visionUpdate.pose(), visionUpdate.timestamp(), visionUpdate.stdDevs());
+        }
+      }
+    }
+
+    if (questNavRunnable != null) {
+      var questUpdate = questNavRunnable.grabLatestVisionUpdate();
+      if (questUpdate != null) {
+        drive.addVisionMeasurement(
+            questUpdate.pose(), questUpdate.timestamp(), questUpdate.stdDevs());
+      }
+    }
+  }
+
+  private void initMarvinLocalization() {
+    String[] cameraNames = LocalizationConstants.PHOTON_CAMERA_NAMES;
+    Transform3d[] cameraTransforms = LocalizationConstants.ROBOT_TO_PHOTON_CAMERA_TRANSFORMS;
+    int cameraCount = Math.min(cameraNames.length, cameraTransforms.length);
+    photonRunnables = new PhotonRunnable[cameraCount];
+    for (int i = 0; i < cameraCount; i++) {
+      photonRunnables[i] = new PhotonRunnable(cameraNames[i], cameraTransforms[i]);
+    }
+
+    questNavRunnable = new QuestNavRunnable("questnav");
+
+    fuelDetectionRunnable = new FuelDetectionRunnable();
+    fuelDetectionRunnable.startPeriodic(0.02);
+  }
+
+  private void initSimLocalization() {
+    String[] cameraNames = LocalizationConstants.PHOTON_CAMERA_NAMES;
+    Transform3d[] cameraTransforms = LocalizationConstants.ROBOT_TO_PHOTON_CAMERA_TRANSFORMS;
+    int cameraCount = Math.min(cameraNames.length, cameraTransforms.length);
+    photonRunnablesSim = new PhotonRunnableSim[cameraCount];
+    photonSimNotifiers = new Notifier[cameraCount];
+    for (int i = 0; i < cameraCount; i++) {
+      photonRunnablesSim[i] =
+          new PhotonRunnableSim(cameraNames[i], cameraTransforms[i], drive::getPose);
+      final int index = i;
+      photonSimNotifiers[i] =
+          new Notifier(
+              () -> {
+                photonRunnablesSim[index].run();
+              });
+      photonSimNotifiers[i].setName("PhotonRunnableSim-" + cameraNames[i]);
+      photonSimNotifiers[i].startPeriodic(0.02);
+    }
+
+    fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
+    fuelDetectionRunnableSim.startPeriodic(0.02);
   }
 
   // public void updateAim() {

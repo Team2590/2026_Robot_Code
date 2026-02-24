@@ -20,7 +20,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
+import frc.robot.util.TimestampedVisionUpdate;
 import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
@@ -77,7 +77,9 @@ public class QuestNavRunnable implements Runnable {
     latestStdDevs = getCurrentStdDevs();
     questNav.commandPeriodic();
     if (!questNav.isConnected()) {
-      updates.clear();
+      synchronized (updates) {
+        updates.clear();
+      }
       cleanUpQuestNavMessages();
       return;
     }
@@ -92,8 +94,10 @@ public class QuestNavRunnable implements Runnable {
     Logger.recordOutput("Localization/" + name + "/robotPoseViaQuest", robotPose);
 
     double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
-    updates.clear();
-    updates.add(new TimestampedVisionUpdate(timestamp, robotPose, latestStdDevs));
+    synchronized (updates) {
+      updates.clear();
+      updates.add(new TimestampedVisionUpdate(timestamp, robotPose, latestStdDevs));
+    }
 
     cleanUpQuestNavMessages();
   }
@@ -128,6 +132,17 @@ public class QuestNavRunnable implements Runnable {
 
   public Matrix<N3, N1> getLatestStdDevs() {
     return latestStdDevs;
+  }
+
+  public TimestampedVisionUpdate grabLatestVisionUpdate() {
+    synchronized (updates) {
+      if (updates.isEmpty()) {
+        return null;
+      }
+      TimestampedVisionUpdate latest = updates.get(updates.size() - 1);
+      updates.clear();
+      return latest;
+    }
   }
 
   /** Gets the raw Rotation3d of the Quest. */

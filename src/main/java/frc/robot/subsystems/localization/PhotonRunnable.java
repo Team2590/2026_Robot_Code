@@ -15,7 +15,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
-import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
+import frc.robot.util.TimestampedVisionUpdate;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import org.littletonrobotics.junction.Logger;
@@ -67,7 +67,7 @@ public class PhotonRunnable implements Runnable {
       var timestamp = photonResults.getTimestampSeconds();
       if (photonResults.hasTargets()) {
         Logger.recordOutput(
-            "Localization/" + cameraName + "/Tags In Sight", photonResults.targets.toString());
+            "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
         if (photonResults.targets.size() > 1
             || photonResults.targets.get(0).getPoseAmbiguity() < APRILTAG_AMBIGUITY_THRESHOLD) {
           photonPoseEstimator
@@ -89,6 +89,8 @@ public class PhotonRunnable implements Runnable {
                     }
                   });
         }
+      } else {
+        Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
       }
     }
   }
@@ -120,6 +122,18 @@ public class PhotonRunnable implements Runnable {
         latestStdDevs);
   }
 
+  public TimestampedVisionUpdate grabLatestVisionUpdate() {
+    var estimated = grabLatestEstimatedPose();
+    if (estimated == null) {
+      return null;
+    }
+    latestStdDevs = getCurrentStdDevs();
+    return new TimestampedVisionUpdate(
+        estimated.timestampSeconds,
+        estimated.estimatedPose.toPose2d(),
+        latestStdDevs);
+  }
+
   private Matrix<N3, N1> getCurrentStdDevs() {
     boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
     if (updateQuest) {
@@ -130,5 +144,14 @@ public class PhotonRunnable implements Runnable {
 
   public Matrix<N3, N1> getLatestStdDevs() {
     return latestStdDevs;
+  }
+
+  private int[] getTagIds(PhotonPipelineResult results) {
+    int targetCount = results.targets.size();
+    int[] ids = new int[targetCount];
+    for (int i = 0; i < targetCount; i++) {
+      ids[i] = results.targets.get(i).getFiducialId();
+    }
+    return ids;
   }
 }
