@@ -211,7 +211,7 @@ public class ShootWhileMove {
     boolean found = false;
     double idealAngle = getIdealAngleForDistance(lookupDist);
 
-    for (double elev = 45.0; elev <= 74.0; elev += 0.5) {
+    for (double elev = 49.0; elev <= 75.0; elev += 0.5) {
       double[] lookup = table.lookup(lookupDist, elev);
       if (lookup == null)
         continue;
@@ -239,7 +239,7 @@ public class ShootWhileMove {
 
       if (requiredMotorRPM > MOTOR_MAX_RPM)
         continue;
-      if (shooterElevDeg < 45.0 || shooterElevDeg > 74.0)
+      if (shooterElevDeg < 49.0 || shooterElevDeg > 75.0)
         continue;
 
       double angleFromVert = 90.0 - shooterElevDeg;
