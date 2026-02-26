@@ -45,7 +45,6 @@ public class ShootWhileMove {
 
   public static class ShootWhileMoveOutputs {
     public double flywheelRPM = 0.0;
-    public double turretPositionDegrees = 0.0; // Field-relative turret heading
     public double hoodPositionDegrees = 0.0; // Hood angle from vertical
     public double shotTime = 0.0;
     public double distToHub = 0.0;
@@ -261,8 +260,6 @@ public class ShootWhileMove {
 
         outputs.flywheelRPM = requiredMotorRPM;
 
-        double turretRad = Math.atan2(shooterVy, shooterVx);
-        outputs.turretPositionDegrees = Math.toDegrees(turretRad);
         outputs.hoodPositionDegrees = angleFromVert;
         outputs.shotTime = tof;
         outputs.distToHub = horizDist;
