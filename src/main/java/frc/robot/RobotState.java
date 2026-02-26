@@ -145,7 +145,7 @@ public class RobotState extends SubsystemBase {
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
 
-        // initMarvinLocalization();
+        initMarvinLocalization();
         break;
       case MILANO:
         drive = new Drive(
