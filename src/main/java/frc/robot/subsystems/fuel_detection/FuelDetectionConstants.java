@@ -8,7 +8,7 @@ import edu.wpi.first.math.util.Units;
 public class FuelDetectionConstants {
   private static final double CAMERA_HEIGHT_METERS = 0.5;
 
-  public static final String LEFT_FUEL_CAMERA_NAME = "LeftFuelCamera";
+  public static final String LEFT_FUEL_CAMERA_NAME = "HD_Pro_Webcam_C920";
   public static final String RIGHT_FUEL_CAMERA_NAME = "RightFuelCamera";
 
   /**
@@ -30,8 +30,8 @@ public class FuelDetectionConstants {
           new Rotation3d(0, 0, Math.toRadians(-90)));
 
   public static final String[] FUEL_CAMERA_NAMES =
-      new String[] {LEFT_FUEL_CAMERA_NAME, RIGHT_FUEL_CAMERA_NAME};
+      new String[] {LEFT_FUEL_CAMERA_NAME};
 
   public static final Transform3d[] ROBOT_TO_FUEL_CAMERA_TRANSFORMS =
-      new Transform3d[] {robotToLeftFuelCam, robotToRightFuelCam};
+      new Transform3d[] {robotToLeftFuelCam};
 }

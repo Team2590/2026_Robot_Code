@@ -47,7 +47,7 @@ public class PhotonRunnable implements Runnable {
     this.photonCamera = new PhotonCamera(name);
     this.cameraTransform = cameraTransform3d;
     PhotonPoseEstimator photonPoseEstimator = null;
-    layout = AprilTagFields.k2024Crescendo.loadAprilTagLayoutField();
+    layout = AprilTagFields.kDefaultField.loadAprilTagLayoutField();
     // PV estimates will always be blue, they'll get flipped by robot thread
     layout.setOrigin(OriginPosition.kBlueAllianceWallRightSide);
     if (photonCamera != null) {
