@@ -97,6 +97,8 @@ public class RobotState extends SubsystemBase {
   private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
 
   private Notifier[] photonSimNotifiers;
+  private Notifier localizationNotifier;
+  private boolean localizationNotifierStarted = false;
 
   /**
    * Helper for safely checking if the climb subsystem exists.
@@ -143,7 +145,7 @@ public class RobotState extends SubsystemBase {
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
 
-        initMarvinLocalization();
+        // initMarvinLocalization();
         break;
       case MILANO:
         drive = new Drive(
@@ -293,8 +295,35 @@ public class RobotState extends SubsystemBase {
 
     questNavRunnable = new QuestNavRunnable("questnav");
 
-    fuelDetectionRunnable = new FuelDetectionRunnable();
-    fuelDetectionRunnable.startPeriodic(0.02);
+    // fuelDetectionRunnable = new FuelDetectionRunnable();
+    startLocalizationNotifier(0.04);
+  }
+
+  private void startLocalizationNotifier(double periodSeconds) {
+    if (localizationNotifier == null) {
+      localizationNotifier =
+          new Notifier(
+              () -> {
+                if (photonRunnables != null) {
+                  for (var photonRunnable : photonRunnables) {
+                    if (photonRunnable != null) {
+                      photonRunnable.run();
+                    }
+                  }
+                }
+                if (questNavRunnable != null) {
+                  questNavRunnable.run();
+                }
+                if (fuelDetectionRunnable != null) {
+                  fuelDetectionRunnable.run();
+                }
+              });
+      localizationNotifier.setName("LocalizationRunnable");
+    }
+    if (!localizationNotifierStarted) {
+      localizationNotifier.startPeriodic(periodSeconds);
+      localizationNotifierStarted = true;
+    }
   }
 
   private void initSimLocalization() {
@@ -313,11 +342,11 @@ public class RobotState extends SubsystemBase {
                 photonRunnablesSim[index].run();
               });
       photonSimNotifiers[i].setName("PhotonRunnableSim-" + cameraNames[i]);
-      photonSimNotifiers[i].startPeriodic(0.02);
+      photonSimNotifiers[i].startPeriodic(0.04);
     }
 
     fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
-    fuelDetectionRunnableSim.startPeriodic(0.02);
+    fuelDetectionRunnableSim.startPeriodic(0.04);
   }
 
   // public void updateAim() {

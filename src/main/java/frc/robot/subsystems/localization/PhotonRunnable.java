@@ -34,13 +34,18 @@ public class PhotonRunnable implements Runnable {
       new AtomicReference<EstimatedRobotPose>();
   public final ArrayList<TimestampedVisionUpdate> updates =
       new ArrayList<TimestampedVisionUpdate>();
-  private static Pose3d RobotPose = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
+  private Pose3d RobotPose = new Pose3d(0, 0, 0, new Rotation3d(0, 0, 0));
   private static PhotonPipelineResult photonResults;
   private Transform3d cameraTransform;
   public final AprilTagFieldLayout layout;
   private double APRILTAG_AMBIGUITY_THRESHOLD = 0.2;
   private final String cameraName;
-  private Matrix<N3, N1> latestStdDevs = VecBuilder.fill(0.000015, 0.000015, 0.000015);
+  private static final Matrix<N3, N1> QUEST_STD_DEVS =
+      VecBuilder.fill(0.000015, 0.000015, 0.000015);
+  private static final Matrix<N3, N1> NO_VISION_STD_DEVS =
+      VecBuilder.fill(1000000, 1000000, 1000000);
+  private Matrix<N3, N1> latestStdDevs = QUEST_STD_DEVS;
+  private final int[] NO_TAGS_IN_SIGHT = new int[0];
 
   public PhotonRunnable(String name, Transform3d cameraTransform3d) {
     this.cameraName = name;
@@ -64,7 +69,6 @@ public class PhotonRunnable implements Runnable {
     // Get AprilTag data
     if (photonPoseEstimator != null && photonCamera != null) {
       photonResults = photonCamera.getLatestResult();
-      var timestamp = photonResults.getTimestampSeconds();
       if (photonResults.hasTargets()) {
         Logger.recordOutput(
             "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
@@ -83,14 +87,13 @@ public class PhotonRunnable implements Runnable {
                         && estimatedPose.getY() > 0.0
                         && estimatedPose.getY() <= FIELD_WIDTH) {
                       atomicEstimatedRobotPose.set(estimatedRobotPose);
-                      updates.add(getPoseAtTimestamp(timestamp));
-                      // RobotContainer.poseEstimator.addVisionData(updates);
-                      updates.clear();
+                      // Avoid per-loop TimestampedVisionUpdate allocations here.
+                      // Consumers should call grabLatestVisionUpdate() instead.
                     }
                   });
         }
       } else {
-        Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
+        Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", NO_TAGS_IN_SIGHT);
       }
     }
   }
@@ -137,9 +140,9 @@ public class PhotonRunnable implements Runnable {
   private Matrix<N3, N1> getCurrentStdDevs() {
     boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
     if (updateQuest) {
-      return VecBuilder.fill(0.000015, 0.000015, 0.000015);
+      return QUEST_STD_DEVS;
     }
-    return VecBuilder.fill(1000000, 1000000, 1000000);
+    return NO_VISION_STD_DEVS;
   }
 
   public Matrix<N3, N1> getLatestStdDevs() {
