@@ -245,7 +245,7 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
-        Logger.recordOutput("Odometry/RobotPosition", RobotContainer.poseEstimator.getLatestPose());
+        Logger.recordOutput("Odometry/RobotPosition", getDrive().getPose());
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         updateDriveVisionMeasurements();

@@ -20,8 +20,7 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.RobotContainer;
-import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
+import frc.robot.util.TimestampedVisionUpdate;
 import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
@@ -146,9 +145,6 @@ public class QuestNavRunnable implements Runnable {
     synchronized (updates) {
       updates.clear();
       updates.add(update);
-      if (RobotContainer.poseEstimator != null) {
-        RobotContainer.poseEstimator.addVisionData(updates);
-      }
     }
   }
 

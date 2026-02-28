@@ -24,7 +24,6 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
-import frc.robot.RobotContainer;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
 import java.util.concurrent.locks.Lock;
@@ -150,17 +149,6 @@ public class Drive extends SubsystemBase {
 
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
-
-      // Feed twist to custom pose estimator (2024 format)
-      Twist2d driveTwist = kinematics.toTwist2d(moduleDeltas);
-      if (gyroInputs.connected) {
-        driveTwist =
-            new Twist2d(
-                driveTwist.dx,
-                driveTwist.dy,
-                rawGyroRotation.minus(previousGyroRotation).getRadians());
-      }
-      RobotContainer.poseEstimator.addDriveData(sampleTimestamps[i], driveTwist);
     }
   }
 
@@ -282,7 +270,7 @@ public class Drive extends SubsystemBase {
   /** Returns the current odometry pose. */
   @AutoLogOutput(key = "Odometry/Robot")
   public Pose2d getPose() {
-    return RobotContainer.poseEstimator.getLatestPose();
+    return poseEstimator.getEstimatedPosition();
   }
 
   /** Returns the current odometry rotation. */
@@ -292,7 +280,6 @@ public class Drive extends SubsystemBase {
 
   /** Resets the current odometry pose. */
   public void setPose(Pose2d pose) {
-    RobotContainer.poseEstimator.resetPose(pose);
     poseEstimator.resetPosition(rawGyroRotation, getModulePositions(), pose);
   }
 

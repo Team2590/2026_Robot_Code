@@ -15,8 +15,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
-import frc.robot.RobotContainer;
-import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
+import frc.robot.util.TimestampedVisionUpdate;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import org.photonvision.EstimatedRobotPose;
@@ -158,9 +157,6 @@ public class PhotonRunnable implements Runnable {
     synchronized (updates) {
       updates.clear();
       updates.add(update);
-      if (RobotContainer.poseEstimator != null) {
-        RobotContainer.poseEstimator.addVisionData(updates);
-      }
     }
   }
 
