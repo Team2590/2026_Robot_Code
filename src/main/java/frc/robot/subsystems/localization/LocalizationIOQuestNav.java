@@ -6,9 +6,7 @@ import edu.wpi.first.math.geometry.Quaternion;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.networktables.DoubleSubscriber;
 import edu.wpi.first.networktables.FloatArraySubscriber;
 import edu.wpi.first.networktables.IntegerPublisher;
@@ -20,23 +18,41 @@ import edu.wpi.first.wpilibj.Timer;
 import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
-import java.util.ArrayList;
-import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 public class LocalizationIOQuestNav implements LocalizationIO {
+  private static final PoseObservation[] EMPTY_POSE_OBSERVATIONS = new PoseObservation[0];
+  private static final int[] EMPTY_TAG_IDS = new int[0];
+  private static final TargetObservation DUMMY_TARGET_OBSERVATION =
+      new TargetObservation(new Rotation2d(), new Rotation2d());
+
   private final QuestNav questNav;
   private final String name;
 
-  public Pose2d questPose = new Pose2d();
-  private Pose2d robotPose = new Pose2d();
-  private Transform2d robotToQuest2d = new Transform2d(
-    LocalizationConstants.robotToQuest.getX(),
-    LocalizationConstants.robotToQuest.getY(),
-    new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
-  );
+  private final Transform2d robotToQuest2d =
+      new Transform2d(
+          LocalizationConstants.robotToQuest.getX(),
+          LocalizationConstants.robotToQuest.getY(),
+          new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ()));
+  private final Transform2d questToRobot2d = robotToQuest2d.inverse();
 
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
+  private final PoseObservation[] singleObservationArray = new PoseObservation[1];
+
+  /** Lock protecting cached state written by QuestNavThread and read by updateInputs/getters. */
+  private final Object observationLock = new Object();
+
+  /** Cached state from the background thread (only read/write under observationLock). */
+  private boolean cachedConnected;
+
+  private Pose2d cachedQuestPose = new Pose2d();
+  private Pose2d cachedRobotPose = new Pose2d();
+  private double cachedQuestTimestamp;
+
+  /** When non-null, the background thread will call questNav.setPose and then clear this. */
+  private volatile Pose3d pendingPoseReset;
+
+  private final Thread questNavThread;
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
   NetworkTableInstance nt4Instance = NetworkTableInstance.getDefault();
@@ -58,58 +74,103 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   public LocalizationIOQuestNav(String name) {
     this.name = name;
     this.questNav = new QuestNav();
+    this.questNavThread = new QuestNavThread();
+    this.questNavThread.setDaemon(true);
+    this.questNavThread.start();
   }
 
   public LocalizationIOQuestNav(String name, QuestNav questNav) {
     this.name = name;
     this.questNav = questNav;
-    
+    this.questNavThread = new QuestNavThread();
+    this.questNavThread.setDaemon(true);
+    this.questNavThread.start();
+  }
+
+  /**
+   * Background thread that runs QuestNav I/O (commandPeriodic, getAllUnreadPoseFrames, NT
+   * cleanup) so the main robot thread is never blocked by Quest communication.
+   */
+  private class QuestNavThread extends Thread {
+    QuestNavThread() {
+      super("QuestNav-IO");
+    }
+
+    @Override
+    public void run() {
+      while (!Thread.interrupted()) {
+        try {
+          // Apply pending pose reset from main thread (e.g. at start of auto)
+          Pose3d pending = pendingPoseReset;
+          if (pending != null) {
+            questNav.setPose(pending);
+            pendingPoseReset = null;
+          }
+
+          questNav.commandPeriodic();
+          boolean connected = questNav.isConnected();
+
+          Pose2d questPose = cachedQuestPose;
+          Pose2d robotPose = cachedRobotPose;
+          double questTs = 0.0;
+
+          if (connected) {
+            PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
+            if (poseFrames.length > 0) {
+              questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
+              robotPose = questPose.plus(questToRobot2d);
+              questTs = questTimestamp.get();
+            }
+            cleanUpQuestNavMessages();
+          }
+
+          synchronized (observationLock) {
+            cachedConnected = connected;
+            cachedQuestPose = questPose;
+            cachedRobotPose = robotPose;
+            cachedQuestTimestamp = questTs;
+          }
+        } catch (Exception e) {
+          // Avoid killing the thread on transient errors
+        }
+      }
+    }
   }
 
   @Override
   public void updateInputs(LocalizationIOInputs inputs) {
+    synchronized (observationLock) {
+      inputs.connected = cachedConnected;
 
-    questNav.commandPeriodic();
-    inputs.connected = questNav.isConnected();
+      if (cachedConnected) {
+        Logger.recordOutput("Localization/questPose", cachedQuestPose);
+        Logger.recordOutput("Localization/robotPoseViaQuest", cachedRobotPose);
 
-    // Only update if connected
-    if (inputs.connected) {
-      PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
-      if (poseFrames.length > 0) {
-        questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
-        robotPose = questPose.plus(robotToQuest2d.inverse());
+        double timestamp = Timer.getFPGATimestamp() - cachedQuestTimestamp;
+
+        Pose3d robotPose3d =
+            new Pose3d(
+                cachedRobotPose.getX(),
+                cachedRobotPose.getY(),
+                0,
+                new Rotation3d(
+                    0, 0, cachedRobotPose.getRotation().getRadians()));
+
+        singleObservationArray[0] =
+            new PoseObservation(
+                timestamp,
+                robotPose3d,
+                0.0,
+                1,
+                0.0,
+                LocalizationIO.PoseObservationType.QUESTNAV);
+        inputs.poseObservations = singleObservationArray;
+        inputs.latestTargetObservation = DUMMY_TARGET_OBSERVATION;
+        inputs.tagIds = EMPTY_TAG_IDS;
+      } else {
+        inputs.poseObservations = EMPTY_POSE_OBSERVATIONS;
       }
-
-      Logger.recordOutput("Localization/questPose", getQuestPose());
-      Logger.recordOutput("Localization/robotPoseViaQuest", robotPose);
-
-      List<PoseObservation> observations = new ArrayList<>();
-      double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
-
-      Pose3d robotPose3d =
-          new Pose3d(
-              robotPose.getX(),
-              robotPose.getY(),
-              0,
-              new Rotation3d(
-                  0, 0, robotPose.getRotation().getRadians())); // Assuming Z=0 for QuestNav
-
-      observations.add(
-          new PoseObservation(
-              timestamp,
-              robotPose3d,
-              0.0, // Ambiguity is not provided by QuestNav directly, set to 0
-              1, // Assume 1 tag, as it's a single pose source
-              0.0, // Average tag distance not applicable
-              LocalizationIO.PoseObservationType.QUESTNAV));
-      inputs.poseObservations = observations.toArray(new PoseObservation[0]);
-      inputs.latestTargetObservation =
-          new TargetObservation(new Rotation2d(), new Rotation2d()); // Dummy
-      inputs.tagIds = new int[0]; // No AprilTag IDs from QuestNav
-    } else {
-      inputs.poseObservations = new PoseObservation[0];
     }
-    cleanUpQuestNavMessages();
   }
 
   public void updateAverageRobotPose() {
@@ -121,21 +182,25 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   }
 
   /**
-   * Gets the pose of the robot on the field
+   * Gets the pose of the robot on the field (from cached QuestNav data).
    *
    * @return pose of the robot
    */
   public Pose2d getRobotPose() {
-    return robotPose;
+    synchronized (observationLock) {
+      return cachedRobotPose;
+    }
   }
 
   /**
-   * Gets the pose of the Quest on the field
+   * Gets the pose of the Quest on the field (from cached QuestNav data).
    *
    * @return pose of the Quest
    */
   public Pose2d getQuestPose() {
-    return questPose;
+    synchronized (observationLock) {
+      return cachedQuestPose;
+    }
   }
 
   /**
@@ -177,16 +242,17 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   /**
    * Set the robot's pose on the field. This is useful to seed the robot to a known position. This
-   * is usually called at the start of the autonomous period.
+   * is usually called at the start of the autonomous period. The reset is applied by the QuestNav
+   * background thread so the main thread does not block.
    *
    * @param newPose new robot pose
    */
   public void resetPose() {
-    questNav.setPose(new Pose3d().plus(LocalizationConstants.robotToQuest));
+    pendingPoseReset = new Pose3d().plus(LocalizationConstants.robotToQuest);
   }
 
-  public void resetPose(Pose3d pose){
-    questNav.setPose(pose);
+  public void resetPose(Pose3d pose) {
+    pendingPoseReset = pose;
   }
 
   /**
