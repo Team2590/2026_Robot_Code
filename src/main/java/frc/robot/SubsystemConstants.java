@@ -51,7 +51,7 @@ public final class SubsystemConstants {
   }
 
   public final class FeederConstants {
-    public static final double FEEDER_VOLTAGE = 6;
+    public static final double FEEDER_VOLTAGE = 12;
   }
 
   public final class TurretConstants {
@@ -77,5 +77,5 @@ public final class SubsystemConstants {
     public static final int busUtilMax = 1;
   }
 
-  public static boolean tuningMode = false;
+  public static boolean tuningMode = true;
 }

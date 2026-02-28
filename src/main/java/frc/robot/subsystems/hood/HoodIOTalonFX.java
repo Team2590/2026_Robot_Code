@@ -5,6 +5,7 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -43,6 +44,7 @@ public class HoodIOTalonFX implements HoodIO {
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
   private double targetDegrees = 0.0;
+  private LoggedTunableNumber hoodSetpoint = new LoggedTunableNumber("Hood/setpoint", 0);
 
   public HoodIOTalonFX(
       int canId,
@@ -64,6 +66,11 @@ public class HoodIOTalonFX implements HoodIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
+    cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
+
+    cfg.Voltage.PeakForwardVoltage = 0.5;
+    cfg.Voltage.PeakReverseVoltage = -0.5;
 
     slot0Configs.kS = kS.get();
     slot0Configs.kV = kV.get();
@@ -110,6 +117,39 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.targetDegrees = this.targetDegrees;
   }
 
+  public void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (configChanged) {
+      talon.getConfigurator().apply(cfg);
+    }
+  }
+
   @Override
   public void stop() {
     talon.set(0);
@@ -125,5 +165,12 @@ public class HoodIOTalonFX implements HoodIO {
     MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
     this.targetDegrees = degrees;
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+    MotionMagicDutyCycle mmv = new MotionMagicDutyCycle(0);
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
+    this.targetDegrees = hoodSetpoint.get();
   }
 }

@@ -57,4 +57,9 @@ public class HoodIOSim implements HoodIO {
     closedLoop = true;
     this.targetDegrees = degrees;
   }
+
+  @Override
+  public void setPositionDegreesTuning() {
+      
+  }
 }

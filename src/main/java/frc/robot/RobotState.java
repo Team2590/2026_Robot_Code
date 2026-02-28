@@ -15,6 +15,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
+import frc.robot.commands.HoodDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
 import frc.robot.commands.TurretDefaultCommand;
@@ -29,6 +30,7 @@ import frc.robot.subsystems.flywheel.FlywheelIOSim;
 import frc.robot.subsystems.flywheel.FlywheelIOTalonFX;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.hood.HoodIOSim;
+import frc.robot.subsystems.hood.HoodIOTalonFX;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake.IntakeIOTalonFX;
@@ -183,7 +185,8 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.9178, 494.31));
+        // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.9178, 494.31));
+        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
@@ -192,10 +195,10 @@ public class RobotState extends SubsystemBase {
         //     drive::addVisionMeasurement,
         //     null,
         //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
-        spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
-        feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
-        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1.5, true));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         // fuelDetection = new FuelDetection(
         //     new FuelDetectionIOPhotonVisionSim(
@@ -273,6 +276,7 @@ public class RobotState extends SubsystemBase {
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
+    hood.setDefaultCommand(new HoodDefaultCommand());
   }
 
     @Override

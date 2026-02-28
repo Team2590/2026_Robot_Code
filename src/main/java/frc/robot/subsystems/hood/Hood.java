@@ -29,4 +29,8 @@ public class Hood extends SubsystemBase {
     double targetDegrees = inputs.targetDegrees;
     return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
   }
+
+  public HoodIO getIO() {
+    return io;
+  }
 }

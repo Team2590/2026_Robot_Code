@@ -7,6 +7,7 @@ import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -51,7 +52,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   TalonFXConfiguration followerCfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = leaderCfg.Slot0;
   private FeedbackConfigs feedbackConfigs = leaderCfg.Feedback;
-  private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
+  private final VelocityTorqueCurrentFOC velocityFOCRequest = new VelocityTorqueCurrentFOC(0.0);
   private double targetRPM = 0.0;
   private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0);
 
@@ -66,9 +67,9 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     leaderCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     leaderCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     leaderCfg.CurrentLimits.SupplyCurrentLimitEnable = false;
-    leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
-    leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
-    leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    // leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    // leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    // leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
     slot0Configs.kS = kS.get();
     slot0Configs.kV = kV.get();
@@ -86,9 +87,9 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     followerCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     followerCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     followerCfg.CurrentLimits.SupplyCurrentLimitEnable = false;
-    followerCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
-    followerCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
-    followerCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    // followerCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    // followerCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    // followerCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
     leader = new TalonFX(leaderCanId, new CANBus(leaderCanBus));
     follower = new TalonFX(followerCanId, new CANBus(followerCanBus));
@@ -171,13 +172,13 @@ public class FlywheelIOTalonFX implements FlywheelIO {
 
   public void setRPM(double rpm) {
     double targetRPS = (rpm * reduction) / 60.0;
-    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
+    leader.setControl(velocityFOCRequest.withVelocity(targetRPS));
     targetRPM = rpm;
   }
 
   public void setRPMTuning() {
     double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
-    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
+    leader.setControl(velocityFOCRequest.withVelocity(targetRPS));
   }
 
   @Override
