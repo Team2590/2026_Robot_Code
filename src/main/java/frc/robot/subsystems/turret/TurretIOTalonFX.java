@@ -6,7 +6,6 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
-import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -17,6 +16,8 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
 
 public class TurretIOTalonFX implements TurretIO {
@@ -40,6 +41,8 @@ public class TurretIOTalonFX implements TurretIO {
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Turret/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
+  private final AnalogPotentiometer potentiometer;
+  private LoggedTunableNumber turretSetpoint = new LoggedTunableNumber("Turret/setpoint", 0);
 
   public TurretIOTalonFX(
       int canId,
@@ -47,7 +50,11 @@ public class TurretIOTalonFX implements TurretIO {
       int currentLimitAmps,
       boolean invert,
       boolean brake,
-      double reduction) {
+      double reduction,
+      boolean initializeWithPotentiometer,
+      int potentiometerChannel,
+      double potentiometerFullRangeDegrees,
+      double potentiometerOffsetDegrees) {
     talon = new TalonFX(canId, canBus);
     cfg = new TalonFXConfiguration();
     slot0Configs = cfg.Slot0;
@@ -60,6 +67,11 @@ public class TurretIOTalonFX implements TurretIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
+    cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
+
+    cfg.Voltage.PeakForwardVoltage = 0.5;
+    cfg.Voltage.PeakReverseVoltage = -0.5;
 
     slot0Configs.kS = kS.get();
     slot0Configs.kV = kV.get();
@@ -72,6 +84,10 @@ public class TurretIOTalonFX implements TurretIO {
     motionMagicConfigs.MotionMagicJerk = jerk.get();
 
     talon.getConfigurator().apply(cfg);
+    potentiometer = new AnalogPotentiometer(potentiometerChannel, potentiometerFullRangeDegrees, potentiometerOffsetDegrees);
+    if (initializeWithPotentiometer) {
+      talon.setPosition(Units.degreesToRotations(potentiometer.get() * reduction));
+    };
 
     position = talon.getPosition();
     velocity = talon.getVelocity();
@@ -83,8 +99,6 @@ public class TurretIOTalonFX implements TurretIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
-    // cancoderPosition,
-    // cancoderAbsPosition
     );
     talon.optimizeBusUtilization(0, 1);
   }
@@ -100,6 +114,44 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+
+    inputs.potentiometerConnected = true;
+    inputs.potentiometerPositionDegrees = potentiometer.get();
+    
+    updateTunableNumbers();
+  }
+
+  private void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (configChanged) {
+      talon.getConfigurator().apply(cfg);
+    }
   }
 
   @Override
@@ -117,5 +169,17 @@ public class TurretIOTalonFX implements TurretIO {
     MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
     talon.setControl(mmd.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
     this.targetDegrees = positionDegrees;
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+    MotionMagicDutyCycle mmd = new MotionMagicDutyCycle(0);
+    talon.setControl(mmd.withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction));
+    this.targetDegrees = turretSetpoint.get();
+  }
+
+  @Override
+  public void resetPositionDegreesAbsolute(double positionDegrees) {
+    talon.setPosition(Units.degreesToRotations(positionDegrees) * reduction);
   }
 }

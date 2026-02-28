@@ -37,4 +37,7 @@ public class Turret extends SubsystemBase {
     return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 0.2;
   }
 
+  public TurretIO getIO() {
+    return turretIO;
+  }
 }

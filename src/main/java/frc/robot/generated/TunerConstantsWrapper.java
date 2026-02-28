@@ -89,6 +89,23 @@ public class TunerConstantsWrapper {
                 Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
                 Math.hypot(BackRight.LocationX, BackRight.LocationY)));
         break;
+      case MEDUSA:
+        kCANBus = TunerConstantsMedusa.kCANBus;
+        kSpeedAt12Volts = TunerConstantsMedusa.kSpeedAt12Volts;
+        DrivetrainConstants = TunerConstantsMedusa.DrivetrainConstants;
+        FrontLeft = TunerConstantsMedusa.FrontLeft;
+        FrontRight = TunerConstantsMedusa.FrontRight;
+        BackLeft = TunerConstantsMedusa.BackLeft;
+        BackRight = TunerConstantsMedusa.BackRight;
+        odometryFrequency = new CANBus(kCANBus.getName()).isNetworkFD() ? 250.0 : 100.0;
+        driveBaseRadius = Math.max(
+            Math.max(
+                Math.hypot(FrontLeft.LocationX, FrontLeft.LocationY),
+                Math.hypot(FrontRight.LocationX, FrontRight.LocationY)),
+            Math.max(
+                Math.hypot(BackLeft.LocationX, BackLeft.LocationY),
+                Math.hypot(BackRight.LocationX, BackRight.LocationY)));
+        break;
       default:
         kCANBus = TunerConstantsMilano.kCANBus;
         kSpeedAt12Volts = TunerConstantsMilano.kSpeedAt12Volts;

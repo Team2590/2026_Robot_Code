@@ -9,8 +9,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Hood extends SubsystemBase {
   private final HoodIO io;
   private HoodIOInputsAutoLogged inputs = new HoodIOInputsAutoLogged();
-  double min = 0.0;
-  double max = 45.0;
+  double min = 15.0;
+  double max = 41.0;
 
   public Hood(HoodIO io) {
     this.io = io;

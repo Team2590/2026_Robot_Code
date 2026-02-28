@@ -13,6 +13,8 @@ public interface TurretIO {
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
     public double targetDegrees = 0.0;
+    public boolean potentiometerConnected = false;
+    public double potentiometerPositionDegrees = 0.0;
   }
 
   public void stop();
@@ -22,4 +24,8 @@ public interface TurretIO {
   public void updateInputs(TurretIOInputs inputs);
 
   public void resetRotationCount();
+
+  public void resetPositionDegreesAbsolute(double positionDegrees);
+
+  public void setPositionDegreesTuning();
 }

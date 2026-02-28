@@ -16,6 +16,7 @@ import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
+import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.GyroIO;
@@ -50,6 +51,7 @@ import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVisionSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
+import frc.robot.subsystems.turret.TurretIOTalonFX;
 import frc.robot.subsystems.climb.Climb;
 import frc.robot.subsystems.climb.ClimbIOSim;
 import frc.robot.subsystems.climb.ClimbIOTalonFX;
@@ -176,29 +178,29 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.9178, 494.31));
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
             new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
-        localization = new Localization(
-            drive::addVisionMeasurement,
-            null,
-            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
+        // localization = new Localization(
+        //     drive::addVisionMeasurement,
+        //     null,
+        //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        fuelDetection = new FuelDetection(
-            new FuelDetectionIOPhotonVisionSim(
-                List.of(
-                  new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
-                  new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
-                ),
-                () -> drive.getPose()
-            )
-        );
+        // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
+        // fuelDetection = new FuelDetection(
+        //     new FuelDetectionIOPhotonVisionSim(
+        //         List.of(
+        //           new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
+        //           new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
+        //         ),
+        //         () -> drive.getPose()
+        //     )
+        // );
         break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
@@ -265,6 +267,7 @@ public class RobotState extends SubsystemBase {
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
+    turret.setDefaultCommand(new TurretDefaultCommand());
   }
 
     @Override
@@ -272,6 +275,7 @@ public class RobotState extends SubsystemBase {
         updateComponentPoses();
         Logger.recordOutput("sim/componentPoses", componentPoses);
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+        updateComponentPoses();
         // updateAim();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
