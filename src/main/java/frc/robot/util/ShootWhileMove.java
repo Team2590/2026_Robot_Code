@@ -17,6 +17,18 @@ public class ShootWhileMove {
   // Field target
   private static final double HUB_CENTER_X = 3.497;
   private static final double HUB_CENTER_Y = 4.045;
+  private static final double HUB_HEIGHT_M = 2.64;
+  private static final double HUB_ENTRY_DIAMETER_M = 1.22;
+  private static final double HUB_RADIUS = HUB_ENTRY_DIAMETER_M / 2.0;
+
+  // Ball Physics Constants
+  private static final double BALL_MASS_KG = 0.27;
+  private static final double BALL_RADIUS_M = (9.5 * 0.0254) / 2.0;
+  private static final double G = 9.81;
+  private static final double AIR_DENSITY = 1.225;
+  private static final double BALL_CROSS_SECTION = Math.PI * BALL_RADIUS_M * BALL_RADIUS_M;
+  private static final double DRAG_COEF = 0.47;
+  private static final double LIFT_COEF = 0.15;
 
   // Motor and gearing constants (1:1 flywheel-to-flywheel, 1.5:1
   // motor-to-flywheel)
@@ -160,6 +172,187 @@ public class ShootWhileMove {
     }
   }
 
+  private static double getLauncherHeight(double hoodAngleDeg) {
+    return (18.5 + 4.7 * Math.sin(Math.toRadians(hoodAngleDeg))) * 0.0254;
+  }
+
+  private static double getLiftCoefficient(double speed, double spinRate) {
+    if (speed < 0.1)
+      return 0.0;
+    double spinFactor = Math.abs(spinRate) * BALL_RADIUS_M / speed;
+    return Math.min(LIFT_COEF * spinFactor * 5.0, 0.5);
+  }
+
+  private static double calculateSpinForVelocity(double requiredMotorRPM) {
+    double vBack = requiredMotorRPM * MOTOR_TO_FLYWHEEL_RATIO * RPM_TO_RADS * BACKSPIN_WHEEL_RADIUS_M;
+    double vTop = requiredMotorRPM * MOTOR_TO_FLYWHEEL_RATIO * RPM_TO_RADS * TOPSPIN_WHEEL_RADIUS_M;
+    return (vBack - vTop) / (2.0 * BALL_RADIUS_M);
+  }
+
+  private static double[] computeAcceleration(double vx, double vy, double vz, double spinRate) {
+    double speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
+    if (speed < 0.01)
+      return new double[] { 0.0, 0.0, -G };
+
+    double dragFactor = 0.5 * AIR_DENSITY * DRAG_COEF * BALL_CROSS_SECTION * speed / BALL_MASS_KG;
+    double axDrag = -dragFactor * vx;
+    double ayDrag = -dragFactor * vy;
+    double azDrag = -dragFactor * vz;
+
+    double cl = getLiftCoefficient(speed, spinRate);
+    double liftFactor = 0.5 * AIR_DENSITY * cl * BALL_CROSS_SECTION * speed * speed / BALL_MASS_KG;
+
+    double vhCurrent = Math.sqrt(vx * vx + vy * vy);
+    double axLift = 0.0, ayLift = 0.0, azLift = 0.0;
+
+    if (vhCurrent > 0.01) {
+      axLift = liftFactor * (-vz / speed) * (vx / vhCurrent);
+      ayLift = liftFactor * (-vz / speed) * (vy / vhCurrent);
+      azLift = liftFactor * (vhCurrent / speed);
+    }
+
+    return new double[] { axDrag + axLift, ayDrag + ayLift, azDrag + azLift - G };
+  }
+
+  private static class SimulationResult {
+    public double finalZ;
+    public double time;
+    public double horizDist;
+    public boolean lipCleared;
+
+    public SimulationResult(double finalZ, double time, double horizDist, boolean lipCleared) {
+      this.finalZ = finalZ;
+      this.time = time;
+      this.horizDist = horizDist;
+      this.lipCleared = lipCleared;
+    }
+  }
+
+  private static SimulationResult simulateTrajectory(
+      double v0, double elevAngle, double azimuth, double startZ, double spinRate, double targetHorizDist) {
+
+    double dt = 0.01;
+    double maxTime = 5.0;
+
+    double vh = v0 * Math.cos(elevAngle);
+    double vz = v0 * Math.sin(elevAngle);
+    double vx = vh * Math.cos(azimuth);
+    double vy = vh * Math.sin(azimuth);
+
+    double x = 0.0, y = 0.0, z = startZ, t = 0.0;
+    boolean lipCleared = true;
+    double lipDist = targetHorizDist - HUB_RADIUS;
+    if (lipDist >= 0) {
+      lipCleared = false;
+    }
+
+    while (t < maxTime) {
+      double currentHorizDist = Math.hypot(x, y);
+
+      if (!lipCleared && lipDist >= 0) {
+        if (currentHorizDist >= lipDist) {
+          if (z >= (HUB_HEIGHT_M + 0.05)) { // 5cm margin
+            lipCleared = true;
+          } else {
+            return new SimulationResult(z, t, currentHorizDist, false);
+          }
+        }
+      }
+
+      if (currentHorizDist >= targetHorizDist || z < 0) {
+        return new SimulationResult(z, t, currentHorizDist, lipCleared);
+      }
+
+      double[] a1 = computeAcceleration(vx, vy, vz, spinRate);
+
+      double vx2 = vx + 0.5 * dt * a1[0];
+      double vy2 = vy + 0.5 * dt * a1[1];
+      double vz2 = vz + 0.5 * dt * a1[2];
+      double[] a2 = computeAcceleration(vx2, vy2, vz2, spinRate);
+
+      double vx3 = vx + 0.5 * dt * a2[0];
+      double vy3 = vy + 0.5 * dt * a2[1];
+      double vz3 = vz + 0.5 * dt * a2[2];
+      double[] a3 = computeAcceleration(vx3, vy3, vz3, spinRate);
+
+      double vx4 = vx + dt * a3[0];
+      double vy4 = vy + dt * a3[1];
+      double vz4 = vz + dt * a3[2];
+      double[] a4 = computeAcceleration(vx4, vy4, vz4, spinRate);
+
+      vx += (dt / 6.0) * (a1[0] + 2 * a2[0] + 2 * a3[0] + a4[0]);
+      vy += (dt / 6.0) * (a1[1] + 2 * a2[1] + 2 * a3[1] + a4[1]);
+      vz += (dt / 6.0) * (a1[2] + 2 * a2[2] + 2 * a3[2] + a4[2]);
+
+      x += vx * dt;
+      y += vy * dt;
+      z += vz * dt;
+      t += dt;
+    }
+
+    return new SimulationResult(z, t, Math.hypot(x, y), lipCleared);
+  }
+
+  private static double findLaunchSpeedWithAero(
+      double initialGuessSpeed, double horizDist, double vertDist, double elevAngle, double startZ,
+      double robotVx, double robotVy, double headingToTarget) {
+
+    double targetZ = startZ + vertDist;
+    double vLow = initialGuessSpeed - 2.0;
+    double vHigh = initialGuessSpeed + 2.0;
+
+    for (int i = 0; i < 8; i++) {
+      double vMid = (vLow + vHigh) / 2.0;
+
+      // Calculate real spin from real velocity vector math
+      double earthVz = vMid * Math.sin(elevAngle);
+      double earthVh = vMid * Math.cos(elevAngle);
+      double earthVx = earthVh * Math.cos(headingToTarget);
+      double earthVy = earthVh * Math.sin(headingToTarget);
+
+      double shooterVx = earthVx - robotVx;
+      double shooterVy = earthVy - robotVy;
+      double shooterSpeed = Math.sqrt(shooterVx * shooterVx + shooterVy * shooterVy + earthVz * earthVz);
+
+      double requiredMotorRPM = shooterSpeed / V_FACTOR;
+      double spinRate = calculateSpinForVelocity(requiredMotorRPM);
+
+      SimulationResult sim = simulateTrajectory(vMid, elevAngle, 0.0, startZ, spinRate, horizDist);
+
+      if (!sim.lipCleared) {
+        vLow = vMid;
+        continue;
+      }
+
+      double error = sim.finalZ - targetZ;
+      if (Math.abs(error) < 0.05) {
+        return vMid;
+      }
+
+      if (error < 0)
+        vLow = vMid;
+      else
+        vHigh = vMid;
+    }
+
+    double finalV = (vLow + vHigh) / 2.0;
+    double finalEarthVz = finalV * Math.sin(elevAngle);
+    double finalEarthVh = finalV * Math.cos(elevAngle);
+    double finalEarthVx = finalEarthVh * Math.cos(headingToTarget);
+    double finalEarthVy = finalEarthVh * Math.sin(headingToTarget);
+    double finalShooterVx = finalEarthVx - robotVx;
+    double finalShooterVy = finalEarthVy - robotVy;
+    double finalShooterSpeed = Math
+        .sqrt(finalShooterVx * finalShooterVx + finalShooterVy * finalShooterVy + finalEarthVz * finalEarthVz);
+
+    SimulationResult finalSim = simulateTrajectory(finalV, elevAngle, 0.0, startZ,
+        calculateSpinForVelocity(finalShooterSpeed / V_FACTOR), horizDist);
+    if (!finalSim.lipCleared || Math.abs(finalSim.finalZ - targetZ) > 0.5)
+      return -1.0;
+
+    return finalV;
+  }
+
   /**
    * Main function to get optimal shot parameters.
    * Call this each update loop to get the latest turret/hood/flywheel setpoints.
@@ -210,6 +403,8 @@ public class ShootWhileMove {
     double bestScore = Double.MAX_VALUE;
     boolean found = false;
     double idealAngle = getIdealAngleForDistance(lookupDist);
+    double bestEarthElevRad = 0.0;
+    double bestEarthSpeed = 0.0;
 
     for (double elev = 49.0; elev <= 75.0; elev += 0.5) {
       double[] lookup = table.lookup(lookupDist, elev);
@@ -267,7 +462,28 @@ public class ShootWhileMove {
         outputs.shotTime = tof;
         outputs.distToHub = horizDist;
 
+        bestEarthElevRad = elevRad;
+        bestEarthSpeed = earthSpeed;
         found = true;
+      }
+    }
+
+    if (found) {
+      double startZ = getLauncherHeight(outputs.hoodPositionDegrees);
+      double vertDist = HUB_HEIGHT_M - startZ;
+      double exactSpeed = findLaunchSpeedWithAero(
+          bestEarthSpeed, lookupDist, vertDist, bestEarthElevRad, startZ, fieldVx, fieldVy, headingToTarget);
+
+      if (exactSpeed > 0) {
+        double finalEarthVz = exactSpeed * Math.sin(bestEarthElevRad);
+        double finalEarthVh = exactSpeed * Math.cos(bestEarthElevRad);
+        double finalEarthVx = finalEarthVh * Math.cos(headingToTarget);
+        double finalEarthVy = finalEarthVh * Math.sin(headingToTarget);
+        double finalShooterVx = finalEarthVx - fieldVx;
+        double finalShooterVy = finalEarthVy - fieldVy;
+        double finalShooterSpeed = Math
+            .sqrt(finalShooterVx * finalShooterVx + finalShooterVy * finalShooterVy + finalEarthVz * finalEarthVz);
+        outputs.flywheelRPM = finalShooterSpeed / V_FACTOR;
       }
     }
 
