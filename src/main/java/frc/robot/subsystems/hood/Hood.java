@@ -2,6 +2,8 @@ package frc.robot.subsystems.hood;
 
 import org.littletonrobotics.junction.Logger;
 
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Hood extends SubsystemBase {
@@ -28,5 +30,13 @@ public class Hood extends SubsystemBase {
   public boolean atTarget() {
     double targetDegrees = inputs.targetDegrees;
     return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
+  }
+
+  public double getPositionDegrees() {
+    return inputs.positionDegrees;
+  }
+
+  public Rotation3d getHoodRotation3d() {
+    return new Rotation3d(Units.degreesToRadians(getPositionDegrees()), 0, 0);
   }
 }
