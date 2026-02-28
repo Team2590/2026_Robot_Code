@@ -20,10 +20,10 @@ public class HoodIOSim implements HoodIO {
         reduction,
         inertia,
         0.05, // armLengthMeters
-        Units.degreesToRadians(0.0), // minAngleRads
-        Units.degreesToRadians(45.0), // maxAngleRads
+        Units.degreesToRadians(15.0), // minAngleRads
+        Units.degreesToRadians(41.0), // maxAngleRads
         true, // simulateGravity
-        Units.degreesToRadians(0.0)); // startingAngleRads
+        Units.degreesToRadians(15.0)); // startingAngleRads
   }
 
   @Override
