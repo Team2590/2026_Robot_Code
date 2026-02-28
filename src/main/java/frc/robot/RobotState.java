@@ -8,11 +8,10 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
@@ -36,7 +35,6 @@ import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationConstants;
-import frc.robot.subsystems.localization.LocalizationIO;
 import frc.robot.subsystems.localization.LocalizationIOPhotonVision;
 import frc.robot.subsystems.localization.LocalizationIOPhotonVision.CameraConfig;
 import frc.robot.subsystems.localization.LocalizationIOPhotonVisionSim;
@@ -62,8 +60,6 @@ import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
-
-import edu.wpi.first.wpilibj.DriverStation;
 
 public class RobotState extends SubsystemBase {
   @Getter
@@ -106,8 +102,9 @@ public class RobotState extends SubsystemBase {
     return climb != null;
   }
 
-  private Pose3d[] componentPoses = { new Pose3d(0, -0.15, 0.17, new Rotation3d()),
-      new Pose3d(0.07, -0.34, 0.17, new Rotation3d()) };
+  private Pose3d[] componentPoses = { new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))), new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
+  private final Translation3d HOOD_OFFSET_FROM_TURRET = new Translation3d(0.1146, 0.028, 0.08);
+  private final Rotation3d TURRET_CAD_ROTATION = new Rotation3d(0, 0, Units.degreesToRadians(95));
   @Getter
   private static Localization localization;
 
@@ -286,7 +283,20 @@ public class RobotState extends SubsystemBase {
     }
 
   public void updateComponentPoses() {
-    componentPoses[1] = new Pose3d(componentPoses[1].getTranslation(), turret.getTurretRotation3d());
+    // componentPoses[0] = turret, componentPoses[1] = hood
+    Rotation3d turretRotation = turret.getTurretRotation3d();
+
+    Rotation3d turretFinalRotation = turretRotation.plus(TURRET_CAD_ROTATION);
+    componentPoses[0] = new Pose3d(componentPoses[0].getTranslation(), turretFinalRotation);
+
+    Translation3d hoodTranslation = componentPoses[0].getTranslation()
+        .plus(HOOD_OFFSET_FROM_TURRET.rotateBy(turretRotation));
+    Rotation3d hoodFinalRotation = new Rotation3d(
+        hood.getHoodRotation3d().getX(),
+        0,
+        turretRotation.getZ() + Units.degreesToRadians(90)
+    );
+    componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
   }
 
   // public void updateAim() {
