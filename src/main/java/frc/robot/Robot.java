@@ -27,7 +27,6 @@ public class Robot extends LoggedRobot {
 
   private final RobotContainer m_robotContainer;
   private final RobotState robotState;
-  Timer m_gcTimer = new Timer();
 
 
   /**
@@ -57,8 +56,6 @@ public class Robot extends LoggedRobot {
     Logger.start();
     robotState = new RobotState();
     m_robotContainer = new RobotContainer();
-
-    m_gcTimer.start();
   }
 
   /**
@@ -81,9 +78,6 @@ public class Robot extends LoggedRobot {
     // robot's periodic
     // block in order for anything in the Command-based framework to work.
     CommandScheduler.getInstance().run();
-    if (m_gcTimer.advanceIfElapsed(5)) {
-      System.gc();
-    }
   }
 
   /** This function is called once each time the robot enters Disabled mode. */

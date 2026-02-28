@@ -4,6 +4,7 @@
 
 package frc.robot;
 
+import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -11,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
+import frc.robot.util.PoseEstimator;
 import lombok.Getter;
 
 public class RobotContainer {
@@ -18,6 +20,8 @@ public class RobotContainer {
   private static final CommandJoystick leftJoystick = new CommandJoystick(0);
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+  public static final PoseEstimator poseEstimator =
+      new PoseEstimator(VecBuilder.fill(0.003, 0.003, 0.0002));
 
   public RobotContainer() {
     NemesisAutoBuilder.initialize();

@@ -11,12 +11,14 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.Notifier;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
+import frc.robot.RobotContainer;
 import frc.robot.commands.SpindexerDefaultCommand;
 // import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
@@ -45,9 +47,9 @@ import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
 import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
-import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
-import frc.robot.subsystems.fuel_detection.FuelDetectionRunnable;
-import frc.robot.subsystems.fuel_detection.FuelDetectionRunnableSim;
+// import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
+// import frc.robot.subsystems.fuel_detection.FuelDetectionRunnable;
+// import frc.robot.subsystems.fuel_detection.FuelDetectionRunnableSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.turret.TurretIOTalonFX;
@@ -89,12 +91,11 @@ public class RobotState extends SubsystemBase {
   private static PhotonRunnable[] photonRunnables;
   @Getter
   private static QuestNavRunnable questNavRunnable;
-  @Getter
-  private static FuelDetectionRunnable fuelDetectionRunnable;
+  // private static FuelDetectionRunnable fuelDetectionRunnable;
   @Getter
   private static PhotonRunnableSim[] photonRunnablesSim;
   @Getter
-  private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
+  // private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
 
   private Notifier[] photonSimNotifiers;
   private Notifier localizationNotifier;
@@ -246,6 +247,7 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
+        Logger.recordOutput("Odometry/RobotPosition", RobotContainer.poseEstimator.getLatestPose());
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         updateDriveVisionMeasurements();
@@ -285,13 +287,7 @@ public class RobotState extends SubsystemBase {
   }
 
   private void initMarvinLocalization() {
-    String[] cameraNames = LocalizationConstants.PHOTON_CAMERA_NAMES;
-    Transform3d[] cameraTransforms = LocalizationConstants.ROBOT_TO_PHOTON_CAMERA_TRANSFORMS;
-    int cameraCount = Math.min(cameraNames.length, cameraTransforms.length);
-    photonRunnables = new PhotonRunnable[cameraCount];
-    for (int i = 0; i < cameraCount; i++) {
-      photonRunnables[i] = new PhotonRunnable(cameraNames[i], cameraTransforms[i]);
-    }
+    photonRunnables = RobotContainer.poseEstimator.getPhotonRunnables();
 
     questNavRunnable = new QuestNavRunnable("questnav");
 
@@ -304,19 +300,14 @@ public class RobotState extends SubsystemBase {
       localizationNotifier =
           new Notifier(
               () -> {
-                if (photonRunnables != null) {
-                  for (var photonRunnable : photonRunnables) {
-                    if (photonRunnable != null) {
-                      photonRunnable.run();
-                    }
-                  }
-                }
-                if (questNavRunnable != null) {
+                if (questNavRunnable != null
+                    && DriverStation.isEnabled()
+                    && questNavRunnable.isConnected()) {
                   questNavRunnable.run();
                 }
-                if (fuelDetectionRunnable != null) {
-                  fuelDetectionRunnable.run();
-                }
+                // if (fuelDetectionRunnable != null) {
+                //   fuelDetectionRunnable.run();
+                // }
               });
       localizationNotifier.setName("LocalizationRunnable");
     }
@@ -327,6 +318,9 @@ public class RobotState extends SubsystemBase {
   }
 
   private void initSimLocalization() {
+    if (!RobotBase.isReal()) {
+      return; // Hard-disable vision in SIM/REPLAY to avoid native memory issues
+    }
     String[] cameraNames = LocalizationConstants.PHOTON_CAMERA_NAMES;
     Transform3d[] cameraTransforms = LocalizationConstants.ROBOT_TO_PHOTON_CAMERA_TRANSFORMS;
     int cameraCount = Math.min(cameraNames.length, cameraTransforms.length);
@@ -345,8 +339,8 @@ public class RobotState extends SubsystemBase {
       photonSimNotifiers[i].startPeriodic(0.04);
     }
 
-    fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
-    fuelDetectionRunnableSim.startPeriodic(0.04);
+    // fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
+    // fuelDetectionRunnableSim.startPeriodic(0.04);
   }
 
   // public void updateAim() {

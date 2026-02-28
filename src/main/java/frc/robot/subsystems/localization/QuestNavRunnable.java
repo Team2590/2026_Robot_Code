@@ -20,13 +20,12 @@ import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.Timer;
-import frc.robot.util.TimestampedVisionUpdate;
+import frc.robot.RobotContainer;
+import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
 import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
 import java.util.ArrayList;
-import java.util.ArrayDeque;
-import org.littletonrobotics.junction.Logger;
 
 /** Runnable that gets QuestNav data from the Quest HMD. */
 public class QuestNavRunnable implements Runnable {
@@ -90,14 +89,11 @@ public class QuestNavRunnable implements Runnable {
       robotPose = questPose.plus(robotToQuest2d.inverse());
     }
 
-    Logger.recordOutput("Localization/" + name + "/questPose", getQuestPose());
-    Logger.recordOutput("Localization/" + name + "/robotPoseViaQuest", robotPose);
+    // Logger.recordOutput("Localization/" + name + "/questPose", getQuestPose());
+    // Logger.recordOutput("Localization/" + name + "/robotPoseViaQuest", robotPose);
 
     double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
-    synchronized (updates) {
-      updates.clear();
-      updates.add(new TimestampedVisionUpdate(timestamp, robotPose, latestStdDevs));
-    }
+    addVisionUpdate(timestamp, robotPose);
 
     cleanUpQuestNavMessages();
   }
@@ -145,6 +141,18 @@ public class QuestNavRunnable implements Runnable {
     }
   }
 
+  private void addVisionUpdate(double timestamp, Pose2d pose) {
+    TimestampedVisionUpdate update = new TimestampedVisionUpdate(timestamp, pose, latestStdDevs);
+    synchronized (updates) {
+      updates.clear();
+      updates.add(update);
+      if (RobotContainer.poseEstimator != null) {
+        RobotContainer.poseEstimator.addVisionData(updates);
+      }
+      updates.clear();
+    }
+  }
+
   /** Gets the raw Rotation3d of the Quest. */
   public Rotation3d getQuaternion() {
     float[] qqFloats = questQuaternion.get();
@@ -186,10 +194,10 @@ public class QuestNavRunnable implements Runnable {
   }
 
   private Matrix<N3, N1> getCurrentStdDevs() {
-    boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
-    if (updateQuest) {
-      return VecBuilder.fill(1000000, 1000000, 1000000);
+    boolean useQuest = DriverStation.isEnabled();
+    if (useQuest) {
+      return VecBuilder.fill(0.02, 0.02, 0.035);
     }
-    return VecBuilder.fill(0.02, 0.02, 0.035);
+    return VecBuilder.fill(1000000, 1000000, 1000000);
   }
 }

@@ -13,11 +13,11 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
-import frc.robot.util.TimestampedVisionUpdate;
+import frc.robot.RobotContainer;
+import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
-import org.littletonrobotics.junction.Logger;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -91,8 +91,8 @@ public class PhotonRunnableSim implements Runnable {
       photonResults = photonCamera.getLatestResult();
       var timestamp = photonResults.getTimestampSeconds();
       if (photonResults.hasTargets()) {
-        Logger.recordOutput(
-            "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
+        // Logger.recordOutput(
+        //     "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
         if (photonResults.targets.size() > 1
             || photonResults.targets.get(0).getPoseAmbiguity() < APRILTAG_AMBIGUITY_THRESHOLD) {
           photonPoseEstimator
@@ -101,20 +101,19 @@ public class PhotonRunnableSim implements Runnable {
                   estimatedRobotPose -> {
                     RobotPose = estimatedRobotPose.estimatedPose;
                     var estimatedPose = estimatedRobotPose.estimatedPose;
-                    Logger.recordOutput("Localization/" + cameraName + "/Robot Pose", estimatedPose);
+                    // Logger.recordOutput("Localization/" + cameraName + "/Robot Pose", estimatedPose);
                     // Make sure the measurement is on the field
                     if (estimatedPose.getX() > 0.0
                         && estimatedPose.getX() <= FIELD_LENGTH
                         && estimatedPose.getY() > 0.0
                         && estimatedPose.getY() <= FIELD_WIDTH) {
                       atomicEstimatedRobotPose.set(estimatedRobotPose);
-                      updates.add(getPoseAtTimestamp(timestamp));
-                      updates.clear();
+                      addVisionUpdate(estimatedRobotPose, timestamp);
                     }
                   });
         }
       } else {
-        Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
+        // Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
       }
     }
   }
@@ -139,28 +138,28 @@ public class PhotonRunnableSim implements Runnable {
   }
 
   public TimestampedVisionUpdate getPoseAtTimestamp(double timestamp) {
-    latestStdDevs = getCurrentStdDevs();
-    return new TimestampedVisionUpdate(
-        timestamp,
-        grabLatestEstimatedPose().estimatedPose.toPose2d(),
-        latestStdDevs);
-  }
-
-  public TimestampedVisionUpdate grabLatestVisionUpdate() {
     var estimated = grabLatestEstimatedPose();
     if (estimated == null) {
       return null;
     }
     latestStdDevs = getCurrentStdDevs();
-    return new TimestampedVisionUpdate(
-        estimated.timestampSeconds,
-        estimated.estimatedPose.toPose2d(),
-        latestStdDevs);
+    return new TimestampedVisionUpdate(timestamp, estimated.estimatedPose.toPose2d(), latestStdDevs);
+  }
+
+  public TimestampedVisionUpdate grabLatestVisionUpdate() {
+    synchronized (updates) {
+      if (updates.isEmpty()) {
+        return null;
+      }
+      TimestampedVisionUpdate latest = updates.get(updates.size() - 1);
+      updates.clear();
+      return latest;
+    }
   }
 
   private Matrix<N3, N1> getCurrentStdDevs() {
-    boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
-    if (updateQuest) {
+    boolean usePhoton = DriverStation.isDisabled();
+    if (usePhoton) {
       return VecBuilder.fill(0.000015, 0.000015, 0.000015);
     }
     return VecBuilder.fill(1000000, 1000000, 1000000);
@@ -168,6 +167,21 @@ public class PhotonRunnableSim implements Runnable {
 
   public Matrix<N3, N1> getLatestStdDevs() {
     return latestStdDevs;
+  }
+
+  private void addVisionUpdate(EstimatedRobotPose estimatedRobotPose, double timestamp) {
+    latestStdDevs = getCurrentStdDevs();
+    TimestampedVisionUpdate update =
+        new TimestampedVisionUpdate(
+            timestamp, estimatedRobotPose.estimatedPose.toPose2d(), latestStdDevs);
+    synchronized (updates) {
+      updates.clear();
+      updates.add(update);
+      if (RobotContainer.poseEstimator != null) {
+        RobotContainer.poseEstimator.addVisionData(updates);
+      }
+      updates.clear();
+    }
   }
 
   private int[] getTagIds(PhotonPipelineResult results) {
