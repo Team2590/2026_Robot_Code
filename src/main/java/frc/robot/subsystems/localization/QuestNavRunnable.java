@@ -149,7 +149,6 @@ public class QuestNavRunnable implements Runnable {
       if (RobotContainer.poseEstimator != null) {
         RobotContainer.poseEstimator.addVisionData(updates);
       }
-      updates.clear();
     }
   }
 

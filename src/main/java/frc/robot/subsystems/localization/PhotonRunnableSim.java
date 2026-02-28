@@ -18,6 +18,7 @@ import frc.robot.util.PoseEstimator.TimestampedVisionUpdate;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
+import org.littletonrobotics.junction.Logger;
 import org.photonvision.EstimatedRobotPose;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
@@ -91,8 +92,8 @@ public class PhotonRunnableSim implements Runnable {
       photonResults = photonCamera.getLatestResult();
       var timestamp = photonResults.getTimestampSeconds();
       if (photonResults.hasTargets()) {
-        // Logger.recordOutput(
-        //     "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
+        Logger.recordOutput(
+            "Localization/" + cameraName + "/Tags In Sight", getTagIds(photonResults));
         if (photonResults.targets.size() > 1
             || photonResults.targets.get(0).getPoseAmbiguity() < APRILTAG_AMBIGUITY_THRESHOLD) {
           photonPoseEstimator
@@ -101,7 +102,7 @@ public class PhotonRunnableSim implements Runnable {
                   estimatedRobotPose -> {
                     RobotPose = estimatedRobotPose.estimatedPose;
                     var estimatedPose = estimatedRobotPose.estimatedPose;
-                    // Logger.recordOutput("Localization/" + cameraName + "/Robot Pose", estimatedPose);
+                    Logger.recordOutput("Localization/" + cameraName + "/Robot Pose", estimatedPose);
                     // Make sure the measurement is on the field
                     if (estimatedPose.getX() > 0.0
                         && estimatedPose.getX() <= FIELD_LENGTH
@@ -113,7 +114,7 @@ public class PhotonRunnableSim implements Runnable {
                   });
         }
       } else {
-        // Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
+        Logger.recordOutput("Localization/" + cameraName + "/Tags In Sight", new int[] {});
       }
     }
   }
@@ -158,11 +159,7 @@ public class PhotonRunnableSim implements Runnable {
   }
 
   private Matrix<N3, N1> getCurrentStdDevs() {
-    boolean usePhoton = DriverStation.isDisabled();
-    if (usePhoton) {
-      return VecBuilder.fill(0.000015, 0.000015, 0.000015);
-    }
-    return VecBuilder.fill(1000000, 1000000, 1000000);
+    return VecBuilder.fill(0.000015, 0.000015, 0.000015);
   }
 
   public Matrix<N3, N1> getLatestStdDevs() {
@@ -180,7 +177,6 @@ public class PhotonRunnableSim implements Runnable {
       if (RobotContainer.poseEstimator != null) {
         RobotContainer.poseEstimator.addVisionData(updates);
       }
-      updates.clear();
     }
   }
 

@@ -161,7 +161,6 @@ public class PhotonRunnable implements Runnable {
       if (RobotContainer.poseEstimator != null) {
         RobotContainer.poseEstimator.addVisionData(updates);
       }
-      updates.clear();
     }
   }
 

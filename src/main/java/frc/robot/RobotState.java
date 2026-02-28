@@ -47,9 +47,7 @@ import frc.robot.subsystems.spindexer.SpindexerIOTalonFX;
 import frc.robot.subsystems.feeder.Feeder;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
-// import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
-// import frc.robot.subsystems.fuel_detection.FuelDetectionRunnable;
-// import frc.robot.subsystems.fuel_detection.FuelDetectionRunnableSim;
+import frc.robot.subsystems.fuel_detection.FuelDetectionRunnableSim;
 import frc.robot.subsystems.turret.Turret;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.turret.TurretIOTalonFX;
@@ -95,7 +93,7 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static PhotonRunnableSim[] photonRunnablesSim;
   @Getter
-  // private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
+  private static FuelDetectionRunnableSim fuelDetectionRunnableSim;
 
   private Notifier[] photonSimNotifiers;
   private Notifier localizationNotifier;
@@ -284,6 +282,19 @@ public class RobotState extends SubsystemBase {
             questUpdate.pose(), questUpdate.timestamp(), questUpdate.stdDevs());
       }
     }
+
+    if (photonRunnablesSim != null) {
+      for (var photonRunnableSim : photonRunnablesSim) {
+        if (photonRunnableSim == null) {
+          continue;
+        }
+        var visionUpdate = photonRunnableSim.grabLatestVisionUpdate();
+        if (visionUpdate != null) {
+          drive.addVisionMeasurement(
+              visionUpdate.pose(), visionUpdate.timestamp(), visionUpdate.stdDevs());
+        }
+      }
+    }
   }
 
   private void initMarvinLocalization() {
@@ -318,9 +329,6 @@ public class RobotState extends SubsystemBase {
   }
 
   private void initSimLocalization() {
-    if (!RobotBase.isReal()) {
-      return; // Hard-disable vision in SIM/REPLAY to avoid native memory issues
-    }
     String[] cameraNames = LocalizationConstants.PHOTON_CAMERA_NAMES;
     Transform3d[] cameraTransforms = LocalizationConstants.ROBOT_TO_PHOTON_CAMERA_TRANSFORMS;
     int cameraCount = Math.min(cameraNames.length, cameraTransforms.length);
@@ -339,8 +347,8 @@ public class RobotState extends SubsystemBase {
       photonSimNotifiers[i].startPeriodic(0.04);
     }
 
-    // fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
-    // fuelDetectionRunnableSim.startPeriodic(0.04);
+    fuelDetectionRunnableSim = new FuelDetectionRunnableSim(drive::getPose);
+    fuelDetectionRunnableSim.startPeriodic(0.04);
   }
 
   // public void updateAim() {
