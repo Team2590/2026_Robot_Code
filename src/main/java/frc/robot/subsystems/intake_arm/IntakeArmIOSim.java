@@ -41,7 +41,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
     inputs.positionDegrees = Units.radiansToDegrees(sim.getAngleRads());
     inputs.targetDegrees = this.targetDegrees;
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getVelocityRadPerSec());
-    inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    // inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
       double pidVolts = pid.calculate(
           inputs.positionDegrees, targetDegrees);

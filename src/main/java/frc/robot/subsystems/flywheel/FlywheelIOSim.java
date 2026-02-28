@@ -27,7 +27,7 @@ public class FlywheelIOSim implements FlywheelIO {
     inputs.connected = true;
     inputs.velocityRPM = Units.radiansPerSecondToRotationsPerMinute(sim.getAngularVelocityRadPerSec());
     inputs.targetRPM = this.targetRPM;
-    inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    // inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
       double pidVolts = pid.calculate(sim.getAngularVelocityRadPerSec(),targetRadsPerSec);
       double ffvolts = (targetRadsPerSec/ Units.rotationsPerMinuteToRadiansPerSecond(6000)) * 12.0;

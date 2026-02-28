@@ -28,7 +28,7 @@ public class IntakeIOSim implements IntakeIO {
     inputs.positionRads = sim.getAngularPositionRad();
     inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
     inputs.appliedVoltage = appliedVoltage;
-    inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
+    // inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
 
   public void resetRotationCount() {
