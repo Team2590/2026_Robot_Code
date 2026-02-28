@@ -9,6 +9,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
+import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
 import lombok.Getter;
 
@@ -19,7 +20,8 @@ public class RobotContainer {
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
   public RobotContainer() {
-    // Configure the trigger bindings
+    NemesisAutoBuilder.initialize();
+    NemesisAutoBuilder.registerExampleAutos();
   }
 
   public static void configureBindings() {
@@ -32,16 +34,15 @@ public class RobotContainer {
                 RobotState.getDrive())
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    rightJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().disable(),
-        RobotState.getIntake().disable0(), RobotState.getSpindexer().disable()));
-    leftJoystick.button(2).onTrue(Commands.parallel(RobotState.getFeeder().enable(),
-        RobotState.getIntake().enable0(), RobotState.getSpindexer().enable()));
-    // Example: leftJoystick.button(2).onTrue(ScoringFactory.score());
+    rightJoystick.button(2).whileTrue(
+        Commands.parallel(
+            RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+            RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    leftJoystick.button(2).whileTrue(
+        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
   }
 
   public Command getAutonomousCommand() {
-    return Commands.none();
-    // // An example command will be run in autonomous
-    // return Autos.exampleAuto(m_exampleSubsystem);
+    return NemesisAutoBuilder.getSelectedAuto();
   }
 }

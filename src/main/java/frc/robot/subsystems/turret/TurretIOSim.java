@@ -49,13 +49,23 @@ public class TurretIOSim implements TurretIO {
     sim.setInputVoltage(appliedVoltage);
     inputs.appliedVoltage = appliedVoltage;
     inputs.tempCelsius = 25.0;
+
+    inputs.potentiometerConnected = true;
+    inputs.potentiometerPositionDegrees = inputs.positionDegrees;
   }
 
   @Override
   public void resetRotationCount() {
     sim.setAngle(0);
   }
+
+  @Override
+  public void resetPositionDegreesAbsolute(double positionDegrees) {
+    sim.setAngle(Units.degreesToRadians(positionDegrees));
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+      
+  }
 }
-
-
-

@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import edu.wpi.first.wpilibj.RobotBase;
@@ -20,12 +16,13 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class SubsystemConstants {
   public static final Mode simMode = Mode.SIM;
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MILANO : simMode;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MEDUSA : simMode;
 
   public static enum Mode {
     SIM,
     MARVIN,
     MILANO,
+    MEDUSA,
     REPLAY,
   }
 
@@ -33,12 +30,12 @@ public final class SubsystemConstants {
 
   public final class IntakeArm0ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class IntakeArm1ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class Intake0ConstantsMilano {
@@ -55,6 +52,29 @@ public final class SubsystemConstants {
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 6;
+  }
+
+  public final class TurretConstants {
+    public static final double TURRET_CLOCKWISE_LIMIT = 180;
+    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
+    public static final double CLOSE_THRESHOLD = 150;
+  }
+
+  public static final class ClimbConstants {
+    public static final double kS = 0.0;
+    public static final double kV = 0.0;
+    public static final double kP = 10.0;
+    public static final double kI = 0.0;
+    public static final double kD = 0.0;
+
+    public static final double cruiseVelocity = 3000.0;
+    public static final double acceleration = 150.0;
+    public static final double jerk = 1500.0;
+
+    public static final double statusHz = 50.0;
+    public static final double closedLoopRampSec = 0.05;
+    public static final int busUtilMin = 0;
+    public static final int busUtilMax = 1;
   }
 
   public static boolean tuningMode = false;
