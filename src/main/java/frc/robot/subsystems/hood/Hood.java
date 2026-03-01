@@ -2,7 +2,7 @@ package frc.robot.subsystems.hood;
 
 import org.littletonrobotics.junction.Logger;
 
-import static frc.robot.PhysicalConstants.*;
+import frc.robot.PhysicalConstants;
 
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
@@ -23,7 +23,7 @@ public class Hood extends SubsystemBase {
   }
 
   public void setPositionDegrees(double degrees) {
-    double limitDegrees = Math.max(HOOD_MIN, Math.min(degrees, HOOD_MAX));
+    double limitDegrees = Math.max(PhysicalConstants.HOOD_MIN, Math.min(degrees, PhysicalConstants.HOOD_MAX));
     io.setPositionDegrees(limitDegrees);
   }
 
