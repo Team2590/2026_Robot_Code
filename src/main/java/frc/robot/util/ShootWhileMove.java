@@ -15,7 +15,7 @@ import frc.robot.RobotState;
 
 public class ShootWhileMove {
   public static class ShootWhileMoveOutputs {
-    public double motorRPM = 0.0;
+    public double flywheelRPM = 0.0;
     public double turretPositionDegrees = 0.0;
     public double hoodPositionDegrees = 0.0;
   }
@@ -83,7 +83,7 @@ public class ShootWhileMove {
 
     Translation2d target = getHubTarget();
 
-    Translation2d robotToTurret = new Translation2d(0.1854, -0.01);
+    Translation2d robotToTurret = frc.robot.PhysicalConstants.ROBOT_TO_TURRET;
 
     Translation2d turretPosition = estimatedPose.getTranslation()
         .plus(robotToTurret.rotateBy(estimatedPose.getRotation()));
@@ -114,7 +114,7 @@ public class ShootWhileMove {
     }
 
     outputs.hoodPositionDegrees = hoodAngleMap.get(lookaheadDistance).getDegrees();
-    outputs.motorRPM = flywheelSpeedMap.get(lookaheadDistance) * (1 / 1.5);
+    outputs.flywheelRPM = flywheelSpeedMap.get(lookaheadDistance) * (1 / 1.5);
 
     Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
         .plus(new Translation2d(

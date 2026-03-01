@@ -1,6 +1,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.math.geometry.Translation2d;
 
 public class PhysicalConstants {
   public static final double ROBOT_WIDTH = Units.inchesToMeters(30.0);
@@ -21,4 +22,5 @@ public class PhysicalConstants {
 
   public static final double HOOD_MIN = 15.0;
   public static final double HOOD_MAX = 41.0;
+  public static final Translation2d ROBOT_TO_TURRET = new Translation2d(Units.inchesToMeters(7), 0.0);
 }
