@@ -119,8 +119,8 @@ public class TurretUtilTest {
             Arguments.of(10.0, 0.0, 360.0, 10,
                 "Current at max limit (360°): stays at 360° (within 0.1° tolerance)"),
             
-            Arguments.of(10.0, 0.0, -180.0, 10,
-                "Current at min limit (-180°): moves to -170°"),
+            Arguments.of(10.0, 0.0, -135.0, 10,
+                "Current at min limit (-135°): moves to 10°"),
             
             Arguments.of(181.0, 0.0, 170.0, 181.0,
                 "181 stays at 181"),
@@ -164,7 +164,7 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Result always within physical limits [-180, 360]")
+    @DisplayName("Result always within physical limits [-135, 360]")
     void testResultsAlwaysWithinLimits() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
@@ -204,8 +204,8 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Avoids dangerous -180° limit when target is 181°")
-    void testAvoidsDangerousNegative180Limit() {
+    @DisplayName("Avoids dangerous -135° limit when target is 181°")
+    void testAvoidsDangerousNegative135Limit() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
         
@@ -215,10 +215,10 @@ public class TurretUtilTest {
             double result = TurretUtil.getSafeTurretAngleDeg(181.0, 0.0);
             
             assertEquals(181.0, result, DELTA,
-                "Should use 181° instead of -179° to avoid dangerous -180° limit");
+                "Should use 181° instead of -179° to avoid dangerous -135° limit");
             
             assertNotEquals(-179.0, result, DELTA,
-                "Should NOT use -179° as it's too close to -180° limit");
+                "Should NOT use -179° as it's outside the -135° limit");
         }
     }
     
@@ -258,8 +258,8 @@ public class TurretUtilTest {
             for (double target : dangerousTargets) {
                 double result = TurretUtil.getSafeTurretAngleDeg(target, 0);
                 
-                assertTrue(result > -180 + 10 || result > 0,
-                    String.format("Target %.0f° should avoid area near -180°, got %.1f°", 
+                assertTrue(result > -135 + 10 || result > 0,
+                    String.format("Target %.0f° should avoid area near -135°, got %.1f°", 
                         target, result));
             }
         }

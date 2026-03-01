@@ -7,36 +7,31 @@ public class TurretUtil {
             double desiredFieldDeg,
             double currentTurretDeg) {
 
-        double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
-
-        if (targetRobotRelative <= 180) {
-            return targetRobotRelative;
-        }
-
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
         double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
 
-        double deltaA = Math.abs(targetRobotRelative - currentTurretDeg);
-        double deltaB = Math.abs(targetRobotRelative - currentTurretDeg - 360);
+        double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
 
-        double closest;
+        double candidateA = targetRobotRelative;
+        double candidateB = targetRobotRelative - 360;
+
+        boolean aInRange = candidateA >= minAllowed && candidateA <= maxAllowed;
+        boolean bInRange = candidateB >= minAllowed && candidateB <= maxAllowed;
+
         double chosen;
-        if (deltaA < deltaB) {
-            closest = targetRobotRelative;
+        if (aInRange && bInRange) {
+            chosen = Math.abs(candidateA - currentTurretDeg) <= Math.abs(candidateB - currentTurretDeg)
+                    ? candidateA : candidateB;
+        } else if (aInRange) {
+            chosen = candidateA;
+        } else if (bInRange) {
+            chosen = candidateB;
         } else {
-            closest = targetRobotRelative - 360;
+            chosen = Math.abs(candidateA - currentTurretDeg) <= Math.abs(candidateB - currentTurretDeg)
+                    ? candidateA : candidateB;
         }
 
-        if (Math.min(deltaA, deltaB) <= SubsystemConstants.TurretConstants.CLOSE_THRESHOLD) {
-            chosen = closest;
-        } else if (Math.abs(targetRobotRelative) <= 270) {
-            chosen = targetRobotRelative;
-        } else {
-            chosen = targetRobotRelative - 360;
-        }
-
-        return chosen;
-
+        return clamp(chosen, minAllowed, maxAllowed);
     }
 
     private static double wrapTo180(double degrees) {
