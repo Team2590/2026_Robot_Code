@@ -82,30 +82,50 @@ public class ShootWhileMove {
             robotRelativeVelocity.omegaRadiansPerSecond * PHASE_DELAY_SECONDS));
 
     Translation2d target = getHubTarget();
-    double robotToTargetDistance = target.getDistance(estimatedPose.getTranslation());
+
+    Translation2d robotToTurret = new Translation2d(0.1854, -0.01);
+
+    Translation2d turretPosition = estimatedPose.getTranslation()
+        .plus(robotToTurret.rotateBy(estimatedPose.getRotation()));
+
+    double turretToTargetDistance = target.getDistance(turretPosition);
 
     Rotation2d robotAngle = RobotState.getDrive().getRotation();
-    ChassisSpeeds fieldRelativeVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
-        robotRelativeVelocity, robotAngle);
 
-    double lookaheadDistance = robotToTargetDistance;
-    Translation2d lookaheadPosition = estimatedPose.getTranslation();
+    ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
+        robotRelativeVelocity.vxMetersPerSecond
+            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
+        robotRelativeVelocity.vyMetersPerSecond
+            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
+        robotRelativeVelocity.omegaRadiansPerSecond);
+
+    ChassisSpeeds fieldRelativeTurretVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
+        turretRelativeVelocity, robotAngle);
+
+    double lookaheadDistance = turretToTargetDistance;
+    Translation2d lookaheadTurretPosition = turretPosition;
 
     for (int i = 0; i < LOOKAHEAD_ITERATIONS; i++) {
       double tof = timeOfFlightMap.get(lookaheadDistance);
-      double offsetX = fieldRelativeVelocity.vxMetersPerSecond * tof;
-      double offsetY = fieldRelativeVelocity.vyMetersPerSecond * tof;
-      lookaheadPosition = estimatedPose.getTranslation()
-          .plus(new Translation2d(offsetX, offsetY));
-      lookaheadDistance = target.getDistance(lookaheadPosition);
+      double offsetX = fieldRelativeTurretVelocity.vxMetersPerSecond * tof;
+      double offsetY = fieldRelativeTurretVelocity.vyMetersPerSecond * tof;
+      lookaheadTurretPosition = turretPosition.plus(new Translation2d(offsetX, offsetY));
+      lookaheadDistance = target.getDistance(lookaheadTurretPosition);
     }
 
     outputs.hoodPositionDegrees = hoodAngleMap.get(lookaheadDistance).getDegrees();
     outputs.motorRPM = flywheelSpeedMap.get(lookaheadDistance) * (1 / 1.5);
 
-    Translation2d delta = target.minus(lookaheadPosition);
-    Rotation2d fieldAngleToTarget = new Rotation2d(delta.getX(), delta.getY());
-    outputs.turretPositionDegrees = fieldAngleToTarget.getDegrees();
+    Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
+        .plus(new Translation2d(
+            fieldRelativeTurretVelocity.vxMetersPerSecond * timeOfFlightMap.get(lookaheadDistance),
+            fieldRelativeTurretVelocity.vyMetersPerSecond * timeOfFlightMap.get(lookaheadDistance)));
+
+    Rotation2d fieldAngleToTarget = target.minus(robotLookaheadPosition).getAngle();
+
+    Rotation2d crossTrackOffsetAngle = new Rotation2d(Math.asin(
+        Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
+    outputs.turretPositionDegrees = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
 
     return outputs;
   }
