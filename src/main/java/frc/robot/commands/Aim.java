@@ -15,7 +15,7 @@ public class Aim extends Command {
         ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
         RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
         RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
-        RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
+        RobotState.getFlywheel().runFlywheelRPM(outputs.motorRPM);
     }
     // REFACTOR LATER: Not good that it's a variable in RobotState
 }
