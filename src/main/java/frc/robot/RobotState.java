@@ -360,6 +360,7 @@ public class RobotState extends SubsystemBase {
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         // updateAim();
+        // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
     }
