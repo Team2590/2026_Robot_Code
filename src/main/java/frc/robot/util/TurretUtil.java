@@ -9,7 +9,8 @@ public class TurretUtil {
 
         double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
 
-        if (targetRobotRelative <= 180) {
+        double overlapStartDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT - SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
+        if (targetRobotRelative < overlapStartDeg) {
             return targetRobotRelative;
         }
 
@@ -27,9 +28,10 @@ public class TurretUtil {
             closest = targetRobotRelative - 360;
         }
 
+        double overlapMidpointDeg = overlapStartDeg + (maxAllowed - overlapStartDeg) / 2;
         if (Math.min(deltaA, deltaB) <= SubsystemConstants.TurretConstants.CLOSE_THRESHOLD) {
             chosen = closest;
-        } else if (Math.abs(targetRobotRelative) <= 270) {
+        } else if (targetRobotRelative <= overlapMidpointDeg) {
             chosen = targetRobotRelative;
         } else {
             chosen = targetRobotRelative - 360;
