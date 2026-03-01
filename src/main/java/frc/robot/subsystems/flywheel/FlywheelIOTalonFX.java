@@ -67,6 +67,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     leaderCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     leaderCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     leaderCfg.CurrentLimits.SupplyCurrentLimitEnable = false;
+    leaderCfg.CurrentLimits.StatorCurrentLimitEnable = false;
     // leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     // leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     // leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
@@ -179,6 +180,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   public void setRPMTuning() {
     double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
     leader.setControl(velocityFOCRequest.withVelocity(targetRPS));
+    targetRPM = targetRPS / reduction * 60.0;
   }
 
   @Override

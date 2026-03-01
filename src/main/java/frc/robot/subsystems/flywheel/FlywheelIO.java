@@ -12,6 +12,7 @@ public interface FlywheelIO {
     public double supplyCurrentAmps = 0.0;
     public double torqueCurrentAmps = 0.0;
     public double tempCelsius = 0.0;
+    public double batteryVoltage = 0.0;
   }
 
   public void stop();
