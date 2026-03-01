@@ -201,17 +201,17 @@ public class RobotZone {
         boolean isRed = DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get() == Alliance.Red;
 
         if (isRed) {
-            Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_RED.getVertices());
-            Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_RED.getVertices());
-            Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
-            Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
-            Logger.recordOutput("Zones/AllianceSide", ALLIANCE_RED.getVertices());
+            // Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_RED.getVertices());
+            // Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_RED.getVertices());
+            // Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
+            // Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
+            // Logger.recordOutput("Zones/AllianceSide", ALLIANCE_RED.getVertices());
         } else {
-            Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_BLUE.getVertices());
-            Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_BLUE.getVertices());
-            Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
-            Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
-            Logger.recordOutput("Zones/AllianceSide", ALLIANCE_BLUE.getVertices());
+            // Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_BLUE.getVertices());
+            // Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_BLUE.getVertices());
+            // Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
+            // Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
+            // Logger.recordOutput("Zones/AllianceSide", ALLIANCE_BLUE.getVertices());
         }
     }
 }
