@@ -231,7 +231,7 @@ public class ShootWhileMove {
   private static SimulationResult simulateTrajectory(
       double v0, double elevAngle, double azimuth, double startZ, double spinRate, double targetHorizDist) {
 
-    double dt = 0.01;
+    double dt = 0.02;
     double maxTime = 5.0;
 
     double vh = v0 * Math.cos(elevAngle);
@@ -301,7 +301,7 @@ public class ShootWhileMove {
     double vLow = initialGuessSpeed - 2.0;
     double vHigh = initialGuessSpeed + 2.0;
 
-    for (int i = 0; i < 8; i++) {
+    for (int i = 0; i < 6; i++) {
       double vMid = (vLow + vHigh) / 2.0;
 
       // Calculate real spin from real velocity vector math
@@ -395,14 +395,32 @@ public class ShootWhileMove {
     double lookupDist = horizDist + effectiveBias;
 
     double headingToTarget = Math.atan2(dy, dx);
-    double cosHeading = Math.cos(headingToTarget);
-    double sinHeading = Math.sin(headingToTarget);
 
     ShotLookupTable table = ShotLookupTable.getInstance();
 
+    double idealAngle = getIdealAngleForDistance(lookupDist);
+    for (int iter = 0; iter < 4; iter++) {
+      double[] approxLookup = table.lookup(lookupDist, idealAngle);
+      if (approxLookup == null)
+        break;
+      double approxTof = approxLookup[1];
+
+      double adjDx = targetX - (predX + fieldVx * approxTof);
+      double adjDy = targetY - (predY + fieldVy * approxTof);
+      double newHorizDist = Math.hypot(adjDx, adjDy);
+      double newDepthBiasFactor = Math.max(0.2, 1.0 - (newHorizDist - 2.0) / 6.0);
+      double newEffectiveBias = 0.15 * newDepthBiasFactor;
+      lookupDist = newHorizDist + newEffectiveBias;
+      headingToTarget = Math.atan2(adjDy, adjDx);
+      horizDist = newHorizDist;
+      idealAngle = getIdealAngleForDistance(lookupDist);
+    }
+
+    double cosHeadingFinal = Math.cos(headingToTarget);
+    double sinHeadingFinal = Math.sin(headingToTarget);
+
     double bestScore = Double.MAX_VALUE;
     boolean found = false;
-    double idealAngle = getIdealAngleForDistance(lookupDist);
     double bestEarthElevRad = 0.0;
     double bestEarthSpeed = 0.0;
 
@@ -420,8 +438,8 @@ public class ShootWhileMove {
       double earthVz = earthSpeed * sinElev;
       double earthVh = earthSpeed * cosElev;
 
-      double earthVx = earthVh * cosHeading;
-      double earthVy = earthVh * sinHeading;
+      double earthVx = earthVh * cosHeadingFinal;
+      double earthVy = earthVh * sinHeadingFinal;
 
       double shooterVx = earthVx - fieldVx;
       double shooterVy = earthVy - fieldVy;
