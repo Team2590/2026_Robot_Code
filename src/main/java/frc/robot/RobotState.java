@@ -280,7 +280,6 @@ public class RobotState extends SubsystemBase {
         // updateAim();
         RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
-        Logger.recordOutput("Odometry/FieldSide", RobotZone.getFieldSide());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
     }
 
