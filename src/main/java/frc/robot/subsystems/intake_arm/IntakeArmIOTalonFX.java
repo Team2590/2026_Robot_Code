@@ -89,9 +89,9 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.positionDegrees = Units.rotationsToDegrees(positionRotations.getValueAsDouble());
         inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocityRoPS.getValueAsDouble());
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
-        // inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-        // inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-        // inputs.tempCelsius = tempCelsius.getValueAsDouble();
+        inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+        inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
+        inputs.tempCelsius = tempCelsius.getValueAsDouble();
         inputs.targetDegrees = targetDegrees;
     }
 

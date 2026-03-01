@@ -119,9 +119,9 @@ public class FlywheelIOTalonFX implements FlywheelIO {
             .isOK();
     inputs.velocityRPM = (velocity.getValueAsDouble() / reduction) * 60;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
-    // inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    // inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    // inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
+    inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetRPM = targetRPM;
     updateTunableNumbers();
   }

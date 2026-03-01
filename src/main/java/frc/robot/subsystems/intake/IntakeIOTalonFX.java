@@ -68,9 +68,9 @@ public class IntakeIOTalonFX implements IntakeIO {
     inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
-    // inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    // inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    // inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
+    inputs.tempCelsius = tempCelsius.getValueAsDouble();
   }
 
   @Override

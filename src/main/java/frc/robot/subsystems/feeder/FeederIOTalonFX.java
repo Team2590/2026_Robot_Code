@@ -64,9 +64,9 @@ public class FeederIOTalonFX implements FeederIO {
         .isOK();
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
-    // inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    // inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    // inputs.tempCelsius = tempCelsius.getValueAsDouble();
+    inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
+    inputs.tempCelsius = tempCelsius.getValueAsDouble();
   }
 
   @Override
