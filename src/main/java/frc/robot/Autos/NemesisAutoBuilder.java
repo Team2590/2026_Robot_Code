@@ -264,27 +264,27 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartABump/SamplesSize", samples.size());
-            if (samples.size() >= 9) {
+            if (samples.size() >= 10) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command aimAndShootAndDropIntake = new ParallelCommandGroup(new Aim(), IntakeFactory.runIntake0());
-                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShootAndDropIntake)
+                createTimedActionAtWaypoint(2, waypointTimes, samples, aimAndShootAndDropIntake)
                     .ifPresent(timedActions::add);
 
                 Command raiseIntakeAndShoot = new ParallelCommandGroup(new Aim(), IntakeFactory.setIntake0HomePos());
-                createTimedActionAtWaypoint(2, waypointTimes, samples, raiseIntakeAndShoot)
+                createTimedActionAtWaypoint(3, waypointTimes, samples, raiseIntakeAndShoot)
                     .ifPresent(timedActions::add);
 
                 Command dropAndRunIntake = IntakeFactory.runIntake0();
-                createTimedActionAtWaypoint(5, waypointTimes, samples, dropAndRunIntake)
+                createTimedActionAtWaypoint(6, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
 
                 Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                createTimedActionAtWaypoint(6, waypointTimes, samples, raiseIntake)
+                createTimedActionAtWaypoint(7, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
                 Command aimAndShoot = new Aim();
-                createTimedActionAtWaypoint(8, waypointTimes, samples, aimAndShoot)
+                createTimedActionAtWaypoint(9, waypointTimes, samples, aimAndShoot)
                     .ifPresent(timedActions::add);
 
                 choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);
