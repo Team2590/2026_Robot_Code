@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 
 public class PhysicalConstants {
@@ -18,4 +19,6 @@ public class PhysicalConstants {
   public static final double INTAKE_HEIGHT = Units.inchesToMeters(14.0);
   public static final double INTAKE_WIDTH = Units.inchesToMeters(25.0);
   public static final double INTAKE_DISTANCE_FROM_BUMPER = Units.inchesToMeters(7.0);
+
+  public static final Translation2d ROBOT_TO_TURRET = new Translation2d(Units.inchesToMeters(7), 0.0);
 }
