@@ -12,6 +12,7 @@ import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
@@ -70,8 +71,16 @@ import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import lombok.Getter;
+import lombok.Setter;
 
 public class RobotState extends SubsystemBase {
+  public enum ShootTarget {
+    SCORING_HUB,
+    PASSING_OUTPOST,
+    PASSING_DEPOT,
+    NONE
+  }
+
   @Getter
   private static TunerConstantsWrapper constantsWrapper;
   @Getter
@@ -120,6 +129,10 @@ public class RobotState extends SubsystemBase {
 
   static @Getter
   private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
+
+  @Setter
+  @Getter
+  private static ShootTarget shootTarget;
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -352,6 +365,7 @@ public class RobotState extends SubsystemBase {
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
+    this.setDefaultCommand(new Aim());
   }
 
     @Override
@@ -381,8 +395,4 @@ public class RobotState extends SubsystemBase {
     );
     componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
   }
-
-  // public void updateAim() {
-  //   // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
-  // }
 }
