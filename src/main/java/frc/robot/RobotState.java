@@ -382,6 +382,12 @@ public class RobotState extends SubsystemBase {
     componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
   }
 
+public static Object getVision() {
+    // TODO Auto-generated method stub
+    throw new UnsupportedOperationException("Unimplemented method 'getVision'");
+}
+
+
   // public void updateAim() {
   //   // CommandScheduler.getInstance().schedule(new Aim(shootWhileMoveOutputs));
   // }

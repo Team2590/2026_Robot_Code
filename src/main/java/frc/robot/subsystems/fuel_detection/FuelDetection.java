@@ -68,5 +68,7 @@ public class FuelDetection extends SubsystemBase {
         if (bestPose != null) {
             Logger.recordOutput("FuelDetection/BestFuelPose", bestPose);
         }
+
     }
+    
 }

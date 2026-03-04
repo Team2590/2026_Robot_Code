@@ -39,8 +39,8 @@ public class NemesisAutoBuilder {
         autoChooser.setDefaultOption("None", Commands.none());
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
-        Logger.recordOutput("Auto/System/Initialized", true);
-    }
+            Logger.recordOutput("Auto/System/Initialized", true);
+        }
 
     public static Command getSelectedAuto() {
         if (autoChooser == null) {
@@ -351,5 +351,23 @@ public class NemesisAutoBuilder {
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
-    }
+    }{
+    // --- THE DYNAMIC VISION AUTO ---
+        new NemesisAutoBuilder("Vision Hunter")
+            // 1. Drive to where the camera sees a piece (or fallback to center)
+            .startWith(PathManager.pathfindToVisibleObject())
+            
+            // 2. Intake the piece while moving
+            .thenDeadline(
+                Commands.waitSeconds(1.5), 
+                IntakeFactory.runIntake0()
+            )
+            
+            // 3. Automatically pathfind back to the scoring Hub
+            .thenPathfindTo(PathManager.BLUE_HUB)
+            
+            // 4. Fire!
+            .thenAction(new Aim())
+            .buildAndRegister();
+}
 }

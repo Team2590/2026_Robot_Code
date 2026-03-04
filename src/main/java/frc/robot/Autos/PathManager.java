@@ -244,4 +244,22 @@ public final class PathManager {
     private static String formatPose(Pose2d pose) {
         return String.format("(%.1f,%.1f)", pose.getX(), pose.getY());
     }
+    /**
+     * Dynamically pathfinds to a visible game piece.
+     * Uses 'defer' to ensure we only look for the piece when this command starts.
+     */
+    public static Command pathfindToVisibleObject() {
+        return Commands.defer(() -> {
+            // Ask the vision system for the piece's location
+            Pose2d target = RobotState.getVision().getFuel();
+
+            if (target != null) {
+                // If found, generate a live path to that spot
+                return pathfindToPose(target, 0.0, FAST_CONSTRAINTS);
+            } else {
+                // If NOT found, drive to the center of the field as a fallback
+                return pathfindToNeutralCenter();
+            }
+        }, java.util.Set.of());
+    }
 }
