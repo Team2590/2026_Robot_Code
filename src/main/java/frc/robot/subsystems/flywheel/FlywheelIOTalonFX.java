@@ -187,11 +187,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   }
 
   @Override
-  public void setVoltage(double volts) {
-    leader.setControl(voltageRequest.withOutput(volts));
-  }
-
-  @Override
   public void setCurrent(double amps) {
     leader.setControl(torqueCurrentRequest.withOutput(amps));
   }
