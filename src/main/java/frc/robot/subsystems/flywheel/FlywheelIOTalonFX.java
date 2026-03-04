@@ -44,6 +44,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 1);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
+  private LoggedTunableNumber kA = new LoggedTunableNumber("Flywheel/kA", 0);
   private LoggedTunableNumber velocityFilterTimeConstant =
       new LoggedTunableNumber("Flywheel/velocityFilterTimeConstant", 0.007);
 
@@ -78,6 +79,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     slot0Configs.kP = kP.get();
     slot0Configs.kI = kI.get();
     slot0Configs.kD = kD.get();
+    slot0Configs.kA = kA.get();
 
     feedbackConfigs.SensorToMechanismRatio = 1.0;
     feedbackConfigs.RotorToSensorRatio = 1.0;
@@ -158,6 +160,11 @@ public class FlywheelIOTalonFX implements FlywheelIO {
 
     if (kD.hasChanged(0)) {
       slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (kA.hasChanged(0)) {
+      slot0Configs.kA = kA.get();
       configChanged = true;
     }
 
