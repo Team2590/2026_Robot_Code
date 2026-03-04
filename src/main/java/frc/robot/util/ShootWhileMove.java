@@ -509,6 +509,127 @@ public class ShootWhileMove {
     return outputs;
   }
 
+  public static ShootWhileMoveOutputs shootAtPose(Pose2d robotPose, ChassisSpeeds robotSpeeds, Pose2d targetPose) {
+    ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
+
+    Rotation2d robotHeading = robotPose.getRotation();
+    double fieldVx = robotSpeeds.vxMetersPerSecond * robotHeading.getCos()
+        - robotSpeeds.vyMetersPerSecond * robotHeading.getSin();
+    double fieldVy = robotSpeeds.vxMetersPerSecond * robotHeading.getSin()
+        + robotSpeeds.vyMetersPerSecond * robotHeading.getCos();
+
+    double omega = robotSpeeds.omegaRadiansPerSecond;
+    double tangentialRobotVy = omega * TURRET_OFFSET_FROM_CENTER_M;
+    fieldVx += -tangentialRobotVy * robotHeading.getSin();
+    fieldVy += tangentialRobotVy * robotHeading.getCos();
+
+    double targetX = targetPose.getX();
+    double targetY = targetPose.getY();
+    double predX = robotPose.getX() + fieldVx * LATENCY_S;
+    double predY = robotPose.getY() + fieldVy * LATENCY_S;
+
+    double horizDist = Math.hypot(targetX - predX, targetY - predY);
+    double headingToTarget = Math.atan2(targetY - predY, targetX - predX);
+
+    double hoodAngle = getIdealAngleForDistance(horizDist);
+    double elevRad = Math.toRadians(90.0 - hoodAngle);
+    double startZ = getLauncherHeight(hoodAngle);
+    double sinElev = Math.sin(elevRad);
+    double cosElev = Math.cos(elevRad);
+
+    double sin2Elev = Math.sin(2.0 * elevRad);
+    double speedGuess = (Math.abs(sin2Elev) > 0.01) ? Math.sqrt(horizDist * G / sin2Elev) : horizDist * 2.0;
+
+    double estimatedTof = (cosElev > 0.01) ? horizDist / (speedGuess * cosElev) : 1.0;
+    for (int iter = 0; iter < 2; iter++) {
+      double adjDx = targetX - (predX + fieldVx * estimatedTof);
+      double adjDy = targetY - (predY + fieldVy * estimatedTof);
+      horizDist = Math.hypot(adjDx, adjDy);
+      headingToTarget = Math.atan2(adjDy, adjDx);
+
+      hoodAngle = getIdealAngleForDistance(horizDist);
+      elevRad = Math.toRadians(90.0 - hoodAngle);
+      sinElev = Math.sin(elevRad);
+      cosElev = Math.cos(elevRad);
+      sin2Elev = Math.sin(2.0 * elevRad);
+      speedGuess = (Math.abs(sin2Elev) > 0.01) ? Math.sqrt(horizDist * G / sin2Elev) : horizDist * 2.0;
+      startZ = getLauncherHeight(hoodAngle);
+      estimatedTof = (cosElev > 0.01) ? horizDist / (speedGuess * cosElev) : 1.0;
+    }
+
+    double vLow = Math.max(1.0, speedGuess * 0.6);
+    double vHigh = speedGuess * 1.6;
+    double earthSpeed = -1.0;
+
+    for (int i = 0; i < 8; i++) {
+      double vMid = (vLow + vHigh) / 2.0;
+
+      double eVz = vMid * Math.sin(elevRad);
+      double eVh = vMid * Math.cos(elevRad);
+      double sVx = eVh * Math.cos(headingToTarget) - fieldVx;
+      double sVy = eVh * Math.sin(headingToTarget) - fieldVy;
+      double spinRate = calculateSpinForVelocity(Math.sqrt(sVx * sVx + sVy * sVy + eVz * eVz) / V_FACTOR);
+
+      double dt = 0.02;
+      double svx = vMid * Math.cos(elevRad), svy = 0.0, svz = vMid * Math.sin(elevRad);
+      double sx = 0.0, sy = 0.0, sz = startZ, st = 0.0;
+      while (st < 5.0) {
+        if (sz <= 0 && st > 0.1)
+          break;
+        double[] a1 = computeAcceleration(svx, svy, svz, spinRate);
+        double[] a2 = computeAcceleration(svx + 0.5 * dt * a1[0], svy + 0.5 * dt * a1[1], svz + 0.5 * dt * a1[2],
+            spinRate);
+        double[] a3 = computeAcceleration(svx + 0.5 * dt * a2[0], svy + 0.5 * dt * a2[1], svz + 0.5 * dt * a2[2],
+            spinRate);
+        double[] a4 = computeAcceleration(svx + dt * a3[0], svy + dt * a3[1], svz + dt * a3[2], spinRate);
+        svx += (dt / 6.0) * (a1[0] + 2 * a2[0] + 2 * a3[0] + a4[0]);
+        svy += (dt / 6.0) * (a1[1] + 2 * a2[1] + 2 * a3[1] + a4[1]);
+        svz += (dt / 6.0) * (a1[2] + 2 * a2[2] + 2 * a3[2] + a4[2]);
+        sx += svx * dt;
+        sy += svy * dt;
+        sz += svz * dt;
+        st += dt;
+      }
+      double landingDist = Math.hypot(sx, sy);
+
+      if (landingDist < horizDist)
+        vLow = vMid;
+      else
+        vHigh = vMid;
+      if (Math.abs(landingDist - horizDist) < 0.15) {
+        earthSpeed = vMid;
+        break;
+      }
+    }
+
+    if (earthSpeed < 0)
+      earthSpeed = (vLow + vHigh) / 2.0;
+
+    double earthVz = earthSpeed * sinElev;
+    double earthVh = earthSpeed * cosElev;
+    double shooterVx = earthVh * Math.cos(headingToTarget) - fieldVx;
+    double shooterVy = earthVh * Math.sin(headingToTarget) - fieldVy;
+    double shooterSpeed = Math.sqrt(shooterVx * shooterVx + shooterVy * shooterVy + earthVz * earthVz);
+
+    double requiredMotorRPM = shooterSpeed / V_FACTOR;
+    if (requiredMotorRPM > MOTOR_MAX_RPM) {
+      outputs.isPossible = false;
+      return outputs;
+    }
+
+    outputs.flywheelRPM = requiredMotorRPM;
+    outputs.turretPositionDegrees = Math.toDegrees(Math.atan2(shooterVy, shooterVx));
+    outputs.hoodPositionDegrees = hoodAngle;
+    outputs.shotTime = estimatedTof;
+    outputs.distToHub = horizDist;
+    outputs.isPossible = true;
+    return outputs;
+  }
+
+  public static ShootWhileMoveOutputs shootAtPose(Pose2d targetPose) {
+    return shootAtPose(RobotState.getDrive().getPose(), RobotState.getDrive().getChassisSpeeds(), targetPose);
+  }
+
   private static double getIdealAngleForDistance(double distance) {
     if (distance <= IDEAL_ANGLE_CURVE[0][0])
       return IDEAL_ANGLE_CURVE[0][1];
