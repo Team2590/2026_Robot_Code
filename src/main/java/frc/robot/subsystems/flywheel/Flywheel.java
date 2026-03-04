@@ -1,7 +1,7 @@
 package frc.robot.subsystems.flywheel;
 
 import org.littletonrobotics.junction.Logger;
-import com.ctre.phoenix6.SignalLogger;
+
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -21,14 +21,11 @@ public class Flywheel extends SubsystemBase {
             null,
             Units.Volts.of(4),
             null,
-            (state) -> SignalLogger.writeString("state", state.toString())
-        ),
+            (state) -> Logger.recordOutput("Flywheel/SysIdState", state.toString())),
         new SysIdRoutine.Mechanism(
-            (volts) -> flywheelIO.setVoltage(volts.in(Units.Volts)),
+            (volts) -> flywheelIO.setCurrent(volts.in(Units.Volts)),
             null,
-            this
-        )
-    );
+            this));
   }
 
   @Override

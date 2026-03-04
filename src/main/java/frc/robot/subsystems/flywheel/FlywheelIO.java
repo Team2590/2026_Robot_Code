@@ -16,10 +16,12 @@ public interface FlywheelIO {
   }
 
   public void stop();
-  
+
   public void updateInputs(FlywheelIOInputs io);
 
   public void setRPM(double rpm);
+
+  public void setCurrent(double amps);
 
   public void setRPMTuning();
 }
