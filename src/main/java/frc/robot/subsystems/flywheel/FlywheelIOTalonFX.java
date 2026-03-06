@@ -2,13 +2,13 @@ package frc.robot.subsystems.flywheel;
 
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
-import org.littletonrobotics.junction.Logger;
+import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.FeedbackConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
-import com.ctre.phoenix6.controls.TorqueCurrentFOC;
+
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -24,7 +24,6 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.util.LoggedTunableNumber;
 
-import static edu.wpi.first.units.Units.Amps;
 import static edu.wpi.first.units.Units.Volts;
 
 public class FlywheelIOTalonFX implements FlywheelIO {
@@ -54,11 +53,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private FeedbackConfigs feedbackConfigs = leaderCfg.Feedback;
   private final VelocityTorqueCurrentFOC velocityFOCRequest = new VelocityTorqueCurrentFOC(0.0);
   private final VoltageOut voltageRequest = new VoltageOut(0.0);
-  private final TorqueCurrentFOC torqueCurrentRequest = new TorqueCurrentFOC(0.0);
   private double targetRPM = 0.0;
   private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0);
-
-  public final SysIdRoutine sysIdRoutine;
 
   public FlywheelIOTalonFX(int leaderCanId, String leaderCanBus, int followerCanId, String followerCanBus,
       int currentLimitAmps,
@@ -118,17 +114,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         1000.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
-
-    sysIdRoutine = new SysIdRoutine(
-        new SysIdRoutine.Config(
-            null,
-            Volts.of(4),
-            null,
-            (state) -> Logger.recordOutput("Flywheel/SysIdState", state.toString())),
-        new SysIdRoutine.Mechanism(
-            (volts) -> leader.setControl(torqueCurrentRequest.withOutput(volts.in(Volts))),
-            null,
-            null));
   }
 
   @Override
@@ -187,8 +172,8 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   }
 
   @Override
-  public void setCurrent(double amps) {
-    leader.setControl(torqueCurrentRequest.withOutput(amps));
+  public void setVoltage(double volts) {
+    leader.setControl(voltageRequest.withOutput(volts));
   }
 
   @Override

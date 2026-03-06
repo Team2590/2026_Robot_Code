@@ -21,7 +21,7 @@ public interface FlywheelIO {
 
   public void setRPM(double rpm);
 
-  public void setCurrent(double amps);
+  public void setVoltage(double volts);
 
   public void setRPMTuning();
 }

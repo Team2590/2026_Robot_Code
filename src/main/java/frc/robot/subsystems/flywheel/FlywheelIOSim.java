@@ -43,9 +43,9 @@ public class FlywheelIOSim implements FlywheelIO {
     this.targetRPM = rpm;
   }
 
-  public void setCurrent(double amps) {
+  public void setVoltage(double volts) {
     closedLoop = false;
-    appliedVoltage = MathUtil.clamp(amps, 0, 12);
+    appliedVoltage = MathUtil.clamp(volts, 0, 12);
   }
 
   @Override
