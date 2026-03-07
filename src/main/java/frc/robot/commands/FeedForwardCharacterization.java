@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 public class FeedForwardCharacterization extends Command {
     private static final double START_DELAY_SECS = 0.5;
     private static final double RAMP_VOLTS_PER_SEC = 0.1;
+    private static final double MAX_VELOCITY_RPM = 5500.0;
 
     private FeedForwardCharacterizationData data;
     private final Consumer<Double> voltageConsumer;
@@ -63,13 +64,12 @@ public class FeedForwardCharacterization extends Command {
             kA = data.getKA();
             characterized = true;
 
-            System.out.println("=== Flywheel FF Characterization Results ===");
+            System.out.println("Flywheel FF Characterization Result");
             System.out.println(String.format("  kS = %.5f", kS));
             System.out.println(String.format("  kV = %.5f", kV));
             System.out.println(String.format("  kA = %.5f", kA));
             System.out.println(String.format("  R2 = %.5f", data.getR2()));
             System.out.println(String.format("  Data points: %d", data.getCount()));
-            System.out.println("============================================");
 
             Logger.recordOutput("Flywheel/FF_kS", kS);
             Logger.recordOutput("Flywheel/FF_kV", kV);
@@ -80,7 +80,7 @@ public class FeedForwardCharacterization extends Command {
 
     @Override
     public boolean isFinished() {
-        return false;
+        return velocitySupplier.get() >= MAX_VELOCITY_RPM;
     }
 
     public double calculate(double velocityRadPerSec) {
@@ -144,10 +144,6 @@ public class FeedForwardCharacterization extends Command {
             kV = regression.beta(1);
             r2 = regression.R2();
 
-            // kA from acceleration analysis
-            // Compute acceleration as finite difference of velocity, then
-            // kA = average of (voltage - kS - kV * velocity) / acceleration
-            // for points where acceleration is significant
             List<Double> kAEstimates = new LinkedList<>();
             for (int i = 1; i < velocityData.size(); i++) {
                 double dt = timestampData.get(i) - timestampData.get(i - 1);
