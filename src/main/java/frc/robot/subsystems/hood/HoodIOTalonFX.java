@@ -66,11 +66,11 @@ public class HoodIOTalonFX implements HoodIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
-    cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
-    cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
+    // cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
+    // cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
 
-    cfg.Voltage.PeakForwardVoltage = 0.5;
-    cfg.Voltage.PeakReverseVoltage = -0.5;
+    // cfg.Voltage.PeakForwardVoltage = 0.5;
+    // cfg.Voltage.PeakReverseVoltage = -0.5;
 
     slot0Configs.kS = kS.get();
     slot0Configs.kV = kV.get();
@@ -115,6 +115,9 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+    inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+
+    updateTunableNumbers();
   }
 
   public void updateTunableNumbers() {
@@ -172,5 +175,9 @@ public class HoodIOTalonFX implements HoodIO {
     MotionMagicDutyCycle mmv = new MotionMagicDutyCycle(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
     this.targetDegrees = hoodSetpoint.get();
+  }
+
+  public void setVoltage(double volts) {
+    talon.setVoltage(volts);
   }
 }

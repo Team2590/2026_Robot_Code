@@ -10,6 +10,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
+import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.FeedForwardCharacterization;
 import lombok.Getter;
 
@@ -36,12 +37,15 @@ public class RobotContainer {
                 RobotState.getDrive())
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    rightJoystick.button(2).whileTrue(
-        Commands.parallel(
-            RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-            RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
-    leftJoystick.button(2).whileTrue(
-        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+    // rightJoystick.button(2).whileTrue(
+    //     Commands.parallel(
+    //         RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+    //         RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    rightJoystick.button(2).onTrue(IntakeFactory.deployIntake0AndStow1());
+    // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
+    leftJoystick.button(1).onTrue(IntakeFactory.deployIntake1AndStow0());
+    // leftJoystick.button(2).whileTrue(
+    //     RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
 
     leftJoystick.button(9).whileTrue(
         new FeedForwardCharacterization(

@@ -22,12 +22,18 @@ import frc.robot.util.LoggedTunableNumber;
 
 public class IntakeArmIOTalonFX implements IntakeArmIO {
     private TalonFX leader;
-    private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 1.75);
-    private LoggedTunableNumber kD = new LoggedTunableNumber("IntakeArm/kD", 0);
-    private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
-    private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("IntakeArm/cruiseVelocity", 1500);
-    private LoggedTunableNumber acceleration = new LoggedTunableNumber("IntakeArm/acceleration", 25);
-    private LoggedTunableNumber jerk = new LoggedTunableNumber("IntakeArm/jerk", 1500);
+    private LoggedTunableNumber kS =
+      new LoggedTunableNumber("IntakeArm/kS", 0);
+  private LoggedTunableNumber kV =
+      new LoggedTunableNumber("IntakeArm/kV", 0);
+  private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 10);
+  private LoggedTunableNumber kI = new LoggedTunableNumber("IntakeArm/kI", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("IntakeArm/kD", 0);
+  private LoggedTunableNumber cruiseVelocity =
+      new LoggedTunableNumber("IntakeArm/cruiseVelocity", 3000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("IntakeArm/acceleration", 150);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("IntakeArm/jerk", 1500);
     private TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
     private Slot0Configs slot0Configs = talonFXConfig.Slot0;
     private MotionMagicConfigs motionMagicConfigs = talonFXConfig.MotionMagic;
@@ -48,6 +54,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
             boolean brake,
             double reduction) {
         leader = new TalonFX(canID, new CANBus(canBus));
+        leader.setPosition(0);
 
         talonFXConfig.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive
                 : InvertedValue.CounterClockwise_Positive;
@@ -59,6 +66,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         slot0Configs.kP = kP.get();
         slot0Configs.kD = kD.get();
         slot0Configs.kG = kG.get();
+        slot0Configs.kV = kV.get();
         slot0Configs.GravityType = GravityTypeValue.Arm_Cosine;
 
         motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
@@ -92,8 +100,49 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
         inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
         inputs.tempCelsius = tempCelsius.getValueAsDouble();
+        inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
         inputs.targetDegrees = targetDegrees;
+
+        updateTunableNumbers();
     }
+
+    public void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (kG.hasChanged(0)) {
+        slot0Configs.kG = kG.get();
+        configChanged = true;
+    }
+
+    if (configChanged) {
+      leader.getConfigurator().apply(talonFXConfig);
+    }
+  }
 
     @Override
     public void setPosition(double positionDegrees) {

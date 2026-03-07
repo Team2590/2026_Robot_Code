@@ -62,4 +62,10 @@ public class HoodIOSim implements HoodIO {
   public void setPositionDegreesTuning() {
       
   }
+
+  @Override
+  public void setVoltage(double volts) {
+      // TODO Auto-generated method stub
+      
+  }
 }

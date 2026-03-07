@@ -3,6 +3,9 @@ package frc.robot;
 import java.util.List;
 
 import org.littletonrobotics.junction.Logger;
+import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
+
+import com.pathplanner.lib.auto.AutoBuilder;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
@@ -10,11 +13,13 @@ import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
+import frc.robot.commands.HoodCharacterization;
 import frc.robot.commands.HoodDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
@@ -36,6 +41,7 @@ import frc.robot.subsystems.intake.IntakeIOSim;
 import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.subsystems.intake_arm.IntakeArmIOSim;
+import frc.robot.subsystems.intake_arm.IntakeArmIOTalonFX;
 import frc.robot.subsystems.localization.Localization;
 import frc.robot.subsystems.localization.LocalizationConstants;
 import frc.robot.subsystems.localization.LocalizationIO;
@@ -187,16 +193,19 @@ public class RobotState extends SubsystemBase {
             constantsWrapper);
         // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -326.61948, 197.53));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+        //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
+        intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 2, true, false, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
         // localization = new Localization(
         //     drive::addVisionMeasurement,
         //     null,
         //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
-        hood = new Hood(new HoodIOTalonFX(51, "Takeover", 20, false, false, 1));
+        // hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
+        hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1.5, true));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
