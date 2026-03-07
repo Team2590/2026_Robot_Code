@@ -41,7 +41,7 @@ public class RobotContainer {
     //     Commands.parallel(
     //         RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
     //         RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
-    rightJoystick.button(2).onTrue(IntakeFactory.deployIntake0AndStow1());
+    rightJoystick.button(2).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(1).onTrue(IntakeFactory.deployIntake1AndStow0());
     // leftJoystick.button(2).whileTrue(
