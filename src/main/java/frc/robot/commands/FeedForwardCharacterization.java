@@ -14,6 +14,7 @@ import java.util.function.Supplier;
 public class FeedForwardCharacterization extends Command {
     private static final double START_DELAY_SECS = 0.5;
     private static final double RAMP_VOLTS_PER_SEC = 0.1;
+    private static final double TIMEOUT_SECS = 15.0;
 
     private FeedForwardCharacterizationData data;
     private final Consumer<Double> voltageConsumer;
@@ -80,7 +81,7 @@ public class FeedForwardCharacterization extends Command {
 
     @Override
     public boolean isFinished() {
-        return false;
+        return timer.get() >= TIMEOUT_SECS;
     }
 
     public double calculate(double velocityRadPerSec) {
@@ -144,10 +145,6 @@ public class FeedForwardCharacterization extends Command {
             kV = regression.beta(1);
             r2 = regression.R2();
 
-            // kA from acceleration analysis
-            // Compute acceleration as finite difference of velocity, then
-            // kA = average of (voltage - kS - kV * velocity) / acceleration
-            // for points where acceleration is significant
             List<Double> kAEstimates = new LinkedList<>();
             for (int i = 1; i < velocityData.size(); i++) {
                 double dt = timestampData.get(i) - timestampData.get(i - 1);
