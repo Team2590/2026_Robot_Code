@@ -365,7 +365,7 @@ public class RobotState extends SubsystemBase {
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
-    this.setDefaultCommand(new Aim());
+    // this.setDefaultCommand(new Aim());
   }
 
     @Override
