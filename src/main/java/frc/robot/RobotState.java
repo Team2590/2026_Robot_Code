@@ -84,7 +84,7 @@ public class RobotState extends SubsystemBase {
     SCORING_HUB,
     PASSING_OUTPOST,
     PASSING_DEPOT,
-    NONE;
+    NONE
   }
 
   @Getter
