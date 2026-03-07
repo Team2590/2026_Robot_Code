@@ -1,7 +1,3 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package frc.robot;
 
 import edu.wpi.first.wpilibj.RobotBase;
@@ -20,12 +16,13 @@ import edu.wpi.first.wpilibj.RobotBase;
  */
 public final class SubsystemConstants {
   public static final Mode simMode = Mode.SIM;
-  public static final Mode currentMode = RobotBase.isReal() ? Mode.MARVIN : simMode;
+  public static final Mode currentMode = RobotBase.isReal() ? Mode.MEDUSA : simMode;
 
   public static enum Mode {
     SIM,
     MARVIN,
     MILANO,
+    MEDUSA,
     REPLAY,
   }
 
@@ -33,12 +30,12 @@ public final class SubsystemConstants {
 
   public final class IntakeArm0ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class IntakeArm1ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 0;
+    public static final double INTAKE_DOWN_POS = 30;
   }
 
   public final class Intake0ConstantsMilano {
@@ -55,6 +52,12 @@ public final class SubsystemConstants {
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 6;
+  }
+
+  public final class TurretConstants {
+    public static final double TURRET_CLOCKWISE_LIMIT = 135;
+    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
+    public static final double CLOSE_THRESHOLD = 150;
   }
 
   public static final class ClimbConstants {
