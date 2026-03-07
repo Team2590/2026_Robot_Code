@@ -1,5 +1,9 @@
 package frc.robot;
 
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 import java.util.List;
 
 import org.littletonrobotics.junction.Logger;
@@ -70,6 +74,7 @@ import frc.robot.util.RobotZone;
 import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
+import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -133,6 +138,9 @@ public class RobotState extends SubsystemBase {
   @Setter
   @Getter
   private static ShootTarget shootTarget;
+
+  @Getter
+  private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -371,6 +379,7 @@ public class RobotState extends SubsystemBase {
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
+        Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         // updateAim();
