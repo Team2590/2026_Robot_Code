@@ -139,8 +139,8 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static ShootTarget shootTarget;
 
-    @Getter
-    private static Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
+  @Getter
+  private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -373,12 +373,13 @@ public class RobotState extends SubsystemBase {
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
-    this.setDefaultCommand(new Aim());
+    // this.setDefaultCommand(new Aim());
   }
 
     @Override
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
+        Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         // updateAim();

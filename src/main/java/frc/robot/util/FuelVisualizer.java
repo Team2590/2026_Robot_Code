@@ -30,7 +30,7 @@ public class FuelVisualizer {
   private static final Transform3d launcherTransform = new Transform3d(
       GamepieceSimConstants.LAUNCHER_X_OFFSET,
       GamepieceSimConstants.LAUNCHER_Y_OFFSET,
-      GamepieceSimConstants.LAUNCHER_Z_OFFSET,
+      0.0,
       new Rotation3d());
   private static final AtomicInteger NEXT_FUEL_ID = new AtomicInteger();
 
@@ -42,13 +42,18 @@ public class FuelVisualizer {
     return new ScheduleCommand(
         Commands.defer(
             () -> {
+              final double hoodDegrees = RobotState.getHood().getPositionDegrees();
               final Rotation3d launcherRotation = new Rotation3d(
-                  Units.degreesToRadians(RobotState.getHood().getPositionDegrees()), 0,
-                  Units.degreesToRadians(RobotState.getTurret().getPositionDegrees()));
+                  Units.degreesToRadians(hoodDegrees), 0,
+                  Units.degreesToRadians(RobotState.getTurret().getPositionDegreesRobotRelative()));
+              final double launcherZOffset = Units.inchesToMeters(
+                  18.5 + 4.7 * Math.sin(Units.degreesToRadians(hoodDegrees)));
               final Pose3d startPose = new Pose3d(RobotState.getDrive().getPose())
-                  .transformBy(launcherTransform.plus(new Transform3d(new Translation3d(), launcherRotation)));
+                  .transformBy(launcherTransform
+                      .plus(new Transform3d(new Translation3d(0.0, 0.0, launcherZOffset), new Rotation3d()))
+                      .plus(new Transform3d(new Translation3d(), launcherRotation)));
               final double robotYaw = RobotState.getDrive().getPose().getRotation().getRadians();
-              final double turretAngle = Units.degreesToRadians(RobotState.getTurret().getPositionDegrees());
+              final double turretAngle = Units.degreesToRadians(RobotState.getTurret().getPositionDegreesRobotRelative());
               final double totalYaw = robotYaw + turretAngle;
               final double launchAngle = Units.degreesToRadians(90.0 - RobotState.getHood().getPositionDegrees());
               final double flywheelRPM = RobotState.getFlywheel().getRPM();

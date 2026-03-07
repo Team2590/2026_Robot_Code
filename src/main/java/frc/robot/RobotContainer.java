@@ -30,6 +30,10 @@ public class RobotContainer {
   public static void configureBindings() {
     leftJoystick.button(1)
         .onTrue(Commands.runOnce(() -> CommandScheduler.getInstance().schedule(FuelVisualizer.shoot())));
+    leftJoystick.button(2).onTrue(Commands.runOnce(() -> {
+      RobotState.getFlywheel().runFlywheelRPM(1000);
+      RobotState.getHood().setPositionDegrees(30);
+    }));
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
     rightJoystick.button(5)
         .onTrue(
