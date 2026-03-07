@@ -80,69 +80,68 @@ import lombok.Getter;
 import lombok.Setter;
 
 public class RobotState extends SubsystemBase {
-    public enum ShootTarget {
-        SCORING_HUB,
-        PASSING_OUTPOST,
-        PASSING_DEPOT,
-        NONE;
-    }
+  public enum ShootTarget {
+    SCORING_HUB,
+    PASSING_OUTPOST,
+    PASSING_DEPOT,
+    NONE;
+  }
 
-    @Getter
-    private static TunerConstantsWrapper constantsWrapper;
-    @Getter
-    private static Intake intake;
-    @Getter
-    private static IntakeArm intakeArm;
-    @Getter
-    private static Pose2d targetRobotPose;
-    @Getter
-    private static Drive drive;
-    @Getter
-    private static Spindexer spindexer;
-    @Getter
-    private static Turret turret;
-    @Getter
-    private static Hood hood;
-    @Getter
-    private static Flywheel flywheel;
-    @Getter
-    private static Feeder feeder;
-    @Getter
-    private static Climb climb;
-    @Getter
-    private static FuelDetection fuelDetection;
+  @Getter
+  private static TunerConstantsWrapper constantsWrapper;
+  @Getter
+  private static Intake intake;
+  @Getter
+  private static IntakeArm intakeArm;
+  @Getter
+  private static Pose2d targetRobotPose;
+  @Getter
+  private static Drive drive;
+  @Getter
+  private static Spindexer spindexer;
+  @Getter
+  private static Turret turret;
+  @Getter
+  private static Hood hood;
+  @Getter
+  private static Flywheel flywheel;
+  @Getter
+  private static Feeder feeder;
+  @Getter
+  private static Climb climb;
+  @Getter
+  private static FuelDetection fuelDetection;
 
-    /**
-     * Helper for safely checking if the climb subsystem exists.
-     * Climb is not initialized on MARVIN/MILANO yet (no hardware)
-     * Mainly for NPE prevention
-     * 
-     * Then to add anything the code we can just do:
-     * 
-     * if (RobotState.hasClimb()) {
-     * RobotState.getClimb().someMethod();
-     * }
-     */
-    public static boolean hasClimb() {
-        return climb != null;
-    }
+  /**
+   * Helper for safely checking if the climb subsystem exists.
+   * Climb is not initialized on MARVIN/MILANO yet (no hardware)
+   * Mainly for NPE prevention
+   * 
+   * Then to add anything the code we can just do:
+   * 
+   * if (RobotState.hasClimb()) {
+        RobotState.getClimb().someMethod();
+       }
+   */
+  public static boolean hasClimb() {
+    return climb != null;
+  }
 
-    private Pose3d[] componentPoses = {
-            new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))),
-            new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
-    private final Translation3d HOOD_OFFSET_FROM_TURRET = new Translation3d(0.1146, 0.028, 0.08);
-    private final Rotation3d TURRET_CAD_ROTATION = new Rotation3d(0, 0, Units.degreesToRadians(95));
-    @Getter
-    private static Localization localization;
+  private Pose3d[] componentPoses = { new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))), new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
+  private final Translation3d HOOD_OFFSET_FROM_TURRET = new Translation3d(0.1146, 0.028, 0.08);
+  private final Rotation3d TURRET_CAD_ROTATION = new Rotation3d(0, 0, Units.degreesToRadians(95));
+  @Getter
+  private static Localization localization;
 
-    static @Getter private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
+  static @Getter
+  private ShootWhileMoveOutputs shootWhileMoveOutputs = new ShootWhileMoveOutputs();
 
-    @Setter
-    @Getter
-    private static ShootTarget shootTarget;
+  @Setter
+  @Getter
+  private static ShootTarget shootTarget;
 
-    @Getter
-    private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
+  @Getter
+  private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -365,19 +364,19 @@ public class RobotState extends SubsystemBase {
         break;
     }
 
-        RobotContainer.configureBindings();
-        initDefaultCommands();
-        AllianceShiftUtil.initialize();
-    }
+    RobotContainer.configureBindings();
+    initDefaultCommands();
+    AllianceShiftUtil.initialize();
+  }
 
-    private void initDefaultCommands() {
-        intake.setDefaultCommand(new IntakeDefaultCommand());
-        spindexer.setDefaultCommand(new SpindexerDefaultCommand());
-        feeder.setDefaultCommand(new FeederDefaultCommand());
-        flywheel.setDefaultCommand(new FlywheelDefaultCommand());
-        turret.setDefaultCommand(new TurretDefaultCommand());
-        // this.setDefaultCommand(new Aim());
-    }
+  private void initDefaultCommands() {
+    intake.setDefaultCommand(new IntakeDefaultCommand());
+    spindexer.setDefaultCommand(new SpindexerDefaultCommand());
+    feeder.setDefaultCommand(new FeederDefaultCommand());
+    flywheel.setDefaultCommand(new FlywheelDefaultCommand());
+    turret.setDefaultCommand(new TurretDefaultCommand());
+    // this.setDefaultCommand(new Aim());
+  }
 
     @Override
     public void periodic() {
@@ -398,19 +397,20 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
     }
 
-    public void updateComponentPoses() {
-        // componentPoses[0] = turret, componentPoses[1] = hood
-        Rotation3d turretRotation = turret.getTurretRotation3d();
+  public void updateComponentPoses() {
+    // componentPoses[0] = turret, componentPoses[1] = hood
+    Rotation3d turretRotation = turret.getTurretRotation3d();
 
-        Rotation3d turretFinalRotation = turretRotation.plus(TURRET_CAD_ROTATION);
-        componentPoses[0] = new Pose3d(componentPoses[0].getTranslation(), turretFinalRotation);
+    Rotation3d turretFinalRotation = turretRotation.plus(TURRET_CAD_ROTATION);
+    componentPoses[0] = new Pose3d(componentPoses[0].getTranslation(), turretFinalRotation);
 
-        Translation3d hoodTranslation = componentPoses[0].getTranslation()
-                .plus(HOOD_OFFSET_FROM_TURRET.rotateBy(turretRotation));
-        Rotation3d hoodFinalRotation = new Rotation3d(
-                hood.getHoodRotation3d().getX(),
-                0,
-                turretRotation.getZ() + Units.degreesToRadians(90));
-        componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
-    }
+    Translation3d hoodTranslation = componentPoses[0].getTranslation()
+        .plus(HOOD_OFFSET_FROM_TURRET.rotateBy(turretRotation));
+    Rotation3d hoodFinalRotation = new Rotation3d(
+        hood.getHoodRotation3d().getX(),
+        0,
+        turretRotation.getZ() + Units.degreesToRadians(90)
+    );
+    componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
+  }
 }
