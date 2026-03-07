@@ -21,7 +21,8 @@ public class AllianceShiftUtil {
             ShiftPhase currentPhase, double elapsedTime, double remainingTime, boolean hubActive) {
     }
 
-    private static final Timer shiftTimer = new Timer();
+    private static final Timer autoTimer = new Timer();
+    private static final Timer teleopTimer = new Timer();
     private static final ShiftPhase[] PHASES = ShiftPhase.values();
 
     private static final double[] SHIFT_START_TIMES = { 0.0, 10.0, 35.0, 60.0, 85.0, 110.0 };
@@ -38,9 +39,16 @@ public class AllianceShiftUtil {
     private static final boolean[] INACTIVE_FIRST_SCHEDULE = { true, false, true, false, true, true };
 
     private static final double TIME_RESET_THRESHOLD = 3.0;
-    private static double shiftTimerOffset = 0.0;
+    private static double teleopTimerOffset = 0.0;
+
+    private static boolean wasInAuto = false;
+    private static boolean wasInTeleop = false;
 
     private static Optional<Alliance> manualFirstInactiveAlliance = Optional.empty();
+
+    private static final edu.wpi.first.networktables.NetworkTableEntry overrideEntry = edu.wpi.first.networktables.NetworkTableInstance
+            .getDefault()
+            .getTable("SmartDashboard").getEntry("AllianceShiftOverride");
 
     public static void setManualFirstInactiveAlliance(Alliance alliance) {
         manualFirstInactiveAlliance = Optional.ofNullable(alliance);
@@ -61,6 +69,13 @@ public class AllianceShiftUtil {
             }
         }
 
+        int ntOverride = (int) overrideEntry.getDouble(0);
+        if (ntOverride == 1) {
+            return Optional.of(Alliance.Red);
+        } else if (ntOverride == 2) {
+            return Optional.of(Alliance.Blue);
+        }
+
         return manualFirstInactiveAlliance;
     }
 
@@ -76,8 +91,29 @@ public class AllianceShiftUtil {
     }
 
     public static void initialize() {
-        shiftTimerOffset = 0;
-        shiftTimer.restart();
+        teleopTimerOffset = 0;
+        autoTimer.restart();
+        teleopTimer.stop();
+        teleopTimer.reset();
+        wasInAuto = false;
+        wasInTeleop = false;
+    }
+
+    private static void handleModeTransitions() {
+        boolean inAuto = DriverStation.isAutonomousEnabled();
+        boolean inTeleop = DriverStation.isTeleopEnabled();
+
+        if (inAuto && !wasInAuto) {
+            autoTimer.restart();
+        }
+
+        if (inTeleop && !wasInTeleop) {
+            teleopTimerOffset = 0;
+            teleopTimer.restart();
+        }
+
+        wasInAuto = inAuto;
+        wasInTeleop = inTeleop;
     }
 
     private static boolean[] getSchedule() {
@@ -86,25 +122,29 @@ public class AllianceShiftUtil {
 
     private static ShiftInfo computeShiftInfo(
             boolean[] schedule, double[] startTimes, double[] endTimes) {
-        double timerValue = shiftTimer.get();
-        double currentTime = timerValue - shiftTimerOffset;
-        double stateTimeElapsed = currentTime;
+        handleModeTransitions();
+
+        double stateTimeElapsed = 0.0;
         double stateTimeRemaining = 0.0;
         boolean hubActive = false;
         ShiftPhase currentPhase = ShiftPhase.DISABLED;
 
         if (DriverStation.isAutonomousEnabled()) {
-            stateTimeElapsed = currentTime;
-            stateTimeRemaining = AUTO_DURATION - currentTime;
+            double autoElapsed = autoTimer.get();
+            stateTimeElapsed = Math.max(0, autoElapsed);
+            stateTimeRemaining = Math.max(0, AUTO_DURATION - autoElapsed);
             hubActive = true;
             currentPhase = ShiftPhase.AUTO;
-        } else if (DriverStation.isEnabled()) {
+        } else if (DriverStation.isTeleopEnabled()) {
+            double timerValue = teleopTimer.get();
+            double currentTime = timerValue - teleopTimerOffset;
+
             double fieldTeleopTime = TELEOP_DURATION - DriverStation.getMatchTime();
             if (Math.abs(fieldTeleopTime - currentTime) >= TIME_RESET_THRESHOLD
                     && fieldTeleopTime <= (TELEOP_DURATION - 5)
                     && DriverStation.isFMSAttached()) {
-                shiftTimerOffset += currentTime - fieldTeleopTime;
-                currentTime = timerValue - shiftTimerOffset;
+                teleopTimerOffset += currentTime - fieldTeleopTime;
+                currentTime = timerValue - teleopTimerOffset;
             }
 
             int shiftIndex = -1;
@@ -121,13 +161,8 @@ public class AllianceShiftUtil {
             stateTimeElapsed = currentTime - startTimes[shiftIndex];
             stateTimeRemaining = endTimes[shiftIndex] - currentTime;
 
-            if (shiftIndex > 0 && schedule[shiftIndex] == schedule[shiftIndex - 1]) {
-                stateTimeElapsed = currentTime - startTimes[shiftIndex - 1];
-            }
-
-            if (shiftIndex < endTimes.length - 1 && schedule[shiftIndex] == schedule[shiftIndex + 1]) {
-                stateTimeRemaining = endTimes[shiftIndex + 1] - currentTime;
-            }
+            stateTimeElapsed = Math.max(0, stateTimeElapsed);
+            stateTimeRemaining = Math.max(0, stateTimeRemaining);
 
             hubActive = schedule[shiftIndex];
             currentPhase = PHASES[shiftIndex];
