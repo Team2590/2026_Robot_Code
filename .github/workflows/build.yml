@@ -28,9 +28,9 @@ jobs:
         run: chmod +x gradlew
       - name: Run simulation (must stay up 20s)
         run: |
-          timeout 20 ./gradlew simulateJava -Pheadless; EXIT=$?
+          timeout 60 ./gradlew simulateJava -Pheadless; EXIT=$?
           if [ $EXIT -eq 124 ]; then
-            echo "Simulation ran 20s successfully"
+            echo "Simulation ran 60s successfully"
             exit 0
           else
             echo "Simulation exited early (exit code $EXIT) - likely crash on startup"
