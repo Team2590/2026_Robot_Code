@@ -16,3 +16,23 @@ jobs:
         run: chmod +x gradlew
       - name: Build robot code
         run: ./gradlew build
+
+  simulation:
+    name: Simulation
+    runs-on: ubuntu-latest
+    container: wpilib/roborio-cross-ubuntu:2025-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Grant execute permission
+        run: chmod +x gradlew
+      - name: Run simulation (must stay up 20s)
+        run: |
+          timeout 20 ./gradlew simulateJava -Pheadless; EXIT=$?
+          if [ $EXIT -eq 124 ]; then
+            echo "Simulation ran 20s successfully"
+            exit 0
+          else
+            echo "Simulation exited early (exit code $EXIT) - likely crash on startup"
+            exit 1
+          fi
