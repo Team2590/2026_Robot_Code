@@ -74,6 +74,7 @@ import frc.robot.util.RobotZone;
 import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
+import frc.robot.util.AllianceShiftUtil;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 import lombok.Setter;
@@ -365,6 +366,7 @@ public class RobotState extends SubsystemBase {
 
     RobotContainer.configureBindings();
     initDefaultCommands();
+    AllianceShiftUtil.initialize();
   }
 
   private void initDefaultCommands() {
@@ -386,6 +388,13 @@ public class RobotState extends SubsystemBase {
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
+
+        AllianceShiftUtil.ShiftInfo shiftInfo = AllianceShiftUtil.getShiftInfo();
+        Logger.recordOutput("AllianceShift/Phase", shiftInfo.currentPhase().toString());
+        Logger.recordOutput("AllianceShift/ElapsedTime", shiftInfo.elapsedTime());
+        Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
+        Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
+        Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
     }
 
   public void updateComponentPoses() {
