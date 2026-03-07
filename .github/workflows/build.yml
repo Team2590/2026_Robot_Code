@@ -26,9 +26,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Grant execute permission
         run: chmod +x gradlew
-      - name: Run simulation (must stay up 20s)
+      - name: Run simulation (must stay up 60s)
         run: |
-          timeout 60 ./gradlew simulateJava -Pheadless; EXIT=$?
+          set +e
+          timeout 60 ./gradlew simulateJava -Pheadless
+          EXIT=$?
+          set -e
           if [ $EXIT -eq 124 ]; then
             echo "Simulation ran 60s successfully"
             exit 0
