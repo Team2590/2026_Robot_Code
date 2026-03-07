@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 public class FeedForwardCharacterization extends Command {
     private static final double START_DELAY_SECS = 0.5;
     private static final double RAMP_VOLTS_PER_SEC = 0.1;
-    private static final double TIMEOUT_SECS = 15.0;
+    private static final double MAX_VELOCITY_RPM = 5500.0;
 
     private FeedForwardCharacterizationData data;
     private final Consumer<Double> voltageConsumer;
@@ -81,7 +81,7 @@ public class FeedForwardCharacterization extends Command {
 
     @Override
     public boolean isFinished() {
-        return timer.get() >= TIMEOUT_SECS;
+        return velocitySupplier.get() >= MAX_VELOCITY_RPM;
     }
 
     public double calculate(double velocityRadPerSec) {
