@@ -59,8 +59,8 @@ public class FuelVisualizer {
               final double flywheelRPM = RobotState.getFlywheel().getRPM();
 
               double rpmToRads = 2 * Math.PI / 60.0;
-              double vPerRpmBack = (8.0 / 6.0) * (4.0 * 0.0254 / 2.0) * rpmToRads;
-              double vPerRpmTop = (7.0 / 6.0) * (2.0 * 0.0254 / 2.0) * rpmToRads;
+              double vPerRpmBack = (4.0 * 0.0254 / 2.0) * rpmToRads; // 4 inches to meters
+              double vPerRpmTop = (1.0 * 0.0254 / 2.0) * rpmToRads; // 1 inch to meters
               double vFactor = (vPerRpmBack + vPerRpmTop) / 2.0;
 
               final double shotSpeed = flywheelRPM * vFactor;
