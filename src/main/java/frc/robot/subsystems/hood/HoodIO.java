@@ -17,14 +17,11 @@ public interface HoodIO {
     public double tempCelsius = 0.0;
   }
 
-  public default void updateInputs(HoodIOInputs inputs) {
-  };
+  public void updateInputs(HoodIOInputs inputs);
 
-  public default void stop() {
-  };
+  public void stop();
 
-  public default void resetRotationCount() {
-  };
+  public void resetRotationCount();
 
   public void setPositionDegrees(double degrees);
 }
