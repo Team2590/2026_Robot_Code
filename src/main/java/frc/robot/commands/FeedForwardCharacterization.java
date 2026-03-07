@@ -64,13 +64,12 @@ public class FeedForwardCharacterization extends Command {
             kA = data.getKA();
             characterized = true;
 
-            System.out.println("=== Flywheel FF Characterization Results ===");
+            System.out.println("Flywheel FF Characterization Result");
             System.out.println(String.format("  kS = %.5f", kS));
             System.out.println(String.format("  kV = %.5f", kV));
             System.out.println(String.format("  kA = %.5f", kA));
             System.out.println(String.format("  R2 = %.5f", data.getR2()));
             System.out.println(String.format("  Data points: %d", data.getCount()));
-            System.out.println("============================================");
 
             Logger.recordOutput("Flywheel/FF_kS", kS);
             Logger.recordOutput("Flywheel/FF_kV", kV);
