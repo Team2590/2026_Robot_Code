@@ -484,14 +484,14 @@ public class RobotState extends SubsystemBase {
         AllianceShiftUtil.initialize();
     }
 
-    private void initDefaultCommands() {
-        intake.setDefaultCommand(new IntakeDefaultCommand());
-        spindexer.setDefaultCommand(new SpindexerDefaultCommand());
-        feeder.setDefaultCommand(new FeederDefaultCommand());
-        flywheel.setDefaultCommand(new FlywheelDefaultCommand());
-        turret.setDefaultCommand(new TurretDefaultCommand());
-        this.setDefaultCommand(new Aim());
-    }
+  private void initDefaultCommands() {
+    intake.setDefaultCommand(new IntakeDefaultCommand());
+    spindexer.setDefaultCommand(new SpindexerDefaultCommand());
+    feeder.setDefaultCommand(new FeederDefaultCommand());
+    flywheel.setDefaultCommand(new FlywheelDefaultCommand());
+    turret.setDefaultCommand(new TurretDefaultCommand());
+    // this.setDefaultCommand(new Aim());
+  }
 
     @Override
     public void periodic() {
