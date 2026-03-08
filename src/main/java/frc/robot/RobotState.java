@@ -91,6 +91,7 @@ public class RobotState extends SubsystemBase {
         SCORING_HUB,
         PASSING_OUTPOST,
         PASSING_DEPOT,
+        AMP,
         NONE
     }
 
@@ -227,10 +228,10 @@ public class RobotState extends SubsystemBase {
                     public void setVoltage(double volts) {
                     }
 
-                    public void setCurrent(double amps) {
+                    public void setRPMTuning() {
                     }
 
-                    public void setRPMTuning() {
+                    public void setCurrent(double amps) {
                     }
                 });
                 intakeArm = new IntakeArm(new IntakeArmIO() {
@@ -281,6 +282,11 @@ public class RobotState extends SubsystemBase {
                     }
 
                     public void setPositionDegreesTuning() {
+                    }
+
+                    @Override
+                    public void setVoltage(double voltage) {
+                        // TODO Auto-generated method stub
                     }
                 });
                 hood = new Hood(new HoodIO() {
@@ -396,6 +402,11 @@ public class RobotState extends SubsystemBase {
 
                     public void setPositionDegreesTuning() {
                     }
+
+                    @Override
+                    public void setVoltage(double voltage) {
+                        // TODO Auto-generated method stub
+                    }
                 });
                 hood = new Hood(new HoodIO() {
                     public void updateInputs(HoodIOInputs inputs) {
@@ -425,8 +436,9 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
                         new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
-                turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, 0, 1));
-                // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+                // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true,
+                // 9.77777777778, true, 0, -821.8678, 620.071));
+                turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
                 intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
                         new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
                 // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20,
@@ -446,8 +458,8 @@ public class RobotState extends SubsystemBase {
                 // false, 10));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
-                // hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
-                hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
+                hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
+                // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
                 feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
                 flywheel = new Flywheel(
                         new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1.5, true));
@@ -521,55 +533,7 @@ public class RobotState extends SubsystemBase {
                         new ModuleIOSim(constantsWrapper.BackRight, constantsWrapper),
                         constantsWrapper);
                 break;
+
         }
-
-        RobotContainer.configureBindings();
-        initDefaultCommands();
-        AllianceShiftUtil.initialize();
-    }
-
-    private void initDefaultCommands() {
-        intake.setDefaultCommand(new IntakeDefaultCommand());
-        spindexer.setDefaultCommand(new SpindexerDefaultCommand());
-        feeder.setDefaultCommand(new FeederDefaultCommand());
-        flywheel.setDefaultCommand(new FlywheelDefaultCommand());
-        turret.setDefaultCommand(new TurretDefaultCommand());
-        hood.setDefaultCommand(new HoodDefaultCommand());
-        // this.setDefaultCommand(new Aim());
-    }
-
-    @Override
-    public void periodic() {
-        Logger.recordOutput("sim/componentPoses", componentPoses);
-        Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        updateComponentPoses();
-        // updateAim();
-        // RobotZone.logZones();
-        Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
-        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
-
-        AllianceShiftUtil.ShiftInfo shiftInfo = AllianceShiftUtil.getShiftInfo();
-        Logger.recordOutput("AllianceShift/Phase", shiftInfo.currentPhase().toString());
-        Logger.recordOutput("AllianceShift/ElapsedTime", shiftInfo.elapsedTime());
-        Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
-        Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
-        Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
-    }
-
-    public void updateComponentPoses() {
-        // componentPoses[0] = turret, componentPoses[1] = hood
-        Rotation3d turretRotation = turret.getTurretRotation3d();
-
-        Rotation3d turretFinalRotation = turretRotation.plus(TURRET_CAD_ROTATION);
-        componentPoses[0] = new Pose3d(componentPoses[0].getTranslation(), turretFinalRotation);
-
-        Translation3d hoodTranslation = componentPoses[0].getTranslation()
-                .plus(HOOD_OFFSET_FROM_TURRET.rotateBy(turretRotation));
-        Rotation3d hoodFinalRotation = new Rotation3d(
-                hood.getHoodRotation3d().getX(),
-                0,
-                turretRotation.getZ() + Units.degreesToRadians(90));
-        componentPoses[1] = new Pose3d(hoodTranslation, hoodFinalRotation);
     }
 }

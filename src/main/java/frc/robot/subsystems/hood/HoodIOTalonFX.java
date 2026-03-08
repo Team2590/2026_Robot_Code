@@ -30,17 +30,17 @@ public class HoodIOTalonFX implements HoodIO {
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Hood/kS", 0);
+      new LoggedTunableNumber("Hood/kS", 0.228);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Hood/kV", 0);
+      new LoggedTunableNumber("Hood/kV", 0.091);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Hood/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 10);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 3);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Hood/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0.1);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Hood/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
+      new LoggedTunableNumber("Hood/cruiseVelocity", 100);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 200);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 3000);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
   private double targetDegrees = 0.0;
@@ -139,6 +139,21 @@ public class HoodIOTalonFX implements HoodIO {
 
     if (kD.hasChanged(0)) {
       slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (cruiseVelocity.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+      configChanged = true;
+    }
+
+    if (acceleration.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+      configChanged = true;
+    }
+
+    if (jerk.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicJerk = jerk.get();
       configChanged = true;
     }
 
