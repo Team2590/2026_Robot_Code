@@ -59,7 +59,7 @@ public class RobotContainer {
     leftJoystick.button(9).whileTrue(
         new FeedForwardCharacterization(
             RobotState.getFlywheel(),
-            (volts) -> RobotState.getFlywheel().getIO().setVoltage(volts),
+            (amps) -> RobotState.getFlywheel().getIO().setCurrent(amps),
             () -> RobotState.getFlywheel().getRPM() * 1.5 / 60.0));
   }
 
