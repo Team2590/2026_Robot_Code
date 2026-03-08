@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 public class FeedForwardCharacterization extends Command {
     private static final double START_DELAY_SECS = 0.5;
     private static final double RAMP_VOLTS_PER_SEC = 0.1;
-    private static final double MAX_VELOCITY_RPM = 5500.0;
+    private static final double MAX_VELOCITY_RPS = 137.5;
 
     private FeedForwardCharacterizationData data;
     private final Consumer<Double> voltageConsumer;
@@ -64,23 +64,26 @@ public class FeedForwardCharacterization extends Command {
             kA = data.getKA();
             characterized = true;
 
-            System.out.println("Flywheel FF Characterization Result");
-            System.out.println(String.format("  kS = %.5f", kS));
-            System.out.println(String.format("  kV = %.5f", kV));
-            System.out.println(String.format("  kA = %.5f", kA));
-            System.out.println(String.format("  R2 = %.5f", data.getR2()));
-            System.out.println(String.format("  Data points: %d", data.getCount()));
+            double motorResistance = 0.0328;
+            double kS_amps = kS / motorResistance;
+            double kV_amps = kV / motorResistance;
+            double kA_amps = kA / motorResistance;
 
-            Logger.recordOutput("Flywheel/FF_kS", kS);
-            Logger.recordOutput("Flywheel/FF_kV", kV);
-            Logger.recordOutput("Flywheel/FF_kA", kA);
+            System.out.println("Flywheel FF Characterization Result");
+            System.out.println(String.format("  [Voltage] kS=%.5f  kV=%.5f  kA=%.5f", kS, kV, kA));
+            System.out.println(String.format("  [Current] kS=%.5f  kV=%.5f  kA=%.5f", kS_amps, kV_amps, kA_amps));
+            System.out.println(String.format("  R2=%.5f  Points=%d", data.getR2(), data.getCount()));
+
+            Logger.recordOutput("Flywheel/FF_kS", kS_amps);
+            Logger.recordOutput("Flywheel/FF_kV", kV_amps);
+            Logger.recordOutput("Flywheel/FF_kA", kA_amps);
             Logger.recordOutput("Flywheel/FF_R2", data.getR2());
         }
     }
 
     @Override
     public boolean isFinished() {
-        return velocitySupplier.get() >= MAX_VELOCITY_RPM;
+        return velocitySupplier.get() >= MAX_VELOCITY_RPS;
     }
 
     public double calculate(double velocityRadPerSec) {

@@ -38,20 +38,20 @@ public class RobotContainer {
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     // rightJoystick.button(2).whileTrue(
-    //     Commands.parallel(
-    //         RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-    //         RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    // Commands.parallel(
+    // RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+    // RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
     rightJoystick.button(2).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(1).onTrue(IntakeFactory.deployIntake1AndStow0());
     // leftJoystick.button(2).whileTrue(
-    //     RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+    // RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
 
     leftJoystick.button(9).whileTrue(
         new FeedForwardCharacterization(
             RobotState.getFlywheel(),
             (volts) -> RobotState.getFlywheel().getIO().setVoltage(volts),
-            () -> RobotState.getFlywheel().getRPM()));
+            () -> RobotState.getFlywheel().getRPM() * 1.5 / 60.0));
   }
 
   public Command getAutonomousCommand() {
