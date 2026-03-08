@@ -11,6 +11,7 @@ import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.Aim;
+import frc.robot.commands.HoodCharacterization;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -37,6 +38,8 @@ public class NemesisAutoBuilder {
 
         autoChooser = new SendableChooser<>();
         autoChooser.setDefaultOption("None", Commands.none());
+        autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
+        autoChooser.addOption("IntakeArm 0 FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage0, RobotState.getIntakeArm()::getCharacterizationVelocity0));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         Logger.recordOutput("Auto/System/Initialized", true);

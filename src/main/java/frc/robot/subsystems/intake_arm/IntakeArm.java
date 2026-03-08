@@ -68,4 +68,11 @@ public Command stowIntake1Arm() {
       .withName("Stow Intake1 Arm");
 }
 
+public void setVoltage0(double voltage) {
+  intakeArmIO0.setVoltage(voltage);
+}
+
+public double getCharacterizationVelocity0() {
+return inputs0.velocityDegreesPerSec;
+}
 }

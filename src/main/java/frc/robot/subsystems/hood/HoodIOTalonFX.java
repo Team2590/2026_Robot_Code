@@ -44,6 +44,7 @@ public class HoodIOTalonFX implements HoodIO {
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
   private double targetDegrees = 0.0;
+  private LoggedTunableNumber hoodSetpoint = new LoggedTunableNumber("Hood/setpoint", 0);
 
   public HoodIOTalonFX(
       int canId,
@@ -62,7 +63,6 @@ public class HoodIOTalonFX implements HoodIO {
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
-    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
@@ -109,6 +109,42 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+    inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
+
+    updateTunableNumbers();
+  }
+
+  public void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (configChanged) {
+      talon.getConfigurator().apply(cfg);
+    }
   }
 
   @Override
@@ -126,5 +162,16 @@ public class HoodIOTalonFX implements HoodIO {
     MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
     this.targetDegrees = degrees;
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
+    this.targetDegrees = hoodSetpoint.get();
+  }
+
+  public void setVoltage(double volts) {
+    talon.setVoltage(volts);
   }
 }
