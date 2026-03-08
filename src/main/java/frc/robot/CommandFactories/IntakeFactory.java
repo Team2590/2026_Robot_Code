@@ -1,15 +1,16 @@
 package frc.robot.CommandFactories;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.SubsystemConstants;
 import frc.robot.RobotState;
 
 public class IntakeFactory {
     public static Command runIntake0() {
-     return Commands.parallel(
-     RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE),
-      deployIntake0AndStow1());
+     return Commands.sequence(
+       Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake0AndStow1())),
+       RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
 }
 
 
