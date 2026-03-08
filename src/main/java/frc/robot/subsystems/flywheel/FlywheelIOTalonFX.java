@@ -9,6 +9,7 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 
+import com.ctre.phoenix6.controls.TorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
@@ -51,6 +52,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private FeedbackConfigs feedbackConfigs = leaderCfg.Feedback;
   private final VelocityTorqueCurrentFOC velocityFOCRequest = new VelocityTorqueCurrentFOC(0.0);
   private final VoltageOut voltageRequest = new VoltageOut(0.0);
+  private final TorqueCurrentFOC torqueCurrentRequest = new TorqueCurrentFOC(0.0);
   private double targetRPM = 0.0;
   private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Flywheel/targetRPM", 0);
 
@@ -170,6 +172,11 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   @Override
   public void setVoltage(double volts) {
     leader.setControl(voltageRequest.withOutput(volts));
+  }
+
+  @Override
+  public void setCurrent(double amps) {
+    leader.setControl(torqueCurrentRequest.withOutput(amps));
   }
 
   @Override
