@@ -191,6 +191,7 @@ public class RobotState extends SubsystemBase {
             public void stop(){}
             public void updateInputs(FlywheelIOInputs io){}
             public void setRPM(double rpm){}
+            public void setVoltage(double volts){}
             public void setRPMTuning(){}
         });
         intakeArm = new IntakeArm(new IntakeArmIO() {
@@ -219,6 +220,8 @@ public class RobotState extends SubsystemBase {
             public void stop(){}
             public void resetRotationCount(){}
             public void setPositionDegrees(double degrees){}
+            public void setPositionDegreesTuning(){}
+            public void setVoltage(double volts){}
         });
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
@@ -281,6 +284,8 @@ public class RobotState extends SubsystemBase {
             public void stop(){}
             public void resetRotationCount(){}
             public void setPositionDegrees(double degrees){}
+            public void setPositionDegreesTuning(){}
+            public void setVoltage(double volts){}
         });
         break;
       case MEDUSA:
