@@ -6,6 +6,7 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 import frc.robot.SubsystemConstants;
+import frc.robot.PhysicalConstants;
 
 public class HoodIOSim implements HoodIO {
   private final SingleJointedArmSim sim;
@@ -20,10 +21,10 @@ public class HoodIOSim implements HoodIO {
         reduction,
         inertia,
         0.05, // armLengthMeters
-        Units.degreesToRadians(15.0), // minAngleRads
-        Units.degreesToRadians(41.0), // maxAngleRads
+        Units.degreesToRadians(PhysicalConstants.HOOD_MIN), // minAngleRads
+        Units.degreesToRadians(PhysicalConstants.HOOD_MAX), // maxAngleRads
         true, // simulateGravity
-        Units.degreesToRadians(15.0)); // startingAngleRads
+        Units.degreesToRadians(PhysicalConstants.HOOD_MIN)); // startingAngleRads
   }
 
   @Override

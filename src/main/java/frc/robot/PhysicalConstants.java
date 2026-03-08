@@ -18,4 +18,7 @@ public class PhysicalConstants {
   public static final double INTAKE_HEIGHT = Units.inchesToMeters(14.0);
   public static final double INTAKE_WIDTH = Units.inchesToMeters(25.0);
   public static final double INTAKE_DISTANCE_FROM_BUMPER = Units.inchesToMeters(7.0);
+
+  public static final double HOOD_MIN = 15.0;
+  public static final double HOOD_MAX = 41.0;
 }

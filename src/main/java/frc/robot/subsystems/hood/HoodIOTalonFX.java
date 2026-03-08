@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.PhysicalConstants;
 
 public class HoodIOTalonFX implements HoodIO {
   private final TalonFX talon;
@@ -78,7 +79,7 @@ public class HoodIOTalonFX implements HoodIO {
     motionMagicConfigs.MotionMagicJerk = jerk.get();
     talon.getConfigurator().apply(cfg);
 
-    talon.setPosition(Units.degreesToRotations(15.0 * reduction));
+    talon.setPosition(Units.degreesToRotations(PhysicalConstants.HOOD_MIN * reduction));
 
     position = talon.getPosition();
     velocity = talon.getVelocity();

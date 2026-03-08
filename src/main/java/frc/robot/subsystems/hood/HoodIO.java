@@ -1,12 +1,14 @@
 package frc.robot.subsystems.hood;
 
+import frc.robot.PhysicalConstants;
+
 import org.littletonrobotics.junction.AutoLog;
 
 public interface HoodIO {
   @AutoLog
   class HoodIOInputs {
     public boolean connected = false;
-    public double positionDegrees = 15.0;
+    public double positionDegrees = PhysicalConstants.HOOD_MIN;
     public double velocityDegreesPerSec = 0.0;
     public double velocityRotationsPerSec = 0.0;
     public double appliedVoltage = 0.0;
