@@ -67,7 +67,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     leaderCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     leaderCfg.CurrentLimits.SupplyCurrentLimitEnable = false;
     leaderCfg.CurrentLimits.StatorCurrentLimitEnable = false;
-    leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = 0;
     leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = 0;
     leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0;
 
@@ -89,7 +88,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     followerCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     followerCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     followerCfg.CurrentLimits.SupplyCurrentLimitEnable = false;
-    followerCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = 0;
     followerCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = 0;
     followerCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0;
 
