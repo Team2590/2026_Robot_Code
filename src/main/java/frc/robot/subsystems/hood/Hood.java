@@ -30,7 +30,7 @@ public class Hood extends SubsystemBase {
   }
 
   public double getCharacterizationVelocity() {
-    return inputs.velocityRadsPerSec;
+    return inputs.velocityRotationsPerSec;
   }
 
   public boolean atTarget() {

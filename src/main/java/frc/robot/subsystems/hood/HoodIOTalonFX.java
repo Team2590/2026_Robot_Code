@@ -115,7 +115,7 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
-    inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
+    inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
 
     updateTunableNumbers();
   }
@@ -172,7 +172,7 @@ public class HoodIOTalonFX implements HoodIO {
 
   @Override
   public void setPositionDegreesTuning() {
-    MotionMagicDutyCycle mmv = new MotionMagicDutyCycle(0);
+    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
     this.targetDegrees = hoodSetpoint.get();
   }
