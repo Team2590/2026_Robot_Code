@@ -214,6 +214,10 @@ public class RobotState extends SubsystemBase {
             public void resetRotationCount(){}
             public void resetPositionDegreesAbsolute(double positionDegrees){}
             public void setPositionDegreesTuning(){}
+            @Override
+            public void setVoltage(double voltage) {
+                // TODO Auto-generated method stub
+            }
         });
         hood = new Hood(new HoodIO() {
             public void updateInputs(HoodIOInputs inputs){}
@@ -278,6 +282,10 @@ public class RobotState extends SubsystemBase {
             public void resetRotationCount(){}
             public void resetPositionDegreesAbsolute(double positionDegrees){}
             public void setPositionDegreesTuning(){}
+            @Override
+            public void setVoltage(double voltage) {
+                // TODO Auto-generated method stub
+            }
         });
         hood = new Hood(new HoodIO() {
             public void updateInputs(HoodIOInputs inputs){}
@@ -296,8 +304,8 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, 0, 1));
-        // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 620.071));
+        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
@@ -311,11 +319,11 @@ public class RobotState extends SubsystemBase {
         // spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
                 spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
-        // hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
-        hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
+        hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
+        // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
-        // flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1.5, true));
-        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1.5, true));
+        // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         // fuelDetection = new FuelDetection(
         //     new FuelDetectionIOPhotonVisionSim(

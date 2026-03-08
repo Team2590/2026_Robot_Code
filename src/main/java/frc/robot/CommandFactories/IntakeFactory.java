@@ -35,6 +35,7 @@ public class IntakeFactory {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntake1Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()),
+      Commands.runOnce(() -> RobotState.getIntake().getIO1().setVoltage(0)),
       RobotState.getIntakeArm().deployIntake0Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
 }
@@ -44,6 +45,7 @@ public static Command deployIntake1AndStow0() {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntake0Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
+      Commands.runOnce(() -> RobotState.getIntake().getIO0().setVoltage(0)),
       RobotState.getIntakeArm().deployIntake1Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
 }

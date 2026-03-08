@@ -68,4 +68,10 @@ public class TurretIOSim implements TurretIO {
   public void setPositionDegreesTuning() {
       
   }
+
+  @Override
+  public void setVoltage(double voltage) {
+      // TODO Auto-generated method stub
+      
+  }
 }
