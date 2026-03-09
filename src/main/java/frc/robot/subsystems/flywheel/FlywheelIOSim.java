@@ -57,4 +57,10 @@ public class FlywheelIOSim implements FlywheelIO {
   public void stop() {
     sim.setInputVoltage(0);
   }
+
+  @Override
+  public void setCurrent(double amps) {
+    closedLoop = false;
+    appliedVoltage = MathUtil.clamp(amps * 0.0328, 0, 12);
+  }
 }

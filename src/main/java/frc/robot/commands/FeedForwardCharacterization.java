@@ -13,11 +13,11 @@ import java.util.function.Supplier;
 
 public class FeedForwardCharacterization extends Command {
     private static final double START_DELAY_SECS = 0.5;
-    private static final double RAMP_VOLTS_PER_SEC = 0.1;
+    private static final double RAMP_RATE_PER_SEC = 0.5;
     private static final double MAX_VELOCITY_RPS = 137.5;
 
     private FeedForwardCharacterizationData data;
-    private final Consumer<Double> voltageConsumer;
+    private final Consumer<Double> outputConsumer;
     private final Supplier<Double> velocitySupplier;
     private final Timer timer = new Timer();
 
@@ -27,9 +27,9 @@ public class FeedForwardCharacterization extends Command {
     private boolean characterized = false;
 
     public FeedForwardCharacterization(
-            Subsystem subsystem, Consumer<Double> voltageConsumer, Supplier<Double> velocitySupplier) {
+            Subsystem subsystem, Consumer<Double> outputConsumer, Supplier<Double> velocitySupplier) {
         addRequirements(subsystem);
-        this.voltageConsumer = voltageConsumer;
+        this.outputConsumer = outputConsumer;
         this.velocitySupplier = velocitySupplier;
     }
 
@@ -44,17 +44,17 @@ public class FeedForwardCharacterization extends Command {
     @Override
     public void execute() {
         if (timer.get() < START_DELAY_SECS) {
-            voltageConsumer.accept(0.0);
+            outputConsumer.accept(0.0);
         } else {
-            double voltage = (timer.get() - START_DELAY_SECS) * RAMP_VOLTS_PER_SEC;
-            voltageConsumer.accept(voltage);
-            data.add(velocitySupplier.get(), voltage);
+            double output = (timer.get() - START_DELAY_SECS) * RAMP_RATE_PER_SEC;
+            outputConsumer.accept(output);
+            data.add(velocitySupplier.get(), output);
         }
     }
 
     @Override
     public void end(boolean interrupted) {
-        voltageConsumer.accept(0.0);
+        outputConsumer.accept(0.0);
         timer.stop();
 
         if (data.hasData()) {
@@ -64,19 +64,13 @@ public class FeedForwardCharacterization extends Command {
             kA = data.getKA();
             characterized = true;
 
-            double motorResistance = 0.0328;
-            double kS_amps = kS / motorResistance;
-            double kV_amps = kV / motorResistance;
-            double kA_amps = kA / motorResistance;
-
             System.out.println("Flywheel FF Characterization Result");
-            System.out.println(String.format("  [Voltage] kS=%.5f  kV=%.5f  kA=%.5f", kS, kV, kA));
-            System.out.println(String.format("  [Current] kS=%.5f  kV=%.5f  kA=%.5f", kS_amps, kV_amps, kA_amps));
+            System.out.println(String.format("  kS=%.5f  kV=%.5f  kA=%.5f", kS, kV, kA));
             System.out.println(String.format("  R2=%.5f  Points=%d", data.getR2(), data.getCount()));
 
-            Logger.recordOutput("Flywheel/FF_kS", kS_amps);
-            Logger.recordOutput("Flywheel/FF_kV", kV_amps);
-            Logger.recordOutput("Flywheel/FF_kA", kA_amps);
+            Logger.recordOutput("Flywheel/FF_kS", kS);
+            Logger.recordOutput("Flywheel/FF_kV", kV);
+            Logger.recordOutput("Flywheel/FF_kA", kA);
             Logger.recordOutput("Flywheel/FF_R2", data.getR2());
         }
     }
@@ -84,12 +78,6 @@ public class FeedForwardCharacterization extends Command {
     @Override
     public boolean isFinished() {
         return velocitySupplier.get() >= MAX_VELOCITY_RPS;
-    }
-
-    public double calculate(double velocityRadPerSec) {
-        if (!characterized)
-            return 0.0;
-        return kS * Math.signum(velocityRadPerSec) + kV * velocityRadPerSec;
     }
 
     public boolean isCharacterized() {
@@ -110,17 +98,17 @@ public class FeedForwardCharacterization extends Command {
 
     public static class FeedForwardCharacterizationData {
         private final List<Double> velocityData = new LinkedList<>();
-        private final List<Double> voltageData = new LinkedList<>();
+        private final List<Double> outputData = new LinkedList<>();
         private final List<Double> timestampData = new LinkedList<>();
         private double kS = 0.0;
         private double kV = 0.0;
         private double kA = 0.0;
         private double r2 = 0.0;
 
-        public void add(double velocity, double voltage) {
+        public void add(double velocity, double output) {
             if (Math.abs(velocity) > 1E-4) {
                 velocityData.add(Math.abs(velocity));
-                voltageData.add(Math.abs(voltage));
+                outputData.add(Math.abs(output));
                 timestampData.add(Timer.getFPGATimestamp());
             }
         }
@@ -137,10 +125,9 @@ public class FeedForwardCharacterization extends Command {
             if (!hasData())
                 return;
 
-            // kS and kV from linear regression: voltage = kS + kV * velocity
             PolynomialRegression regression = new PolynomialRegression(
                     velocityData.stream().mapToDouble(Double::doubleValue).toArray(),
-                    voltageData.stream().mapToDouble(Double::doubleValue).toArray(),
+                    outputData.stream().mapToDouble(Double::doubleValue).toArray(),
                     1);
 
             kS = regression.beta(0);
@@ -157,10 +144,9 @@ public class FeedForwardCharacterization extends Command {
                 if (Math.abs(accel) < 1E-2)
                     continue;
 
-                double residualVoltage = voltageData.get(i) - kS - kV * velocityData.get(i);
-                double kAPoint = residualVoltage / accel;
+                double residual = outputData.get(i) - kS - kV * velocityData.get(i);
+                double kAPoint = residual / accel;
 
-                // Filter out obviously bad estimates
                 if (kAPoint > 0 && kAPoint < 10) {
                     kAEstimates.add(kAPoint);
                 }
