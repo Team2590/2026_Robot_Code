@@ -1,5 +1,6 @@
 package frc.robot.commands;
 
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
 import frc.robot.RobotState.ShootTarget;
@@ -20,6 +21,15 @@ public class Aim extends Command {
         // RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
         // RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
         // RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
+
+        ChassisSpeeds chassisSpeeds = RobotState.getDrive().getChassisSpeeds();
+        double chassisSpeedMps = Math.hypot(
+            chassisSpeeds.vxMetersPerSecond,
+            chassisSpeeds.vyMetersPerSecond);
+        if (chassisSpeedMps > 0.7 * RobotState.getDrive().getMaxLinearSpeedMetersPerSec()) {
+            RobotState.getHood().setPositionDegrees(16);
+            return;
+        }
         
         Zones zone = RobotZone.getZone();
 

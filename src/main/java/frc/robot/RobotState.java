@@ -18,6 +18,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
@@ -401,7 +402,7 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
-        // updateAim();
+        CommandScheduler.getInstance().schedule(new Aim());
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
