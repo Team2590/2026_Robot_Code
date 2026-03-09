@@ -58,4 +58,15 @@ public class HoodIOSim implements HoodIO {
     closedLoop = true;
     this.targetDegrees = degrees;
   }
+
+  @Override
+  public void setPositionDegreesTuning() {
+      
+  }
+
+  @Override
+  public void setVoltage(double volts) {
+      // TODO Auto-generated method stub
+      
+  }
 }

@@ -10,6 +10,7 @@ public interface HoodIO {
     public boolean connected = false;
     public double positionDegrees = PhysicalConstants.HOOD_MIN;
     public double velocityDegreesPerSec = 0.0;
+    public double velocityRotationsPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double targetDegrees = 0.0;
     public double supplyCurrentAmps = 0.0;
@@ -24,4 +25,8 @@ public interface HoodIO {
   public void resetRotationCount();
 
   public void setPositionDegrees(double degrees);
+
+  public void setPositionDegreesTuning();
+
+  public void setVoltage(double volts);
 }

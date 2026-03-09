@@ -67,8 +67,8 @@ public class TurretIOTalonFX implements TurretIO {
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
-    cfg.MotorOutput.PeakForwardDutyCycle = 0.1;
-    cfg.MotorOutput.PeakReverseDutyCycle = -0.1;
+    cfg.MotorOutput.PeakForwardDutyCycle = 0.2;
+    cfg.MotorOutput.PeakReverseDutyCycle = -0.2;
 
     cfg.Voltage.PeakForwardVoltage = 0.5;
     cfg.Voltage.PeakReverseVoltage = -0.5;

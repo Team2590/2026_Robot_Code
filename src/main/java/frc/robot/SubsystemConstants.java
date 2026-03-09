@@ -30,7 +30,7 @@ public final class SubsystemConstants {
 
   public final class IntakeArm0ConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 30;
+    public static final double INTAKE_DOWN_POS = 68;
   }
 
   public final class IntakeArm1ConstantsMilano {
@@ -39,7 +39,7 @@ public final class SubsystemConstants {
   }
 
   public final class Intake0ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 3;
+    public static final double INTAKE_VOLTAGE = -8;
   }
 
   public final class Intake1ConstantsMilano {
@@ -47,15 +47,15 @@ public final class SubsystemConstants {
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 6;
+    public static final double SPINDEXER_VOLTAGE = 3;
   }
 
   public final class FeederConstants {
-    public static final double FEEDER_VOLTAGE = 6;
+    public static final double FEEDER_VOLTAGE = 12;
   }
 
   public final class TurretConstants {
-    public static final double TURRET_CLOCKWISE_LIMIT = 180;
+    public static final double TURRET_CLOCKWISE_LIMIT = 135;
     public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
     public static final double CLOSE_THRESHOLD = 150;
   }
@@ -77,5 +77,5 @@ public final class SubsystemConstants {
     public static final int busUtilMax = 1;
   }
 
-  public static boolean tuningMode = false;
+  public static boolean tuningMode = true;
 }

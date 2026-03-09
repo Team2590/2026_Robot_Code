@@ -7,9 +7,9 @@ import frc.robot.RobotState;
 
 public class IntakeFactory {
     public static Command runIntake0() {
-     return Commands.sequence(
-      deployIntake0AndStow1(),
-      RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+     return Commands.parallel(
+     RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE),
+      deployIntake0AndStow1());
 }
 
 
@@ -41,8 +41,10 @@ public class IntakeFactory {
 
 public static Command deployIntake1AndStow0() {
   return Commands.sequence(
+      RobotState.getIntake().runIntake1Voltage(SubsystemConstants.Intake1ConstantsMilano.INTAKE_VOLTAGE),
       RobotState.getIntakeArm().stowIntake0Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
+      RobotState.getIntake().runIntake1Voltage(0),
       RobotState.getIntakeArm().deployIntake1Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
 }

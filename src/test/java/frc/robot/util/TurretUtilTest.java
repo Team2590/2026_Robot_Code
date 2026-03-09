@@ -164,7 +164,7 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Result always within physical limits [-180, 360]")
+    @DisplayName("Result always within physical limits [-135, 360]")
     void testResultsAlwaysWithinLimits() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);

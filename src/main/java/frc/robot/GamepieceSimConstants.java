@@ -17,7 +17,7 @@ public final class GamepieceSimConstants {
   public static final double INITIAL_SPIN_RATE = 100.0;
   public static final double SPIN_DECAY_COEFFICIENT = 0.01;
 
-  public static final double LAUNCHER_X_OFFSET = 0.35;
+  public static final double LAUNCHER_X_OFFSET = 0.19;
   public static final double LAUNCHER_Y_OFFSET = 0.0;
   public static final double LAUNCHER_Z_OFFSET = 0.8;
 

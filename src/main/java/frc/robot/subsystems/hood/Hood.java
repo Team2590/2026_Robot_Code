@@ -27,9 +27,21 @@ public class Hood extends SubsystemBase {
     io.setPositionDegrees(limitDegrees);
   }
 
+  public void setVoltage(double voltage) {
+    io.setVoltage(voltage);
+  }
+
+  public double getCharacterizationVelocity() {
+    return inputs.velocityRotationsPerSec;
+  }
+
   public boolean atTarget() {
     double targetDegrees = inputs.targetDegrees;
     return Math.abs(inputs.positionDegrees - targetDegrees) <= 0.1;
+  }
+
+  public HoodIO getIO() {
+    return io;
   }
 
   public double getPositionDegrees() {
