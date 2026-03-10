@@ -40,6 +40,7 @@ public class NemesisAutoBuilder {
         autoChooser.setDefaultOption("None", Commands.none());
         autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
         autoChooser.addOption("IntakeArm 0 FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage0, RobotState.getIntakeArm()::getCharacterizationVelocity0));
+        autoChooser.addOption("Turret FF Characterization", new HoodCharacterization(RobotState.getTurret(), RobotState.getTurret()::setVoltage, RobotState.getTurret()::getCharacterizationVelocity));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         Logger.recordOutput("Auto/System/Initialized", true);

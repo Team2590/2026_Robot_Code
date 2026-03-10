@@ -52,14 +52,14 @@ public class RobotContainer {
     // RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
     rightJoystick.button(2).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
-    leftJoystick.button(1).onTrue(IntakeFactory.deployIntake1AndStow0());
+    leftJoystick.button(1).onTrue(IntakeFactory.runIntake1());
     // leftJoystick.button(2).whileTrue(
     // RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
 
     leftJoystick.button(9).whileTrue(
         new FeedForwardCharacterization(
             RobotState.getFlywheel(),
-            (volts) -> RobotState.getFlywheel().getIO().setVoltage(volts),
+            (amps) -> RobotState.getFlywheel().getIO().setCurrent(amps),
             () -> RobotState.getFlywheel().getRPM() * 1.5 / 60.0));
   }
 
