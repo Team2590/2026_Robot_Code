@@ -8,6 +8,10 @@ public final class FieldConstants {
   public static final double FIELD_WIDTH = 8.21;
   public static final Pose2d BLUE_HUB = new Pose2d(Blue.HUB_CENTER_X, Blue.HUB_CENTER_Y, new Rotation2d());
   public static final Pose2d RED_HUB = new Pose2d(Red.HUB_CENTER_X, Red.HUB_CENTER_Y, new Rotation2d());
+  public static final Pose2d BLUE_DEPOT_POSE = new Pose2d(1.042, 6.715, new Rotation2d());
+  public static final Pose2d BLUE_OUTPOST_POSE = new Pose2d(1.053, 1.202, new Rotation2d());
+  public static final Pose2d RED_DEPOT_POSE = new Pose2d(15.426, 1.227, new Rotation2d());
+  public static final Pose2d RED_OUTPOST_POSE = new Pose2d(15.424, 6.537, new Rotation2d());
   public static final double FIELD_COR = 0.1;
 
   public static final class Blue {

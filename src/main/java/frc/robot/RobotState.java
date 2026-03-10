@@ -151,7 +151,7 @@ public class RobotState extends SubsystemBase {
 
   @Setter
   @Getter
-  private static ShootTarget shootTarget;
+  private static ShootTarget shootTarget = ShootTarget.SCORING_HUB;
 
   @Getter
   private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
@@ -420,7 +420,7 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+        shootWhileMoveOutputs = calculateShootOutputs();
         updateComponentPoses();
         // updateAim();
         // RobotZone.logZones();
@@ -434,6 +434,31 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
     }
+
+  private static Pose2d getPassingOutpostPose() {
+    Alliance alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
+    return (alliance == Alliance.Red) ? FieldConstants.RED_OUTPOST_POSE : FieldConstants.BLUE_OUTPOST_POSE;
+  }
+
+  private static Pose2d getPassingDepotPose() {
+    Alliance alliance = DriverStation.getAlliance().orElse(Alliance.Blue);
+    return (alliance == Alliance.Red) ? FieldConstants.RED_DEPOT_POSE : FieldConstants.BLUE_DEPOT_POSE;
+  }
+
+  private static ShootWhileMoveOutputs calculateShootOutputs() {
+    ShootTarget target = (shootTarget == null) ? ShootTarget.SCORING_HUB : shootTarget;
+    switch (target) {
+      case PASSING_OUTPOST:
+        return ShootWhileMove.shootAtPose(getPassingOutpostPose());
+      case PASSING_DEPOT:
+        return ShootWhileMove.shootAtPose(getPassingDepotPose());
+      case NONE:
+        return new ShootWhileMoveOutputs();
+      case SCORING_HUB:
+      default:
+        return ShootWhileMove.updateOutputs();
+    }
+  }
 
   public void updateComponentPoses() {
     // componentPoses[0] = turret, componentPoses[1] = hood
