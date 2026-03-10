@@ -18,7 +18,6 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
@@ -88,6 +87,15 @@ import lombok.Getter;
 import lombok.Setter;
 
 public class RobotState extends SubsystemBase {
+  private static RobotState instance;
+
+  public static synchronized RobotState getInstance() {
+    if (instance == null) {
+      instance = new RobotState();
+    }
+    return instance;
+  }
+
   public enum ShootTarget {
     SCORING_HUB,
     PASSING_OUTPOST,
@@ -151,7 +159,8 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
-  public RobotState() {
+  private RobotState() {
+    instance = this;
     constantsWrapper = new TunerConstantsWrapper();
     switch (SubsystemConstants.currentMode) {
       case MARVIN:
@@ -393,7 +402,7 @@ public class RobotState extends SubsystemBase {
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
     hood.setDefaultCommand(new HoodDefaultCommand());
-    // this.setDefaultCommand(new Aim());
+    this.setDefaultCommand(new Aim());
   }
 
     @Override
@@ -402,7 +411,6 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
-        CommandScheduler.getInstance().schedule(new Aim());
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
         Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());

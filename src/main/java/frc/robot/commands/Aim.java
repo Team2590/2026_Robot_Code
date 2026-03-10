@@ -11,7 +11,8 @@ import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 public class Aim extends Command {
 
     public Aim() {
-        addRequirements(RobotState.getTurret(), RobotState.getHood(), RobotState.getFlywheel());
+        RobotState robotState = RobotState.getInstance();
+        addRequirements(robotState, RobotState.getTurret(), RobotState.getHood(), RobotState.getFlywheel());
     }
 
     @Override

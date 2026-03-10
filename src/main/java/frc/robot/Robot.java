@@ -52,7 +52,7 @@ public class Robot extends LoggedRobot {
     Logger.recordMetadata("ProjectName", "2026_Robot_Code"); // Set a metadata value
     
     Logger.start();
-    robotState = new RobotState();
+    robotState = RobotState.getInstance();
     m_robotContainer = new RobotContainer();
   }
 
