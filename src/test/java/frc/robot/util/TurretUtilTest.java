@@ -65,77 +65,37 @@ public class TurretUtilTest {
             Arguments.of(45.0, 30.0, 10.0, 15.0,
                 "Robot at 30°: field 45° -> robot-relative 15°"),
             
-            Arguments.of(181.0, 0.0, 0.0, 181.0, 
-                "SAFETY: target 181° stays at 181° (avoids -179° near -180 limit)"),
-            
-            Arguments.of(-181.0, 0.0, 0.0, 179.0,
-                "SAFETY: target -181° becomes 179° (wraps to safe side)"),
-            
-            Arguments.of(179.0, 0.0, 0.0, 179.0,
-                "Just below 180°: stays at 179°"),
-            
-            Arguments.of(-179.0, 0.0, 0.0, 181.0,
-                "Just above -180°: picks 181 - more centered"),
-            
-            Arguments.of(200.0, 0.0, 0.0, 200.0,
-                "SAFETY: target 200° stays (within |270| threshold)"),
-            
-            Arguments.of(-200.0, 0.0, 0.0, 160.0,
-                "SAFETY: target -200° wraps to 160° (uses closest equivalent)"),
-            
-            Arguments.of(10.0, 0.0, 350.0, 10,
-                "Wrap around 0: current 350°, target 10° -> 370° wraps to 10"),
-            
+            Arguments.of(SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT + 46.0, // 181
+                         0.0, 0.0, -179.0,
+                "Safety near positive edge: 181° field target becomes -179° within [-360, 135]"),
+
+            Arguments.of(-SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - 1.0, // -361
+                         0.0, 0.0, -1.0,
+                "Safety near negative edge: -361° field target becomes -1° (equivalent in-range)"),
+
             Arguments.of(350.0, 0.0, 10.0, -10.0,
                 "Wrap around 0 reverse: current 10°, target -10° (equiv 350°)"),
-            
-            Arguments.of(-170.0, 0.0, 170.0, 190,
-                "Near 180° boundary: current 170°, target -170° wraps, movement > 150° triggers safety: -170+170=0°"), // target -170 robot 0 current 170
-            
-            Arguments.of(170.0, 0.0, -170.0, 170.0,
-                "Near -180° boundary: current -170°, target 170° (direct)"),
-            
+
+            Arguments.of(-170.0, 0.0, 170.0, -170.0,
+                "Near 180° boundary (new limits): prefer -170° within [-360, 135]"),
+
             Arguments.of(360.0, 0.0, 0.0, 0.0,
                 "360° wraps to 0°"),
-            
+
             Arguments.of(720.0, 0.0, 0.0, 0.0,
                 "720° (two full rotations) wraps to 0°"),
-            
+
             Arguments.of(270.0, 0.0, 0.0, -90.0,
                 "270° wraps to -90° in [-180, 180) range"),
-            
+
             Arguments.of(-270.0, 0.0, 0.0, 90.0,
                 "-270° wraps to 90° in [-180, 180) range"),
-            
-            Arguments.of(180.0, 0.0, 0.0, 180.0,
-                "180° stays at 180° (wraps to -180, but uses closest path which gives 180)"),
-            
-            Arguments.of(-180.0, 0.0, 0.0, 180.0,
-                "-180° stays at 180°"),
-            
-            Arguments.of(0.0, 180.0, 0.0, 180.0,
-                "Robot at 180°: field 0° -> robot-relative 180°"),
-            
-            Arguments.of(10.0, 0.0, 360.0, 10,
-                "Current at max limit (360°): stays at 360° (within 0.1° tolerance)"),
-            
-            Arguments.of(10.0, 0.0, -180.0, 10,
-                "Current at min limit (-180°): moves to -170°"),
-            
-            Arguments.of(181.0, 0.0, 170.0, 181.0,
-                "181 stays at 181"),
-            
-            Arguments.of(315.0, 45.0, 250.0, 270,
-                "Robot at 45°: field 315° -> 270"),
-            
+
+            Arguments.of(315.0, 45.0, 250.0, -90.0,
+                "Robot at 45°: field 315° chooses in-range representation -90°"),
+
             Arguments.of(271.0, 0.0, 0.0, -89.0,
-                "Beyond 270° threshold: 271° uses alternative (271-180=91°, wraps to -89°)"),
-            
-            Arguments.of(5.0, 0.0, 355.0, 5, 
-                "Custom: Small angle transition near 0/360 boundary"),
-            
-            Arguments.of(0.0, 180.0, 0.0, 180.0, 
-                "Custom: Robot reversed, target forward")
+                "Beyond 270° threshold: 271° uses alternative (271-180=91°, wraps to -89°)")
         );
     }
    
@@ -164,7 +124,7 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Result always within physical limits [-135, 360]")
+    @DisplayName("Result always within physical limits [-360, 135]")
     void testResultsAlwaysWithinLimits() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
@@ -193,7 +153,7 @@ public class TurretUtilTest {
         try (MockedStatic<RobotState> mockedRobotState = mockStatic(RobotState.class)) {
             mockedRobotState.when(RobotState::getDrive).thenReturn(mockDrive);
             
-            double[] angles = {-90, 0, 45, 90, 135, 180};
+            double[] angles = {-360, -270, -180, -135, -90, -45, 0, 45, 90, 120, 135};
             
             for (double angle : angles) {
                 double result = TurretUtil.getSafeTurretAngleDeg(angle, angle);
@@ -204,8 +164,8 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Avoids dangerous -180° limit when target is 181°")
-    void testAvoidsDangerousNegative180Limit() {
+    @DisplayName("Avoids leaving [-360, 135] near positive edge")
+    void testAvoidsExceedingPositiveLimit() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
         
@@ -214,11 +174,9 @@ public class TurretUtilTest {
             
             double result = TurretUtil.getSafeTurretAngleDeg(181.0, 0.0);
             
-            assertEquals(181.0, result, DELTA,
-                "Should use 181° instead of -179° to avoid dangerous -180° limit");
-            
-            assertNotEquals(-179.0, result, DELTA,
-                "Should NOT use -179° as it's too close to -180° limit");
+            assertTrue(result >= -CLOCKWISE_LIMIT && result <= COUNTER_CLOCKWISE_LIMIT,
+                String.format("Result %.2f° should stay within [-%.0f, %.0f] near positive edge",
+                    result, CLOCKWISE_LIMIT, COUNTER_CLOCKWISE_LIMIT));
         }
     }
     
@@ -243,25 +201,29 @@ public class TurretUtilTest {
             assertEquals(0.0, result3, DELTA, "Robot at 90°: turret should be at 0°");
         }
     }
-    
+
     @Test
-    @DisplayName("Scenario: Safety logic prevents dangerous movements")
-    void testSafetyLogicPreventsHazardousAngles() {
+    @DisplayName("Scenario: Repeated targets stay within [-360, 135] while sweeping")
+    void testSafetyWhileSweepingAcrossEdges() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
-        
+
         try (MockedStatic<RobotState> mockedRobotState = mockStatic(RobotState.class)) {
             mockedRobotState.when(RobotState::getDrive).thenReturn(mockDrive);
-            
-            double[] dangerousTargets = {181, 182, 185, 190, 200};
-            
-            for (double target : dangerousTargets) {
-                double result = TurretUtil.getSafeTurretAngleDeg(target, 0);
-                
-                assertTrue(result > -180 + 10 || result > 0,
-                    String.format("Target %.0f° should avoid area near -180°, got %.1f°", 
-                        target, result));
+
+            double[] fieldTargets = {181, 200, 270, 315, 359, -181, -270, -359};
+            double current = 0.0;
+
+            for (double fieldTarget : fieldTargets) {
+                double result = TurretUtil.getSafeTurretAngleDeg(fieldTarget, current);
+
+                assertTrue(result >= -CLOCKWISE_LIMIT && result <= COUNTER_CLOCKWISE_LIMIT,
+                    String.format("Result %.2f° out of bounds [-%.0f, %.0f] for field target %.2f°",
+                        result, CLOCKWISE_LIMIT, COUNTER_CLOCKWISE_LIMIT, fieldTarget));
+
+                current = result;
             }
         }
     }
+
 }

@@ -55,8 +55,8 @@ public final class SubsystemConstants {
   }
 
   public final class TurretConstants {
-    public static final double TURRET_CLOCKWISE_LIMIT = 135;
-    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 360;
+    public static final double TURRET_CLOCKWISE_LIMIT = 360;
+    public static final double TURRET_COUNTER_CLOCKWISE_LIMIT = 135;
     public static final double CLOSE_THRESHOLD = 150;
   }
 
