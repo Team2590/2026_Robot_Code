@@ -295,7 +295,8 @@ public class ShootWhileMove {
 
     Rotation2d crossTrackOffsetAngle = new Rotation2d(Math.asin(
         Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
-    outputs.turretPositionDegrees = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    double rawTurretDeg = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
@@ -423,7 +424,7 @@ public class ShootWhileMove {
         outputs.flywheelRPM = requiredMotorRPM;
 
         double turretRad = Math.atan2(shooterVy, shooterVx);
-        outputs.turretPositionDegrees = Math.toDegrees(turretRad);
+        outputs.turretPositionDegrees = ((Math.toDegrees(turretRad) % 360) + 360) % 360;
         outputs.hoodPositionDegrees = angleFromVert;
         outputs.shotTime = tof;
         outputs.distToHub = horizDist;

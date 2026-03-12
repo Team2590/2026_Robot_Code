@@ -16,12 +16,6 @@ public class Aim extends Command {
 
     @Override
     public void execute() {
-        // Fix this when we get shooting while moving
-        // ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
-        // RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
-        // RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
-        // RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
-        
         Zones zone = RobotZone.getZone();
 
         if (zone == Zones.ALLIANCE) {
@@ -33,5 +27,10 @@ public class Aim extends Command {
         } else {
           RobotState.setShootTarget(ShootTarget.NONE);
         }
+        // Fix this when we get shooting while moving
+        ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
+        RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
+        RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
+        RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
     }
 }
