@@ -38,7 +38,7 @@ public class IntakeIOTalonFX implements IntakeIO {
     cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
-    cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    cfg.CurrentLimits.SupplyCurrentLimitEnable = false;
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;

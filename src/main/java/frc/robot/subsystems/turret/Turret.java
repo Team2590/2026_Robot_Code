@@ -5,6 +5,7 @@ import org.littletonrobotics.junction.Logger;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.subsystems.turret.TurretIO.TurretIOInputs;
 import frc.robot.util.TurretUtil;
 
 public class Turret extends SubsystemBase {
@@ -35,6 +36,14 @@ public class Turret extends SubsystemBase {
 
   public boolean atTarget(){
     return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 0.2;
+  }
+
+  public void setVoltage(double voltage) {
+    turretIO.setVoltage(voltage);
+  }
+
+  public double getCharacterizationVelocity() {
+    return inputs.velocityRotationsPerSec;
   }
 
   public TurretIO getIO() {

@@ -11,6 +11,7 @@ import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.Aim;
+import frc.robot.commands.HoodCharacterization;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -37,6 +38,9 @@ public class NemesisAutoBuilder {
 
         autoChooser = new SendableChooser<>();
         autoChooser.setDefaultOption("None", Commands.none());
+        autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
+        autoChooser.addOption("IntakeArm 0 FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage0, RobotState.getIntakeArm()::getCharacterizationVelocity0));
+        autoChooser.addOption("Turret FF Characterization", new HoodCharacterization(RobotState.getTurret(), RobotState.getTurret()::setVoltage, RobotState.getTurret()::getCharacterizationVelocity));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         Logger.recordOutput("Auto/System/Initialized", true);
@@ -264,27 +268,27 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartABump/SamplesSize", samples.size());
-            if (samples.size() >= 9) {
+            if (samples.size() >= 10) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command aimAndShootAndDropIntake = new ParallelCommandGroup(new Aim(), IntakeFactory.runIntake0());
-                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShootAndDropIntake)
+                createTimedActionAtWaypoint(2, waypointTimes, samples, aimAndShootAndDropIntake)
                     .ifPresent(timedActions::add);
 
                 Command raiseIntakeAndShoot = new ParallelCommandGroup(new Aim(), IntakeFactory.setIntake0HomePos());
-                createTimedActionAtWaypoint(2, waypointTimes, samples, raiseIntakeAndShoot)
+                createTimedActionAtWaypoint(3, waypointTimes, samples, raiseIntakeAndShoot)
                     .ifPresent(timedActions::add);
 
                 Command dropAndRunIntake = IntakeFactory.runIntake0();
-                createTimedActionAtWaypoint(5, waypointTimes, samples, dropAndRunIntake)
+                createTimedActionAtWaypoint(6, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
 
                 Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                createTimedActionAtWaypoint(6, waypointTimes, samples, raiseIntake)
+                createTimedActionAtWaypoint(7, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
                 Command aimAndShoot = new Aim();
-                createTimedActionAtWaypoint(8, waypointTimes, samples, aimAndShoot)
+                createTimedActionAtWaypoint(9, waypointTimes, samples, aimAndShoot)
                     .ifPresent(timedActions::add);
 
                 choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);

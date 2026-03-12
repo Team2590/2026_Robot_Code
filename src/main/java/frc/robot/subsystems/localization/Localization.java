@@ -2,6 +2,7 @@ package frc.robot.subsystems.localization;
 
 import static frc.robot.subsystems.localization.LocalizationConstants.*;
 
+import edu.wpi.first.apriltag.AprilTag;
 import edu.wpi.first.math.Matrix;
 import edu.wpi.first.math.VecBuilder;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -13,10 +14,10 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotState;
-import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
+import frc.robot.subsystems.localization.LocalizationIO.PoseObservationType;
 
-import java.util.LinkedList;
+import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
@@ -25,6 +26,23 @@ public class Localization extends SubsystemBase {
   private final LocalizationIOQuestNav questNavIO;
   private final LocalizationIO[] io;
   private final LocalizationIOInputsAutoLogged[] inputs;
+  private final Pose3d[] tagPoseById;
+
+  private boolean lastUpdateQuest = false;
+
+  private final List<Pose3d> allRobotPoses = new ArrayList<>();
+  private Pose3d[] allRobotPosesBuffer = new Pose3d[0];
+
+  @SuppressWarnings("unchecked")
+  private final List<Pose3d>[] tagPosesByCamera;
+  @SuppressWarnings("unchecked")
+  private final List<Pose3d>[] robotPosesByCamera;
+  @SuppressWarnings("unchecked")
+  private final List<Pose3d>[] robotPosesAcceptedByCamera;
+  @SuppressWarnings("unchecked")
+  private final List<Pose3d>[] robotPosesRejectedByCamera;
+
+  private final Pose3d[][] robotPosesBuffers;
 
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
@@ -49,6 +67,31 @@ public class Localization extends SubsystemBase {
     for (int i = 0; i < inputs.length; i++) {
       inputs[i] = new LocalizationIOInputsAutoLogged();
     }
+
+    int maxTagId = 0;
+    for (AprilTag tag : aprilTagLayout.getTags()) {
+      if (tag.ID > maxTagId) {
+        maxTagId = tag.ID;
+      }
+    }
+    this.tagPoseById = new Pose3d[maxTagId + 1];
+    for (AprilTag tag : aprilTagLayout.getTags()) {
+      if (tag.ID >= 0 && tag.ID < tagPoseById.length) {
+        tagPoseById[tag.ID] = tag.pose;
+      }
+    }
+
+    this.tagPosesByCamera = new ArrayList[inputs.length];
+    this.robotPosesByCamera = new ArrayList[inputs.length];
+    this.robotPosesAcceptedByCamera = new ArrayList[inputs.length];
+    this.robotPosesRejectedByCamera = new ArrayList[inputs.length];
+    this.robotPosesBuffers = new Pose3d[inputs.length][0];
+    for (int i = 0; i < inputs.length; i++) {
+      tagPosesByCamera[i] = new ArrayList<>();
+      robotPosesByCamera[i] = new ArrayList<>();
+      robotPosesAcceptedByCamera[i] = new ArrayList<>();
+      robotPosesRejectedByCamera[i] = new ArrayList<>();
+    }
   }
 
   public void resetQuestPose() {
@@ -71,33 +114,31 @@ public class Localization extends SubsystemBase {
   public void periodic() {
     boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
     // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
-    if (updateQuest) {
+    if (updateQuest != lastUpdateQuest) {
+      lastUpdateQuest = updateQuest;
       // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
-      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
-      LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
-      if (questNavIO != null) {
-        Pose2d robotPose2d = RobotState.getDrive().getPose();
-        Pose3d robotPose3d = new Pose3d(
-          robotPose2d.getX(), robotPose2d.getY(), 0,
-          new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
-        );
-        Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-        questNavIO.resetPose(questPose3d);
+      if (updateQuest) {
+        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+        LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
+      } else {
+        // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
+        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+        LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
       }
-    } else {
-      // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
-      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
-      LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
+    }
+    if (updateQuest && questNavIO != null) {
+      Pose2d robotPose2d = RobotState.getDrive().getPose();
+      Pose3d robotPose3d = new Pose3d(
+        robotPose2d.getX(), robotPose2d.getY(), 0,
+        new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
+      );
+      Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+      questNavIO.resetPose(questPose3d);
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
 
     // Initialize logging values
-    List<Pose3d> allTagPoses = new LinkedList<>();
-    List<Pose3d> allRobotPoses = new LinkedList<>();
-    List<Pose3d> allRobotPosesAccepted = new LinkedList<>();
-    List<Pose3d> allRobotPosesRejected = new LinkedList<>();
-
-    double minStdDevFactor = Double.MAX_VALUE;
+    allRobotPoses.clear();
 
     // Loop over cameras
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
@@ -105,16 +146,22 @@ public class Localization extends SubsystemBase {
       Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
       // Initialize logging values
-      List<Pose3d> tagPoses = new LinkedList<>();
-      List<Pose3d> robotPoses = new LinkedList<>();
-      List<Pose3d> robotPosesAccepted = new LinkedList<>();
-      List<Pose3d> robotPosesRejected = new LinkedList<>();
+      List<Pose3d> tagPoses = tagPosesByCamera[cameraIndex];
+      List<Pose3d> robotPoses = robotPosesByCamera[cameraIndex];
+      List<Pose3d> robotPosesAccepted = robotPosesAcceptedByCamera[cameraIndex];
+      List<Pose3d> robotPosesRejected = robotPosesRejectedByCamera[cameraIndex];
+      tagPoses.clear();
+      robotPoses.clear();
+      robotPosesAccepted.clear();
+      robotPosesRejected.clear();
 
       // Add tag poses
       for (int tagId : inputs[cameraIndex].tagIds) {
-        var tagPose = aprilTagLayout.getTagPose(tagId);
-        if (tagPose.isPresent()) {
-          tagPoses.add(tagPose.get());
+        if (tagId >= 0 && tagId < tagPoseById.length) {
+          Pose3d tagPose = tagPoseById[tagId];
+          if (tagPose != null) {
+            tagPoses.add(tagPose);
+          }
         }
       }
       Logger.recordOutput(
@@ -150,9 +197,6 @@ public class Localization extends SubsystemBase {
         // deviations and
         // send as corrections
         double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
-        if (observation.type() != PoseObservationType.QUESTNAV && stdDevFactor < minStdDevFactor) {
-          minStdDevFactor = stdDevFactor;
-        }
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
         if (observation.type() == PoseObservationType.MEGATAG_2) {
@@ -178,17 +222,38 @@ public class Localization extends SubsystemBase {
       // Log camera data
       Logger.recordOutput(
           "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
-          robotPoses.toArray(new Pose3d[robotPoses.size()]));
+          copyToArray(robotPoses, cameraIndex));
 
-      allTagPoses.addAll(tagPoses);
       allRobotPoses.addAll(robotPoses);
-      allRobotPosesAccepted.addAll(robotPosesAccepted);
-      allRobotPosesRejected.addAll(robotPosesRejected);
     }
 
     // Log summary data
     Logger.recordOutput(
-        "Localization/Summary/RobotPoses", allRobotPoses.toArray(new Pose3d[allRobotPoses.size()]));
+        "Localization/Summary/RobotPoses", copyAllRobotPoses());
+  }
+
+  private Pose3d[] copyToArray(List<Pose3d> list, int cameraIndex) {
+    Pose3d[] buffer = robotPosesBuffers[cameraIndex];
+    int size = list.size();
+    if (buffer.length != size) {
+      buffer = new Pose3d[size];
+      robotPosesBuffers[cameraIndex] = buffer;
+    }
+    for (int i = 0; i < size; i++) {
+      buffer[i] = list.get(i);
+    }
+    return buffer;
+  }
+
+  private Pose3d[] copyAllRobotPoses() {
+    int size = allRobotPoses.size();
+    if (allRobotPosesBuffer.length != size) {
+      allRobotPosesBuffer = new Pose3d[size];
+    }
+    for (int i = 0; i < size; i++) {
+      allRobotPosesBuffer[i] = allRobotPoses.get(i);
+    }
+    return allRobotPosesBuffer;
   }
 
   public static interface VisionConsumer {

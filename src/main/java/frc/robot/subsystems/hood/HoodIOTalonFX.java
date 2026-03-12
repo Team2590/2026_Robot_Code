@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.PhysicalConstants;
 
 public class HoodIOTalonFX implements HoodIO {
   private final TalonFX talon;
@@ -29,20 +30,21 @@ public class HoodIOTalonFX implements HoodIO {
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
   private LoggedTunableNumber kS =
-      new LoggedTunableNumber("Hood/kS", 0);
+      new LoggedTunableNumber("Hood/kS", 0.228);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Hood/kV", 0);
+      new LoggedTunableNumber("Hood/kV", 0.091);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Hood/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 10);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 3);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Hood/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0.1);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Hood/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 150);
-  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 1500);
+      new LoggedTunableNumber("Hood/cruiseVelocity", 100);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 200);
+  private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 3000);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
   private double targetDegrees = 0.0;
+  private LoggedTunableNumber hoodSetpoint = new LoggedTunableNumber("Hood/setpoint", 0);
 
   public HoodIOTalonFX(
       int canId,
@@ -61,7 +63,6 @@ public class HoodIOTalonFX implements HoodIO {
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
-    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
@@ -78,7 +79,7 @@ public class HoodIOTalonFX implements HoodIO {
     motionMagicConfigs.MotionMagicJerk = jerk.get();
     talon.getConfigurator().apply(cfg);
 
-    talon.setPosition(Units.degreesToRotations(15.0 * reduction));
+    talon.setPosition(Units.degreesToRotations(PhysicalConstants.HOOD_MIN * reduction));
 
     position = talon.getPosition();
     velocity = talon.getVelocity();
@@ -108,6 +109,57 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
+    inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
+
+    updateTunableNumbers();
+  }
+
+  public void updateTunableNumbers() {
+    boolean configChanged = false;
+
+    if (kS.hasChanged(0)) {
+      slot0Configs.kS = kS.get();
+      configChanged = true;
+    }
+
+    if (kV.hasChanged(0)) {
+      slot0Configs.kV = kV.get();
+      configChanged = true;
+    }
+
+    if (kP.hasChanged(0)) {
+      slot0Configs.kP = kP.get();
+      configChanged = true;
+    }
+
+    if (kI.hasChanged(0)) {
+      slot0Configs.kI = kI.get();
+      configChanged = true;
+    }
+
+    if (kD.hasChanged(0)) {
+      slot0Configs.kD = kD.get();
+      configChanged = true;
+    }
+
+    if (cruiseVelocity.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+      configChanged = true;
+    }
+
+    if (acceleration.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+      configChanged = true;
+    }
+
+    if (jerk.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicJerk = jerk.get();
+      configChanged = true;
+    }
+
+    if (configChanged) {
+      talon.getConfigurator().apply(cfg);
+    }
   }
 
   @Override
@@ -125,5 +177,16 @@ public class HoodIOTalonFX implements HoodIO {
     MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
     this.targetDegrees = degrees;
+  }
+
+  @Override
+  public void setPositionDegreesTuning() {
+    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
+    this.targetDegrees = hoodSetpoint.get();
+  }
+
+  public void setVoltage(double volts) {
+    talon.setVoltage(volts);
   }
 }

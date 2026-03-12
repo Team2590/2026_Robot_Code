@@ -13,7 +13,7 @@ public class FlywheelIOSim implements FlywheelIO {
   private boolean closedLoop = false;
   private PIDController pid = new PIDController(1.0, 0.0, 0.0);
   private double targetRadsPerSec = 0.0;
-  private double targetRPM = 0; 
+  private double targetRPM = 0;
 
   public FlywheelIOSim(double reduction, double inertia) {
     DCMotor motorModel = DCMotor.getKrakenX60(1);
@@ -29,33 +29,38 @@ public class FlywheelIOSim implements FlywheelIO {
     inputs.targetRPM = this.targetRPM;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
-      double pidVolts = pid.calculate(sim.getAngularVelocityRadPerSec(),targetRadsPerSec);
-      double ffvolts = (targetRadsPerSec/ Units.rotationsPerMinuteToRadiansPerSecond(6000)) * 12.0;
-      appliedVoltage = MathUtil.clamp(pidVolts+ffvolts, 0, 12);
-      }
+      double pidVolts = pid.calculate(sim.getAngularVelocityRadPerSec(), targetRadsPerSec);
+      double ffvolts = (targetRadsPerSec / Units.rotationsPerMinuteToRadiansPerSecond(6000)) * 12.0;
+      appliedVoltage = MathUtil.clamp(pidVolts + ffvolts, 0, 12);
+    }
     sim.setInputVoltage(appliedVoltage);
     inputs.appliedVoltage = appliedVoltage;
   }
 
-  public void setRPM(double rpm){
+  public void setRPM(double rpm) {
     closedLoop = true;
-    targetRadsPerSec=(Units.rotationsPerMinuteToRadiansPerSecond(rpm));
-    this.targetRPM = rpm; 
+    targetRadsPerSec = (Units.rotationsPerMinuteToRadiansPerSecond(rpm));
+    this.targetRPM = rpm;
   }
 
-  public void setVoltage(double volts){
-    closedLoop=false;
-    appliedVoltage=MathUtil.clamp(volts, 0, 12);
+  public void setVoltage(double volts) {
+    closedLoop = false;
+    appliedVoltage = MathUtil.clamp(volts, 0, 12);
   }
-
 
   @Override
   public void setRPMTuning() {
-      // TODO Auto-generated method stub
-      
+    // TODO Auto-generated method stub
+
   }
 
   public void stop() {
     sim.setInputVoltage(0);
+  }
+
+  @Override
+  public void setCurrent(double amps) {
+    closedLoop = false;
+    appliedVoltage = MathUtil.clamp(amps * 0.0328, 0, 12);
   }
 }

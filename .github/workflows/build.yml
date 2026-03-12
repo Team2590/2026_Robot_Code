@@ -16,3 +16,26 @@ jobs:
         run: chmod +x gradlew
       - name: Build robot code
         run: ./gradlew build
+
+  simulation:
+    name: Simulation
+    runs-on: ubuntu-latest
+    # No container: run on host so vendor JNI (e.g. PhotonVision photontargeting) can load for linux/x86-64
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Grant execute permission
+        run: chmod +x gradlew
+      - name: Run simulation (must stay up 60s)
+        run: |
+          set +e
+          timeout 60 ./gradlew simulateJava -Pheadless
+          EXIT=$?
+          set -e
+          if [ $EXIT -eq 124 ]; then
+            echo "Simulation ran 60s successfully"
+            exit 0
+          else
+            echo "Simulation exited early (exit code $EXIT) - likely crash on startup"
+            exit 1
+          fi
