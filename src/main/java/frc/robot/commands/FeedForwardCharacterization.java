@@ -12,9 +12,10 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class FeedForwardCharacterization extends Command {
-    private static final double START_DELAY_SECS = 0.5;
-    private static final double RAMP_RATE_PER_SEC = 0.5;
-    private static final double MAX_VELOCITY_RPS = 137.5;
+    private static final double START_DELAY_SECS = 1.0;
+    private static final double RAMP_RATE_PER_SEC = 0.25;
+    private static final double MAX_VELOCITY_RPS = 100.0;
+    private static final double MIN_VELOCITY_RPS = 0.5;
 
     private FeedForwardCharacterizationData data;
     private final Consumer<Double> outputConsumer;
@@ -48,7 +49,10 @@ public class FeedForwardCharacterization extends Command {
         } else {
             double output = (timer.get() - START_DELAY_SECS) * RAMP_RATE_PER_SEC;
             outputConsumer.accept(output);
-            data.add(velocitySupplier.get(), output);
+            double velocity = velocitySupplier.get();
+            if (velocity >= MIN_VELOCITY_RPS) {
+                data.add(velocity, output);
+            }
         }
     }
 
@@ -106,15 +110,13 @@ public class FeedForwardCharacterization extends Command {
         private double r2 = 0.0;
 
         public void add(double velocity, double output) {
-            if (Math.abs(velocity) > 1E-4) {
-                velocityData.add(Math.abs(velocity));
-                outputData.add(Math.abs(output));
-                timestampData.add(Timer.getFPGATimestamp());
-            }
+            velocityData.add(Math.abs(velocity));
+            outputData.add(Math.abs(output));
+            timestampData.add(Timer.getFPGATimestamp());
         }
 
         public boolean hasData() {
-            return velocityData.size() > 2;
+            return velocityData.size() > 10;
         }
 
         public int getCount() {
@@ -134,26 +136,32 @@ public class FeedForwardCharacterization extends Command {
             kV = regression.beta(1);
             r2 = regression.R2();
 
+            // Estimate kA using a sliding window for smoother acceleration estimates
+            int windowSize = 5;
             List<Double> kAEstimates = new LinkedList<>();
-            for (int i = 1; i < velocityData.size(); i++) {
-                double dt = timestampData.get(i) - timestampData.get(i - 1);
-                if (dt < 1E-6)
+            for (int i = windowSize; i < velocityData.size(); i++) {
+                double dt = timestampData.get(i) - timestampData.get(i - windowSize);
+                if (dt < 1E-4)
                     continue;
 
-                double accel = (velocityData.get(i) - velocityData.get(i - 1)) / dt;
-                if (Math.abs(accel) < 1E-2)
+                double accel = (velocityData.get(i) - velocityData.get(i - windowSize)) / dt;
+                if (Math.abs(accel) < 0.1)
                     continue;
 
                 double residual = outputData.get(i) - kS - kV * velocityData.get(i);
                 double kAPoint = residual / accel;
 
-                if (kAPoint > 0 && kAPoint < 10) {
+                if (kAPoint > 0 && kAPoint < 5) {
                     kAEstimates.add(kAPoint);
                 }
             }
 
             if (!kAEstimates.isEmpty()) {
-                kA = kAEstimates.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+                kAEstimates.sort(Double::compareTo);
+                int mid = kAEstimates.size() / 2;
+                kA = kAEstimates.size() % 2 == 0
+                        ? (kAEstimates.get(mid - 1) + kAEstimates.get(mid)) / 2.0
+                        : kAEstimates.get(mid);
             }
         }
 

@@ -265,7 +265,7 @@ public class RobotState extends SubsystemBase {
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
-        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.0, true));
         intakeArm = new IntakeArm(new IntakeArmIO() {
             public void stop(){}
             public void setVoltage(double voltage){}

@@ -60,7 +60,7 @@ public class RobotContainer {
         new FeedForwardCharacterization(
             RobotState.getFlywheel(),
             (amps) -> RobotState.getFlywheel().getIO().setCurrent(amps),
-            () -> RobotState.getFlywheel().getRPM() * 1.5 / 60.0));
+            () -> RobotState.getFlywheel().getRPM() / 60.0));
   }
 
   public Command getAutonomousCommand() {
