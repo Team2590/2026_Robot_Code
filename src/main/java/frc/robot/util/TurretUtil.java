@@ -9,13 +9,13 @@ public class TurretUtil {
 
         double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
 
-        double overlapStartDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT - SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
+        double overlapStartDeg = SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
         if (targetRobotRelative < overlapStartDeg) {
             return targetRobotRelative;
         }
 
-        double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
-        double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+        double minAllowed = -SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+        double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
 
         double deltaA = Math.abs(targetRobotRelative - currentTurretDeg);
         double deltaB = Math.abs(targetRobotRelative - currentTurretDeg - 360);

@@ -176,9 +176,9 @@ public class TurretUtilTest {
                 for (double current = -720; current <= 720; current += 41.7) {
                     double result = TurretUtil.getSafeTurretAngleDeg(field, current);
                     
-                    assertTrue(result >= -CLOCKWISE_LIMIT && result <= COUNTER_CLOCKWISE_LIMIT,
+                    assertTrue(result >= -COUNTER_CLOCKWISE_LIMIT && result <= CLOCKWISE_LIMIT,
                         String.format("Result %.2f° out of bounds [-%.0f, %.0f] for field=%.2f°, current=%.2f°",
-                            result, CLOCKWISE_LIMIT, COUNTER_CLOCKWISE_LIMIT, field, current));
+                            result, COUNTER_CLOCKWISE_LIMIT, CLOCKWISE_LIMIT, field, current));
                 }
             }
         }
