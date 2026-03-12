@@ -14,6 +14,8 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
 import frc.robot.FieldConstants;
+import frc.robot.FieldConstants.Blue;
+import frc.robot.FieldConstants.Red;
 import frc.robot.RobotState;
 import frc.robot.PhysicalConstants;
 
@@ -39,9 +41,7 @@ public class ShootWhileMove {
     public boolean isPossible = false;
   }
 
-  // Field target
-  private static final double HUB_CENTER_X = 3.497;
-  private static final double HUB_CENTER_Y = 4.045;
+  // Field target (hub height and dimensions are alliance-independent)
   private static final double HUB_HEIGHT_M = 2.64;
   private static final double HUB_ENTRY_DIAMETER_M = 1.22;
   private static final double HUB_RADIUS = HUB_ENTRY_DIAMETER_M / 2.0;
@@ -55,10 +55,9 @@ public class ShootWhileMove {
   private static final double DRAG_COEF = 0.47;
   private static final double LIFT_COEF = 0.15;
 
-  // Motor and gearing constants (1:1 flywheel-to-flywheel, 1.5:1
   // motor-to-flywheel)
   private static final double MOTOR_MAX_RPM = 6000.0;
-  private static final double MOTOR_TO_FLYWHEEL_RATIO = 1.0 / 1.5;
+  private static final double MOTOR_TO_FLYWHEEL_RATIO = 1.0;
 
   private static final double BACKSPIN_WHEEL_RADIUS_M = (4.0 * 0.0254) / 2.0;
   private static final double TOPSPIN_WHEEL_RADIUS_M = (2.0 * 0.0254) / 2.0;
@@ -284,7 +283,7 @@ public class ShootWhileMove {
     }
 
     outputs.hoodPositionDegrees = hoodAngleMap.get(lookaheadDistance).getDegrees();
-    outputs.flywheelRPM = flywheelSpeedMap.get(lookaheadDistance) * (1 / 1.5);
+    outputs.flywheelRPM = flywheelSpeedMap.get(lookaheadDistance) * (MOTOR_TO_FLYWHEEL_RATIO);
 
     Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
         .plus(new Translation2d(
@@ -300,6 +299,7 @@ public class ShootWhileMove {
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
+
     outputs.shotTime = timeOfFlightMap.get(lookaheadDistance);
 
     return outputs;
@@ -329,8 +329,14 @@ public class ShootWhileMove {
     fieldVx += -tangentialRobotVy * robotHeading.getSin();
     fieldVy += tangentialRobotVy * robotHeading.getCos();
 
-    double targetX = HUB_CENTER_X;
-    double targetY = HUB_CENTER_Y;
+    boolean isRed;
+    if (DriverStation.getAlliance().isPresent()) {
+      isRed = DriverStation.getAlliance().get() == Alliance.Red;
+    } else {
+      isRed = false;
+    }
+    double targetX = isRed ? Red.HUB_CENTER_X : Blue.HUB_CENTER_X;
+    double targetY = isRed ? Red.HUB_CENTER_Y : Blue.HUB_CENTER_Y;
 
     double predX = robotPose.getX() + fieldVx * LATENCY_S;
     double predY = robotPose.getY() + fieldVy * LATENCY_S;
