@@ -29,7 +29,7 @@ public class LocalizationConstants {
   // Robot to quest transforms
   public static Transform3d robotToQuest =
       new Transform3d(
-          0.31,
+          0.29,
           0,
           0,
           new Rotation3d(0, 0, 0));
