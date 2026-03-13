@@ -9,32 +9,41 @@ public class TurretUtil {
 
         double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
 
-        double overlapStartDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT - SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
-        if (targetRobotRelative < overlapStartDeg) {
-            return targetRobotRelative;
-        }
-
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
         double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
 
-        double deltaA = Math.abs(targetRobotRelative - currentTurretDeg);
-        double deltaB = Math.abs(targetRobotRelative - currentTurretDeg - 360);
+        double candidateUp = targetRobotRelative;
+        double candidateDown = targetRobotRelative - 360;
+
+        boolean upInRange = candidateUp >= minAllowed && candidateUp <= maxAllowed;
+        boolean downInRange = candidateDown >= minAllowed && candidateDown <= maxAllowed;
+
+        // If only one representation is inside the physical range, always use it.
+        if (upInRange && !downInRange) {
+            return candidateUp;
+        }
+        if (!upInRange && downInRange) {
+            return candidateDown;
+        }
+
+        double deltaA = Math.abs(candidateUp - currentTurretDeg);
+        double deltaB = Math.abs(candidateDown - currentTurretDeg);
 
         double closest;
         double chosen;
         if (deltaA < deltaB) {
-            closest = targetRobotRelative;
+            closest = candidateUp;
         } else {
-            closest = targetRobotRelative - 360;
+            closest = candidateDown;
         }
 
-        double overlapMidpointDeg = overlapStartDeg + (maxAllowed - overlapStartDeg) / 2;
+        double overlapMidpointDeg = (minAllowed + maxAllowed) / 2.0;
         if (Math.min(deltaA, deltaB) <= SubsystemConstants.TurretConstants.CLOSE_THRESHOLD) {
             chosen = closest;
         } else if (targetRobotRelative <= overlapMidpointDeg) {
-            chosen = targetRobotRelative;
+            chosen = candidateUp;
         } else {
-            chosen = targetRobotRelative - 360;
+            chosen = candidateDown;
         }
 
         return chosen;
