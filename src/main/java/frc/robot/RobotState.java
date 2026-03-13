@@ -421,8 +421,17 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        CommandScheduler.getInstance().schedule(new Aim());
         updateComponentPoses();
+        Zones currentZone = RobotZone.getZone();
+        if (currentZone == Zones.ALLIANCE) {
+          setShootTarget(ShootTarget.SCORING_HUB);
+        } else if (currentZone == Zones.OUTPOST) {
+          setShootTarget(ShootTarget.PASSING_OUTPOST); 
+        } else if (currentZone == Zones.DEPOT) {
+          setShootTarget(ShootTarget.PASSING_DEPOT); 
+        } else {
+          setShootTarget(ShootTarget.NONE);
+        }
         // updateAim();
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
