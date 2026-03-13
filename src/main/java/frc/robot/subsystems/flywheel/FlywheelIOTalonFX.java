@@ -35,10 +35,10 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
 
-  private LoggedTunableNumber kS = new LoggedTunableNumber("Flywheel/kS", 0.1);
-  private LoggedTunableNumber kV = new LoggedTunableNumber("Flywheel/kV", 0.115);
+  private LoggedTunableNumber kS = new LoggedTunableNumber("Flywheel/kS", 1);
+  private LoggedTunableNumber kV = new LoggedTunableNumber("Flywheel/kV", 0.11);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Flywheel/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 1);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("Flywheel/kP", 10);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Flywheel/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Flywheel/kD", 0);
   private LoggedTunableNumber kA = new LoggedTunableNumber("Flywheel/kA", 0);
