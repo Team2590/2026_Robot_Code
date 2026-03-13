@@ -308,8 +308,8 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 620.071));
-        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -818.181818, 331.55));
+        // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
