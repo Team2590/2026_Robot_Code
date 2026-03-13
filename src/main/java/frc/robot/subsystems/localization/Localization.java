@@ -92,14 +92,6 @@ public class Localization extends SubsystemBase {
       robotPosesAcceptedByCamera[i] = new ArrayList<>();
       robotPosesRejectedByCamera[i] = new ArrayList<>();
     }
-
-    Pose3d robotPose3d = new Pose3d(
-      12.967, 4.04, 0,
-      new Rotation3d(0, 0, Math.PI)
-    );
-    Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-    questNavIO.resetPose(questPose3d);
-    // DELETE THIS LATER
   }
 
   public void resetQuestPose() {
@@ -135,7 +127,7 @@ public class Localization extends SubsystemBase {
       }
     }
     if (updateQuest && questNavIO != null) {
-      Pose2d robotPose2d = RobotState.getDrive().getPose();
+      Pose2d robotPose2d = new Pose2d(12.967, 3, new Rotation2d(Math.PI));
       Pose3d robotPose3d = new Pose3d(
         robotPose2d.getX(), robotPose2d.getY(), 0,
         new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
@@ -264,10 +256,11 @@ public class Localization extends SubsystemBase {
     return allRobotPosesBuffer;
   }
 
+  @FunctionalInterface
   public static interface VisionConsumer {
     public void accept(
         Pose2d visionRobotPoseMeters,
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
   }
-}
+} 
