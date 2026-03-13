@@ -92,6 +92,14 @@ public class Localization extends SubsystemBase {
       robotPosesAcceptedByCamera[i] = new ArrayList<>();
       robotPosesRejectedByCamera[i] = new ArrayList<>();
     }
+
+    Pose3d robotPose3d = new Pose3d(
+      12.967, 4.04, 0,
+      new Rotation3d(0, 0, Math.PI)
+    );
+    Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+    questNavIO.resetPose(questPose3d);
+    // DELETE THIS LATER
   }
 
   public void resetQuestPose() {
