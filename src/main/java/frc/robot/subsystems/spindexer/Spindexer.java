@@ -23,11 +23,19 @@ public class Spindexer extends SubsystemBase {
     return run(() -> io.setVoltage(voltage));
   }
 
+  public Command runSpindexerRPM(double rpm) {
+    return run(() -> io.setRPM(rpm));
+  }
+
   public SpindexerIO getIO() {
     return io;
   }
 
   public double getVoltage() {
     return inputs.appliedVoltage;
+  }
+
+  public double getRPM() {
+    return inputs.velocityRPM;
   }
 }

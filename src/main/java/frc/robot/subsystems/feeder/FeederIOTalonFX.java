@@ -4,6 +4,7 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -13,6 +14,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import frc.robot.util.LoggedTunableNumber;
 
 public class FeederIOTalonFX implements FeederIO {
   private final TalonFX talon;
@@ -24,6 +26,9 @@ public class FeederIOTalonFX implements FeederIO {
   private StatusSignal<Current> supplyCurrent;
   private StatusSignal<Current> torqueCurrent;
   private StatusSignal<Temperature> tempCelsius;
+  private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
+  private double targetRPM = 0.0;
+  private LoggedTunableNumber targetRPMTuning = new LoggedTunableNumber("Feeder/targetRPM", 0);
 
   public FeederIOTalonFX(
       int canId,
@@ -62,6 +67,8 @@ public class FeederIOTalonFX implements FeederIO {
     inputs.connected = BaseStatusSignal.refreshAll(
         positionRotations, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
         .isOK();
+    inputs.targetRPM = targetRPM;
+    inputs.velocityRPM = (velocity.getValueAsDouble() / reduction) * 60;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
@@ -70,8 +77,22 @@ public class FeederIOTalonFX implements FeederIO {
   }
 
   @Override
+  public void setRPM(double rpm) {
+    double targetRPS = (rpm * reduction) / 60.0;
+    talon.setControl(velocityVoltageRequest.withVelocity(targetRPS));
+    targetRPM = rpm;
+  }
+
+  @Override
   public void setVoltage(double voltage) {
     talon.setVoltage(voltage);
+  }
+
+  @Override
+  public void setRPMTuning() {
+    double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
+    talon.setControl(velocityVoltageRequest.withVelocity(targetRPS));
+    targetRPM = targetRPMTuning.get();
   }
 
   @Override

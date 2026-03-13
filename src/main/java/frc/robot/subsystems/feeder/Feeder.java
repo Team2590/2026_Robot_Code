@@ -23,11 +23,19 @@ public class Feeder extends SubsystemBase {
     return run(() -> io.setVoltage(voltage));
   }
 
+  public Command runFeederRPM(double rpm) {
+    return run(() -> io.setRPM(rpm));
+  }
+
   public FeederIO getIO() {
     return io;
   }
 
   public double getVoltage() {
     return inputs.appliedVoltage;
+  }
+
+  public double getRPM() {
+    return inputs.velocityRPM;
   }
 }

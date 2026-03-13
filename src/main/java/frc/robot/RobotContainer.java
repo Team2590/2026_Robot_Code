@@ -48,8 +48,8 @@ public class RobotContainer {
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     rightJoystick.button(2).whileTrue(
     Commands.parallel(
-    RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-    RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    RobotState.getFeeder().runFeederRPM(SubsystemConstants.FeederConstants.FEEDER_RPM),
+    RobotState.getSpindexer().runSpindexerRPM(SubsystemConstants.SpindexerConstants.SPINDEXER_RPM)));
     // rightJoystick.button(2).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(1).onTrue(IntakeFactory.runIntake1());

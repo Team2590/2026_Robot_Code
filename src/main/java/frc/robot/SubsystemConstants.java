@@ -47,11 +47,15 @@ public final class SubsystemConstants {
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 4;
+    public static final double SPINDEXER_RPM = 200;
+    public static final double SPINDEXER_REDUCTION = 95.0 / 3.0;
+    public static final double SPINDEXER_WHEEL_DIAMETER_IN = 20.125;
   }
 
   public final class FeederConstants {
-    public static final double FEEDER_VOLTAGE = 12;
+    public static final double FEEDER_RPM = 2100;
+    public static final double FEEDER_REDUCTION = 44.0 / 12.0;
+    public static final double FEEDER_WHEEL_DIAMETER_IN = 2.25;
   }
 
   public final class TurretConstants {
