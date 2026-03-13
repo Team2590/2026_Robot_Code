@@ -560,7 +560,7 @@ public class ShootWhileMove {
 
       if (!lipCleared && lipDist >= 0) {
         if (currentHorizDist >= lipDist) {
-          if (z >= (HUB_HEIGHT_M + 0.05)) { // 5cm margin
+          if (z >= HUB_HEIGHT_M) {
             lipCleared = true;
           } else {
             return new SimulationResult(z, t, currentHorizDist, false);
