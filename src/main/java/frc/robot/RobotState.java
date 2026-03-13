@@ -265,12 +265,12 @@ public class RobotState extends SubsystemBase {
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOTalonFX(0, 0, "Takeover", 20, false, false, true, 1.0));
-
-        // Simulated subsystems
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
+
+        // Simulated subsystems
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         intakeArm = new IntakeArm(new IntakeArmIO() {
             public void stop(){}
@@ -322,10 +322,10 @@ public class RobotState extends SubsystemBase {
         //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 2, true, false, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
-        // localization = new Localization(
-        //     drive::addVisionMeasurement,
-        //     null,
-        //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            new LocalizationIOQuestNav("questnav"),
+            new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
