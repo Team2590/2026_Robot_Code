@@ -309,9 +309,13 @@ public class ShootWhileMove {
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
-      return new Translation2d(FieldConstants.Red.HUB_CENTER_X, FieldConstants.Red.HUB_CENTER_Y);
+      double targetX = (FieldConstants.Red.HUB_LEFT_X + FieldConstants.Red.HUB_RIGHT_X) / 2.0;
+      double targetY = (FieldConstants.Red.HUB_LEFT_Y + FieldConstants.Red.HUB_RIGHT_Y) / 2.0;
+      return new Translation2d(targetX, targetY);
     } else {
-      return new Translation2d(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y);
+      double targetX = (FieldConstants.Blue.HUB_LEFT_X + FieldConstants.Blue.HUB_RIGHT_X) / 2.0;
+      double targetY = (FieldConstants.Blue.HUB_LEFT_Y + FieldConstants.Blue.HUB_RIGHT_Y) / 2.0;
+      return new Translation2d(targetX, targetY);
     }
   }
 
@@ -335,8 +339,8 @@ public class ShootWhileMove {
     } else {
       isRed = false;
     }
-    double targetX = isRed ? Red.HUB_CENTER_X : Blue.HUB_CENTER_X;
-    double targetY = isRed ? Red.HUB_CENTER_Y : Blue.HUB_CENTER_Y;
+    double targetX = isRed ? (Red.HUB_LEFT_X + Red.HUB_RIGHT_X) / 2.0 : (Blue.HUB_LEFT_X + Blue.HUB_RIGHT_X) / 2.0;
+    double targetY = isRed ? (Red.HUB_LEFT_Y + Red.HUB_RIGHT_Y) / 2.0 : (Blue.HUB_LEFT_Y + Blue.HUB_RIGHT_Y) / 2.0;
 
     double predX = robotPose.getX() + fieldVx * LATENCY_S;
     double predY = robotPose.getY() + fieldVy * LATENCY_S;
