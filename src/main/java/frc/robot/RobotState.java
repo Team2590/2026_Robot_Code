@@ -320,14 +320,14 @@ public class RobotState extends SubsystemBase {
         //     drive::addVisionMeasurement,
         //     null,
         //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
-        // spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
+                // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
         // hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
-        // flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
-        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
+        // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         // fuelDetection = new FuelDetection(
         //     new FuelDetectionIOPhotonVisionSim(
