@@ -13,6 +13,9 @@ public class HoodDefaultCommand extends Command {
   public void execute() {
     if (SubsystemConstants.tuningMode) {
       RobotState.getHood().getIO().setPositionDegreesTuning();
+    } else {
+      RobotState.getHood().setPositionDegrees(
+          RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
     }
   }
 

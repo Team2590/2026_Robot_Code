@@ -70,7 +70,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   public void updateInputs(LocalizationIOInputs inputs) {
 
     questNav.commandPeriodic();
-    inputs.connected = questNav.isConnected();
+    inputs.connected = questNav.isConnected() && questNav.isTracking();
 
     // Only update if connected
     if (inputs.connected) {
@@ -186,7 +186,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   }
 
   public void resetPose(Pose3d pose){
-    questNav.setPose(pose);
+    questNav.setPose(pose.plus(LocalizationConstants.robotToQuest));
   }
 
   /**

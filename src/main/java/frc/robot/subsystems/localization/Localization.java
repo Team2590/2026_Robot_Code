@@ -127,12 +127,7 @@ public class Localization extends SubsystemBase {
       }
     }
     if (updateQuest && questNavIO != null) {
-      Pose2d robotPose2d = RobotState.getDrive().getPose();
-      Pose3d robotPose3d = new Pose3d(
-        robotPose2d.getX(), robotPose2d.getY(), 0,
-        new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
-      );
-      Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
+      Pose3d questPose3d = new Pose3d(RobotState.getDrive().getPose()).plus(LocalizationConstants.robotToQuest);
       questNavIO.resetPose(questPose3d);
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
@@ -213,10 +208,12 @@ public class Localization extends SubsystemBase {
         }
 
         // Send vision observation as correction
-        consumer.accept(
-            observation.pose().toPose2d(),
-            observation.timestamp(),
-            VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+        if (questNavIO.isConnected()) {
+          consumer.accept(
+              observation.pose().toPose2d(),
+              observation.timestamp(),
+              VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+        }
       }
 
       // Log camera data

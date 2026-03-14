@@ -24,7 +24,7 @@ import java.util.function.Supplier;
 
 public class HoodCharacterization extends Command {
   private static final double START_DELAY_SECS = .2;
-  private static final double RAMP_VOLTS_PER_SEC = 0.5;
+  private static final double RAMP_VOLTS_PER_SEC = -0.3;
 
   private FeedForwardCharacterizationData data;
   private final Consumer<Double> voltageConsumer;

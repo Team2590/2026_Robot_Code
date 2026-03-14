@@ -4,6 +4,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import frc.robot.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -23,6 +24,8 @@ public class RobotContainer {
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
+  private static final Pose2d RESET_POSE = new Pose2d(12.8157, 4.0013, new Rotation2d());
+
   public RobotContainer() {
     NemesisAutoBuilder.initialize();
     NemesisAutoBuilder.registerExampleAutos();
@@ -40,17 +43,17 @@ public class RobotContainer {
     // Existing bindings
     rightJoystick.button(5)
         .onTrue(
-            Commands.runOnce(
-                () -> RobotState.getDrive().setPose(
-                    new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
-                RobotState.getDrive())
+            Commands.runOnce(() -> {
+              RobotState.getDrive().setPose(RESET_POSE);
+              RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
+            })
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
-    // rightJoystick.button(2).whileTrue(
-    // Commands.parallel(
-    // RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-    // RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
-    rightJoystick.button(2).onTrue(IntakeFactory.runIntake0());
+    rightJoystick.button(2).whileTrue(
+    Commands.parallel(
+    RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+    RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+     rightJoystick.button(1).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(1).onTrue(IntakeFactory.runIntake1());
     // leftJoystick.button(2).whileTrue(
