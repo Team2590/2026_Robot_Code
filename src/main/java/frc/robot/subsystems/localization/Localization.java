@@ -29,6 +29,7 @@ public class Localization extends SubsystemBase {
   private final Pose3d[] tagPoseById;
 
   private boolean lastUpdateQuest = false;
+  private boolean isQuestInvalid = false;
 
   private final List<Pose3d> allRobotPoses = new ArrayList<>();
   private Pose3d[] allRobotPosesBuffer = new Pose3d[0];
@@ -112,6 +113,10 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
+    if (questNavIO != null) {
+      isQuestInvalid = questNavIO.isQuestInvalid();
+    }
+
     boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
     // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
     if (updateQuest != lastUpdateQuest) {
@@ -122,11 +127,19 @@ public class Localization extends SubsystemBase {
         LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
       } else {
         // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
-        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
-        LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
+        if (isQuestInvalid) {
+          LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+          LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
+        } else {
+          LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+          LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
+        }
       }
     }
-    if (updateQuest && questNavIO != null) {
+    if (isQuestInvalid) {
+      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+    }
+    if (updateQuest && questNavIO != null && !isQuestInvalid) {
       Pose2d robotPose2d = RobotState.getDrive().getPose();
       Pose3d robotPose3d = new Pose3d(
         robotPose2d.getX(), robotPose2d.getY(), 0,
@@ -136,6 +149,7 @@ public class Localization extends SubsystemBase {
       questNavIO.resetPose(questPose3d);
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
+    Logger.recordOutput("Localization/isQuestInvalid", isQuestInvalid);
 
     // Initialize logging values
     allRobotPoses.clear();
@@ -179,7 +193,10 @@ public class Localization extends SubsystemBase {
             || observation.pose().getX() < 0.0
             || observation.pose().getX() > aprilTagLayout.getFieldLength()
             || observation.pose().getY() < 0.0
-            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth()
+
+            // Reject all QuestNav observations if the Quest is invalid
+            || (observation.type() == PoseObservationType.QUESTNAV && isQuestInvalid);
         // Add pose to log
         robotPoses.add(observation.pose());
         if (rejectPose) {
