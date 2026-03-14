@@ -37,7 +37,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   );
 
   // Tilt tracking for Quest validity detection
-  private static final double TILT_THRESHOLD_RAD = Math.toRadians(30); // 30 degrees
+  private static final double TILT_THRESHOLD_RAD = Math.toRadians(10); // 30 degrees
   private boolean questInvalid = false;
 
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
@@ -85,9 +85,10 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
         // Detect if Quest is no longer level (pitch or roll exceeded threshold)
         double pitch = Math.abs(rotation.getY());
-        double roll = Math.abs(rotation.getX());
-        if (pitch > TILT_THRESHOLD_RAD || roll > TILT_THRESHOLD_RAD) {
+        if (pitch > TILT_THRESHOLD_RAD) {
           questInvalid = true;
+        } else {
+          questInvalid = false;
         }
 
         questPose = latestQuestPose3d.toPose2d();
