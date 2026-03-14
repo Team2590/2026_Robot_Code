@@ -36,9 +36,8 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
   );
 
-  private static final double Z_CHANGE_THRESHOLD = 0.1;
-  private double lastQuestZ = 0.0;
-  private boolean hasInitialZ = false;
+  // Tilt tracking for Quest validity detection
+  private static final double TILT_THRESHOLD_RAD = Math.toRadians(30); // 30 degrees
   private boolean questInvalid = false;
 
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
@@ -82,15 +81,14 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
         Pose3d latestQuestPose3d = poseFrames[poseFrames.length - 1].questPose3d();
-        double currentZ = latestQuestPose3d.getZ();
+        Rotation3d rotation = latestQuestPose3d.getRotation();
 
-        if (!hasInitialZ) {
-          lastQuestZ = currentZ;
-          hasInitialZ = true;
-        } else if (Math.abs(currentZ - lastQuestZ) > Z_CHANGE_THRESHOLD) {
+        // Detect if Quest is no longer level (pitch or roll exceeded threshold)
+        double pitch = Math.abs(rotation.getY());
+        double roll = Math.abs(rotation.getX());
+        if (pitch > TILT_THRESHOLD_RAD || roll > TILT_THRESHOLD_RAD) {
           questInvalid = true;
         }
-        lastQuestZ = currentZ;
 
         questPose = latestQuestPose3d.toPose2d();
         robotPose = questPose.plus(robotToQuest2d.inverse());
