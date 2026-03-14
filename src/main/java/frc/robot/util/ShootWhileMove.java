@@ -458,24 +458,8 @@ public class ShootWhileMove {
       }
     }
 
-    if (found) {
-      double startZ = getLauncherHeight(outputs.hoodPositionDegrees);
-      double vertDist = HUB_HEIGHT_M - startZ;
-      double exactSpeed = findLaunchSpeedWithAero(
-          bestEarthSpeed, lookupDist, vertDist, bestEarthElevRad, startZ, fieldVx, fieldVy, headingToTarget);
-
-      if (exactSpeed > 0) {
-        double finalEarthVz = exactSpeed * Math.sin(bestEarthElevRad);
-        double finalEarthVh = exactSpeed * Math.cos(bestEarthElevRad);
-        double finalEarthVx = finalEarthVh * Math.cos(headingToTarget);
-        double finalEarthVy = finalEarthVh * Math.sin(headingToTarget);
-        double finalShooterVx = finalEarthVx - fieldVx;
-        double finalShooterVy = finalEarthVy - fieldVy;
-        double finalShooterSpeed = Math
-            .sqrt(finalShooterVx * finalShooterVx + finalShooterVy * finalShooterVy + finalEarthVz * finalEarthVz);
-        outputs.flywheelRPM = finalShooterSpeed / V_FACTOR;
-      }
-    }
+    // Aero refinement disabled — table pre-aero RPMs already match real data within ~5%
+    // and findLaunchSpeedWithAero was producing ~2x correct values
 
     outputs.isPossible = found;
     return outputs;
