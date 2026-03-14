@@ -202,31 +202,41 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   static {
-    hoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0));
-    hoodAngleMap.put(1.16, Rotation2d.fromDegrees(12.0));
-    hoodAngleMap.put(1.58, Rotation2d.fromDegrees(14.0));
-    hoodAngleMap.put(2.07, Rotation2d.fromDegrees(18.5));
-    hoodAngleMap.put(2.37, Rotation2d.fromDegrees(22.0));
-    hoodAngleMap.put(2.47, Rotation2d.fromDegrees(23.0));
-    hoodAngleMap.put(2.70, Rotation2d.fromDegrees(24.0));
-    hoodAngleMap.put(2.94, Rotation2d.fromDegrees(25.0));
-    hoodAngleMap.put(3.48, Rotation2d.fromDegrees(27.0));
-    hoodAngleMap.put(3.92, Rotation2d.fromDegrees(32.0));
-    hoodAngleMap.put(4.35, Rotation2d.fromDegrees(34.0));
-    hoodAngleMap.put(4.84, Rotation2d.fromDegrees(38.0));
+    // Calibration data: distance is hub-center to robot-center (inches) + 7" turret offset, converted to meters
+    // Hood angle in degrees, flywheel speed in RPM
+    hoodAngleMap.put(1.4669, Rotation2d.fromDegrees(15.1));
+    hoodAngleMap.put(1.7717, Rotation2d.fromDegrees(16.0));
+    hoodAngleMap.put(2.0765, Rotation2d.fromDegrees(19.0));
+    hoodAngleMap.put(2.3813, Rotation2d.fromDegrees(20.0));
+    hoodAngleMap.put(2.6861, Rotation2d.fromDegrees(21.0));
+    hoodAngleMap.put(2.9909, Rotation2d.fromDegrees(22.0));
+    hoodAngleMap.put(3.2957, Rotation2d.fromDegrees(26.0));
+    hoodAngleMap.put(3.6005, Rotation2d.fromDegrees(28.5));
+    hoodAngleMap.put(3.9053, Rotation2d.fromDegrees(30.0));
+    hoodAngleMap.put(4.2101, Rotation2d.fromDegrees(31.0));
+    hoodAngleMap.put(4.5149, Rotation2d.fromDegrees(33.0));
+    hoodAngleMap.put(4.8197, Rotation2d.fromDegrees(35.5));
+    hoodAngleMap.put(5.1245, Rotation2d.fromDegrees(35.0));
+    hoodAngleMap.put(5.4293, Rotation2d.fromDegrees(34.0));
+    hoodAngleMap.put(5.7341, Rotation2d.fromDegrees(33.0));
+    hoodAngleMap.put(6.6485, Rotation2d.fromDegrees(38.5));
 
-    flywheelSpeedMap.put(0.96, 150.0);
-    flywheelSpeedMap.put(1.16, 155.0);
-    flywheelSpeedMap.put(1.58, 160.0);
-    flywheelSpeedMap.put(2.07, 165.0);
-    flywheelSpeedMap.put(2.37, 170.0);
-    flywheelSpeedMap.put(2.47, 170.0);
-    flywheelSpeedMap.put(2.70, 170.0);
-    flywheelSpeedMap.put(2.94, 175.0);
-    flywheelSpeedMap.put(3.48, 175.0);
-    flywheelSpeedMap.put(3.92, 180.0);
-    flywheelSpeedMap.put(4.35, 185.0);
-    flywheelSpeedMap.put(4.84, 190.0);
+    flywheelSpeedMap.put(1.4669, 1260.0);
+    flywheelSpeedMap.put(1.7717, 1310.0);
+    flywheelSpeedMap.put(2.0765, 1310.0);
+    flywheelSpeedMap.put(2.3813, 1360.0);
+    flywheelSpeedMap.put(2.6861, 1415.0);
+    flywheelSpeedMap.put(2.9909, 1460.0);
+    flywheelSpeedMap.put(3.2957, 1480.0);
+    flywheelSpeedMap.put(3.6005, 1500.0);
+    flywheelSpeedMap.put(3.9053, 1520.0);
+    flywheelSpeedMap.put(4.2101, 1560.0);
+    flywheelSpeedMap.put(4.5149, 1630.0);
+    flywheelSpeedMap.put(4.8197, 1680.0);
+    flywheelSpeedMap.put(5.1245, 1755.0);
+    flywheelSpeedMap.put(5.4293, 1800.0);
+    flywheelSpeedMap.put(5.7341, 1850.0);
+    flywheelSpeedMap.put(6.6485, 1975.0);
 
     timeOfFlightMap.put(1.38, 0.90);
     timeOfFlightMap.put(1.88, 1.09);
