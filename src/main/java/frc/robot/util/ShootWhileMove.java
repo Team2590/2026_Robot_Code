@@ -344,8 +344,10 @@ public class ShootWhileMove {
     double targetX = isRed ? (Red.HUB_LEFT_X + Red.HUB_RIGHT_X) / 2.0 : (Blue.HUB_LEFT_X + Blue.HUB_RIGHT_X) / 2.0;
     double targetY = isRed ? (Red.HUB_LEFT_Y + Red.HUB_RIGHT_Y) / 2.0 : (Blue.HUB_LEFT_Y + Blue.HUB_RIGHT_Y) / 2.0;
 
-    double predX = robotPose.getX() + fieldVx * LATENCY_S;
-    double predY = robotPose.getY() + fieldVy * LATENCY_S;
+    Translation2d turretPosition =
+        robotPose.getTranslation().plus(PhysicalConstants.ROBOT_TO_TURRET.rotateBy(robotHeading));
+    double predX = turretPosition.getX() + fieldVx * LATENCY_S;
+    double predY = turretPosition.getY() + fieldVy * LATENCY_S;
 
     double dx = targetX - predX;
     double dy = targetY - predY;
