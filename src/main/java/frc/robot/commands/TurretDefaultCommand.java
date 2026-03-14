@@ -12,7 +12,7 @@ public class TurretDefaultCommand extends Command {
   @Override
   public void execute() {
     if (SubsystemConstants.tuningMode) {
-      RobotState.getTurret().setPositionDegreesFieldRelative(0);
+      RobotState.getTurret().getIO().setPositionDegreesTuning();
     } else {
       RobotState.getTurret().setPositionDegreesFieldRelative(
           RobotState.getShootWhileMoveOutputs().turretPositionDegrees);
