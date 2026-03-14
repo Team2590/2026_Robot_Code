@@ -12,7 +12,9 @@ public class FeederDefaultCommand extends Command {
   @Override
   public void execute() {
     if (SubsystemConstants.tuningMode) {
-    RobotState.getFeeder().getIO().setRPMTuning();
+      RobotState.getFeeder().getIO().setRPMTuning();
+    } else {
+      RobotState.getFeeder().getIO().stop();
     }
   }
 }

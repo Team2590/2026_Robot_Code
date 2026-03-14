@@ -10,7 +10,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.Follower;
 
 import com.ctre.phoenix6.controls.TorqueCurrentFOC;
-import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
@@ -49,7 +49,7 @@ public class FeederIOTalonFX implements FeederIO {
   TalonFXConfiguration followerCfg = new TalonFXConfiguration();
   private Slot0Configs slot0Configs = leaderCfg.Slot0;
   private FeedbackConfigs feedbackConfigs = leaderCfg.Feedback;
-  private final VelocityTorqueCurrentFOC velocityFOCRequest = new VelocityTorqueCurrentFOC(0.0);
+  private final VelocityVoltage velocityVoltageRequest = new VelocityVoltage(0.0);
   private final VoltageOut voltageRequest = new VoltageOut(0.0);
   private final TorqueCurrentFOC torqueCurrentRequest = new TorqueCurrentFOC(0.0);
   private double targetRPM = 0.0;
@@ -93,9 +93,6 @@ public class FeederIOTalonFX implements FeederIO {
     torqueCurrent = leader.getTorqueCurrent();
     tempCelsius = leader.getDeviceTemp();
     this.reduction = reduction;
-
-    BaseStatusSignal.setUpdateFrequencyForAll(
-        1000.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
   }
 
   @Override
@@ -161,18 +158,19 @@ public class FeederIOTalonFX implements FeederIO {
   @Override
   public void setRPM(double rpm) {
     double targetRPS = (rpm * reduction) / 60.0;
-    leader.setControl(velocityFOCRequest.withVelocity(targetRPS));
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
     targetRPM = rpm;
   }
 
   public void setRPMTuning() {
     double targetRPS = (targetRPMTuning.get() * reduction) / 60.0;
-    leader.setControl(velocityFOCRequest.withVelocity(targetRPS));
+    leader.setControl(velocityVoltageRequest.withVelocity(targetRPS));
     targetRPM = targetRPMTuning.get();
   }
 
   @Override
   public void stop() {
-    leader.stopMotor();
+    targetRPM = 0;
+    leader.setControl(velocityVoltageRequest.withVelocity(0.0));
   }
 }

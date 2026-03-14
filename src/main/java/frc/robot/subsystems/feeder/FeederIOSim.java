@@ -25,7 +25,7 @@ public class FeederIOSim implements FeederIO {
   public void updateInputs(FeederIOInputs inputs) {
     inputs.connected = true;
     sim.update(SubsystemConstants.SIM_UPDATE_PERIOD);
-    inputs.velocityRadsPerSec = sim.getAngularVelocityRadPerSec();
+    inputs.velocityRPM = sim.getAngularVelocityRadPerSec() * 60.0 / (2.0 * Math.PI);
     inputs.appliedVoltage = appliedVoltage;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
   }
