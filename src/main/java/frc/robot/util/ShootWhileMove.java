@@ -341,8 +341,8 @@ public class ShootWhileMove {
     } else {
       isRed = false;
     }
-    double targetX = isRed ? (Red.HUB_LEFT_X + Red.HUB_RIGHT_X) / 2.0 : (Blue.HUB_LEFT_X + Blue.HUB_RIGHT_X) / 2.0;
-    double targetY = isRed ? (Red.HUB_LEFT_Y + Red.HUB_RIGHT_Y) / 2.0 : (Blue.HUB_LEFT_Y + Blue.HUB_RIGHT_Y) / 2.0;
+    double targetX = isRed ? Red.HUB_CENTER_X : Blue.HUB_CENTER_X;
+    double targetY = isRed ? Red.HUB_CENTER_Y : Blue.HUB_CENTER_Y;
 
     Translation2d turretPosition =
         robotPose.getTranslation().plus(PhysicalConstants.ROBOT_TO_TURRET.rotateBy(robotHeading));
