@@ -4,6 +4,7 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import frc.robot.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -42,7 +43,10 @@ public class RobotContainer {
     // Existing bindings
     rightJoystick.button(5)
         .onTrue(
-            Commands.runOnce(() -> RobotState.getDrive().setPose(RESET_POSE))
+            Commands.runOnce(() -> {
+              RobotState.getDrive().setPose(RESET_POSE);
+              RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
+            })
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     rightJoystick.button(2).whileTrue(

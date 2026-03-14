@@ -186,7 +186,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   }
 
   public void resetPose(Pose3d pose){
-    questNav.setPose(pose);
+    questNav.setPose(pose.plus(LocalizationConstants.robotToQuest));
   }
 
   /**
