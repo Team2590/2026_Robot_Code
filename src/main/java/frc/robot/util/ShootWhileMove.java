@@ -55,9 +55,11 @@ public class ShootWhileMove {
   private static final double DRAG_COEF = 0.47;
   private static final double LIFT_COEF = 0.15;
 
-  // motor-to-flywheel)
+  // Motor and gearing constants
+  // Backspin (20T center) drives topspin (36T) via belt
   private static final double MOTOR_MAX_RPM = 6000.0;
   private static final double MOTOR_TO_FLYWHEEL_RATIO = 1.0;
+  private static final double FLYWHEEL_TO_FLYWHEEL_RATIO = 36.0 / 20.0; // topspin RPM = backspin RPM * (36/20) = 1.8x
 
   private static final double BACKSPIN_WHEEL_RADIUS_M = (4.0 * 0.0254) / 2.0;
   private static final double TOPSPIN_WHEEL_RADIUS_M = (2.0 * 0.0254) / 2.0;
@@ -70,7 +72,7 @@ public class ShootWhileMove {
   // Precomputed velocity factor
   private static final double RPM_TO_RADS = 2.0 * Math.PI / 60.0;
   private static final double V_PER_RPM_BACK = MOTOR_TO_FLYWHEEL_RATIO * BACKSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
-  private static final double V_PER_RPM_TOP = MOTOR_TO_FLYWHEEL_RATIO * TOPSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
+  private static final double V_PER_RPM_TOP = MOTOR_TO_FLYWHEEL_RATIO * FLYWHEEL_TO_FLYWHEEL_RATIO * TOPSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
   private static final double V_FACTOR = (V_PER_RPM_BACK + V_PER_RPM_TOP) / 2.0;
 
   // Ideal angle curve
@@ -498,7 +500,7 @@ public class ShootWhileMove {
 
   private static double calculateSpinForVelocity(double requiredMotorRPM) {
     double vBack = requiredMotorRPM * MOTOR_TO_FLYWHEEL_RATIO * RPM_TO_RADS * BACKSPIN_WHEEL_RADIUS_M;
-    double vTop = requiredMotorRPM * MOTOR_TO_FLYWHEEL_RATIO * RPM_TO_RADS * TOPSPIN_WHEEL_RADIUS_M;
+    double vTop = requiredMotorRPM * MOTOR_TO_FLYWHEEL_RATIO * FLYWHEEL_TO_FLYWHEEL_RATIO * RPM_TO_RADS * TOPSPIN_WHEEL_RADIUS_M;
     return (vBack - vTop) / (2.0 * BALL_RADIUS_M);
   }
 
