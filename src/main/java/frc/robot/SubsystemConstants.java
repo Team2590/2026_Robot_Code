@@ -1,5 +1,6 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.RobotBase;
 
 /**
@@ -75,6 +76,15 @@ public final class SubsystemConstants {
     public static final double closedLoopRampSec = 0.05;
     public static final int busUtilMin = 0;
     public static final int busUtilMax = 1;
+  }
+
+  public static final class StartingPosConstants {
+    public static final Translation2d RED_LEFT = new Translation2d(12.877, 0.933);
+    public static final Translation2d RED_RIGHT = new Translation2d(12.847, 7.168);
+    public static final Translation2d RED_MIDDLE_LEFT_OF_HUB = new Translation2d(12.863, 3.096);
+    public static final Translation2d BLUE_RIGHT = new Translation2d(3.676, 0.951);
+    public static final Translation2d BLUE_LEFT = new Translation2d(3.662, 7.118);
+    public static final Translation2d BLUE_MIDDLE_LEFT_OF_HUB = new Translation2d(3.662, 4.941);
   }
 
   public static boolean tuningMode = true;
