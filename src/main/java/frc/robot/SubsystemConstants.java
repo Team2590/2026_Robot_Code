@@ -47,7 +47,7 @@ public final class SubsystemConstants {
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 4;
+    public static final double SPINDEXER_VOLTAGE = 6;
   }
 
   public final class FeederConstants {

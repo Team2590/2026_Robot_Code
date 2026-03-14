@@ -24,7 +24,7 @@ public class RobotContainer {
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
-  private static final Pose2d RESET_POSE = new Pose2d(12.967, 4, new Rotation2d());
+  private static final Pose2d RESET_POSE = new Pose2d(12.8157, 4.0013, new Rotation2d());
 
   public RobotContainer() {
     NemesisAutoBuilder.initialize();
