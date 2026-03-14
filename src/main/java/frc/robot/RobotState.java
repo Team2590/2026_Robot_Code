@@ -199,10 +199,6 @@ public class RobotState extends SubsystemBase {
             public void setRPM(double rpm){}
             public void setVoltage(double volts){}
             public void setRPMTuning(){}
-            @Override
-            public void setCurrent(double amps) {
-
-            }
         });
         intakeArm = new IntakeArm(new IntakeArmIO() {
             public void stop(){}
