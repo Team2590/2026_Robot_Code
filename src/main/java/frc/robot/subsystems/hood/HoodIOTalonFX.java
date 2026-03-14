@@ -115,7 +115,7 @@ public class HoodIOTalonFX implements HoodIO {
     if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
       cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     } else {
-      cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
     }
 
     updateTunableNumbers();
