@@ -75,10 +75,13 @@ public class ShootWhileMove {
   private static final double V_PER_RPM_TOP = MOTOR_TO_FLYWHEEL_RATIO * FLYWHEEL_TO_FLYWHEEL_RATIO * TOPSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
   private static final double V_FACTOR = (V_PER_RPM_BACK + V_PER_RPM_TOP) / 2.0;
 
-  // Ideal angle curve
+  // Ideal angle curve derived from real-life calibration data
+  // Maps distance (meters, hub-to-turret) to hood angle (degrees from vertical)
   private static final double[][] IDEAL_ANGLE_CURVE = {
-      { 1.0, 18.0 }, { 2.0, 22.0 }, { 3.0, 26.0 }, { 4.0, 30.0 },
-      { 5.0, 33.0 }, { 6.0, 36.0 }, { 7.0, 39.0 }, { 8.0, 42.0 }
+      { 1.47, 15.1 }, { 1.77, 16.0 }, { 2.08, 19.0 }, { 2.38, 20.0 },
+      { 2.69, 21.0 }, { 2.99, 22.0 }, { 3.30, 26.0 }, { 3.60, 28.5 },
+      { 3.91, 30.0 }, { 4.21, 31.0 }, { 4.51, 33.0 }, { 4.82, 35.5 },
+      { 5.12, 35.0 }, { 5.43, 34.0 }, { 5.73, 33.0 }, { 6.65, 38.5 }
   };
 
   private static class ShotLookupTable {
