@@ -34,4 +34,16 @@ public class FeederIOSim implements FeederIO {
   public void stop() {
     sim.setInputVoltage(0);
   }
+
+  @Override
+  public void setRPM(double rpm) {
+    // TODO Auto-generated method stub
+    
+  }
+
+  @Override
+  public void setRPMTuning() {
+    // TODO Auto-generated method stub
+    
+  }
 }

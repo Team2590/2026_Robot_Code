@@ -18,6 +18,9 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
@@ -80,6 +83,7 @@ import frc.robot.subsystems.climb.ClimbIOTalonFX;
 import frc.robot.util.RobotZone;
 import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
+import frc.robot.util.RobotZone.Zones;
 import frc.robot.util.ShootWhileMove.ShootWhileMoveOutputs;
 import frc.robot.util.AllianceShiftUtil;
 import frc.robot.util.FuelVisualizer;
@@ -102,6 +106,8 @@ public class RobotState extends SubsystemBase {
   private static IntakeArm intakeArm;
   @Getter
   private static Pose2d targetRobotPose;
+  @Getter
+  private static Pose2d targetShootPose;
   @Getter
   private static Drive drive;
   @Getter
@@ -182,11 +188,11 @@ public class RobotState extends SubsystemBase {
             public void setVoltage(double voltage){}
             public void updateInputs(SpindexerIOInputs io){}
         });
-        feeder = new Feeder(new FeederIO() {
-            public void stop(){}
-            public void setVoltage(double voltage){}
-            public void updateInputs(FeederIOInputs io){}
-        });
+        // feeder = new Feeder(new FeederIO() {
+        //     public void stop(){}
+        //     public void setVoltage(double voltage){}
+        //     public void updateInputs(FeederIOInputs io){}
+        // });
         flywheel = new Flywheel(new FlywheelIO() {
             public void stop(){}
             public void updateInputs(FlywheelIOInputs io){}
@@ -256,15 +262,15 @@ public class RobotState extends SubsystemBase {
             public void resetRotationCount(){}
         });
         spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
-        feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
+        // feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
         // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
         climb = null; //new Climb(new ClimbIOTalonFX(0, 0, "Takeover", 20, false, false, true, 1.0));
-
-        // Simulated subsystems
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
+
+        // Simulated subsystems
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         intakeArm = new IntakeArm(new IntakeArmIO() {
             public void stop(){}
@@ -308,26 +314,26 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        // turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 620.071));
-        turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 332.806));
+        // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
             new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
         //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 2, true, false, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
-        // localization = new Localization(
-        //     drive::addVisionMeasurement,
-        //     null,
-        //     new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
-        // spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
-                spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            new LocalizationIOQuestNav("questnav"),
+            new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 20, true, false, 10));
+                // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
-        // hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
-        hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
-        feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
-        // flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
-        flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
+        hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, false, 190));
+        // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
+        feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 0, true, false, 3.666666));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
+        // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         // fuelDetection = new FuelDetection(
         //     new FuelDetectionIOPhotonVisionSim(
@@ -416,6 +422,16 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
+        Zones currentZone = RobotZone.getZone();
+        if (currentZone == Zones.ALLIANCE) {
+          setShootTarget(ShootTarget.SCORING_HUB);
+        } else if (currentZone == Zones.OUTPOST) {
+          setShootTarget(ShootTarget.PASSING_OUTPOST); 
+        } else if (currentZone == Zones.DEPOT) {
+          setShootTarget(ShootTarget.PASSING_DEPOT); 
+        } else {
+          setShootTarget(ShootTarget.NONE);
+        }
         // updateAim();
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
