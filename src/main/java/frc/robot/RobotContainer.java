@@ -4,8 +4,11 @@
 package frc.robot;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
 import frc.robot.RobotState;
+import frc.robot.subsystems.localization.LocalizationConstants;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -22,6 +25,9 @@ public class RobotContainer {
   private static final CommandJoystick leftJoystick = new CommandJoystick(0);
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
+
+  private static final Pose3d POSE_RESET_POSITION =
+      new Pose3d(10.0, 10.0, 0.0, new Rotation3d(0, 0, 0));
 
   public RobotContainer() {
     NemesisAutoBuilder.initialize();
@@ -46,6 +52,18 @@ public class RobotContainer {
                 RobotState.getDrive())
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
+    rightJoystick
+        .button(7)
+        .onTrue(
+            Commands.runOnce(
+                () -> {
+                  RobotState.getDrive().setPose(POSE_RESET_POSITION.toPose2d());
+                  RobotState
+                      .getLocalization()
+                      .setQuestPose(POSE_RESET_POSITION.plus(LocalizationConstants.robotToQuest));
+                },
+                RobotState.getDrive())
+                .ignoringDisable(true));
     // rightJoystick.button(2).whileTrue(
     // Commands.parallel(
     // RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
