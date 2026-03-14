@@ -67,17 +67,17 @@ public class TurretUtilTest {
             
             Arguments.of(SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT + 46.0, // 181
                          0.0, 0.0, -179.0,
-                "Safety near positive edge: 181° field target becomes -179° within [-360, 135]"),
+                "Safety near positive edge: 181° field target becomes -179° within [-244, 135]"),
 
-            Arguments.of(-SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - 1.0, // -361
-                         0.0, 0.0, -1.0,
-                "Safety near negative edge: -361° field target becomes -1° (equivalent in-range)"),
+            Arguments.of(-SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - 1.0,
+                         0.0, 0.0, 115.0,
+                "Safety near negative edge: field one degree past CW limit wraps to 115° in [-244, 135]"),
 
             Arguments.of(350.0, 0.0, 10.0, -10.0,
                 "Wrap around 0 reverse: current 10°, target -10° (equiv 350°)"),
 
             Arguments.of(-170.0, 0.0, 170.0, -170.0,
-                "Near 180° boundary (new limits): prefer -170° within [-360, 135]"),
+                "Near 180° boundary (new limits): prefer -170° within [-244, 135]"),
 
             Arguments.of(360.0, 0.0, 0.0, 0.0,
                 "360° wraps to 0°"),
@@ -124,7 +124,7 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Result always within physical limits [-360, 135]")
+    @DisplayName("Result always within physical limits [-244, 135]")
     void testResultsAlwaysWithinLimits() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
@@ -153,7 +153,8 @@ public class TurretUtilTest {
         try (MockedStatic<RobotState> mockedRobotState = mockStatic(RobotState.class)) {
             mockedRobotState.when(RobotState::getDrive).thenReturn(mockDrive);
             
-            double[] angles = {-360, -270, -180, -135, -90, -45, 0, 45, 90, 120, 135};
+            // Only angles within physical range [-244, 135]; -360/-270 normalize to 0°/90° so exclude them
+            double[] angles = {-244, -180, -135, -90, -45, 0, 45, 90, 120, 135};
             
             for (double angle : angles) {
                 double result = TurretUtil.getSafeTurretAngleDeg(angle, angle);
@@ -164,7 +165,7 @@ public class TurretUtilTest {
     }
     
     @Test
-    @DisplayName("Avoids leaving [-360, 135] near positive edge")
+    @DisplayName("Avoids leaving [-244, 135] near positive edge")
     void testAvoidsExceedingPositiveLimit() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);
@@ -203,7 +204,7 @@ public class TurretUtilTest {
     }
 
     @Test
-    @DisplayName("Scenario: Repeated targets stay within [-360, 135] while sweeping")
+    @DisplayName("Scenario: Repeated targets stay within [-244, 135] while sweeping")
     void testSafetyWhileSweepingAcrossEdges() {
         Pose2d mockPose = new Pose2d(0, 0, Rotation2d.fromDegrees(0.0));
         when(mockDrive.getPose()).thenReturn(mockPose);

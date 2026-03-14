@@ -311,13 +311,9 @@ public class ShootWhileMove {
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
-      double targetX = (FieldConstants.Red.HUB_LEFT_X + FieldConstants.Red.HUB_RIGHT_X) / 2.0;
-      double targetY = (FieldConstants.Red.HUB_LEFT_Y + FieldConstants.Red.HUB_RIGHT_Y) / 2.0;
-      return new Translation2d(targetX, targetY);
+      return new Translation2d(FieldConstants.Red.HUB_CENTER_X, FieldConstants.Red.HUB_CENTER_Y);
     } else {
-      double targetX = (FieldConstants.Blue.HUB_LEFT_X + FieldConstants.Blue.HUB_RIGHT_X) / 2.0;
-      double targetY = (FieldConstants.Blue.HUB_LEFT_Y + FieldConstants.Blue.HUB_RIGHT_Y) / 2.0;
-      return new Translation2d(targetX, targetY);
+      return new Translation2d(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y);
     }
   }
 
