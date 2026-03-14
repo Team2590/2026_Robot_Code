@@ -37,7 +37,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   );
 
   // Tilt tracking for Quest validity detection
-  private static final double TILT_THRESHOLD_RAD = Math.toRadians(10); // 30 degrees
+  private static final double TILT_THRESHOLD_RAD = Math.toRadians(10);
   private boolean questInvalid = false;
 
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
