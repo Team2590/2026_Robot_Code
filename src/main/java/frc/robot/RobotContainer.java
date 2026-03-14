@@ -23,6 +23,8 @@ public class RobotContainer {
   @Getter
   private static final CommandJoystick rightJoystick = new CommandJoystick(1);
 
+  private static final Pose2d RESET_POSE = new Pose2d(12.967, 4, new Rotation2d());
+
   public RobotContainer() {
     NemesisAutoBuilder.initialize();
     NemesisAutoBuilder.registerExampleAutos();
@@ -40,10 +42,7 @@ public class RobotContainer {
     // Existing bindings
     rightJoystick.button(5)
         .onTrue(
-            Commands.runOnce(
-                () -> RobotState.getDrive().setPose(
-                    new Pose2d(RobotState.getDrive().getPose().getTranslation(), new Rotation2d())),
-                RobotState.getDrive())
+            Commands.runOnce(() -> RobotState.getDrive().setPose(RESET_POSE))
                 .ignoringDisable(true));
     rightJoystick.button(6).onTrue(Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose()));
     rightJoystick.button(2).whileTrue(

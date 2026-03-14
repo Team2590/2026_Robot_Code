@@ -263,4 +263,4 @@ public class Localization extends SubsystemBase {
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
   }
-} 
+}
