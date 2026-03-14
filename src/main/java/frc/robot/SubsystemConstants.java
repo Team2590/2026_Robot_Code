@@ -77,5 +77,5 @@ public final class SubsystemConstants {
     public static final int busUtilMax = 1;
   }
 
-  public static boolean tuningMode = false;
+  public static boolean tuningMode = true;
 }
