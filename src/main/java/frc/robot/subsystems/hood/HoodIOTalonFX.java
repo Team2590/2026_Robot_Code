@@ -16,6 +16,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
 import frc.robot.PhysicalConstants;
 
@@ -110,6 +111,12 @@ public class HoodIOTalonFX implements HoodIO {
     inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
     inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
+
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    } else {
+      cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    }
 
     updateTunableNumbers();
   }
