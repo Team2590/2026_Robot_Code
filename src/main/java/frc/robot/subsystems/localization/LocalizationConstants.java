@@ -34,6 +34,24 @@ public class LocalizationConstants {
           0,
           new Rotation3d(0, 0, 0));
 
+  // MEDUSA CONSTANTS
+  public static final String REAR_CAMERA_NAME_MEDUSA = "1mp_arducam_device_8";
+  public static final String FRONT_CAMERA_NAME_MEDUSA = "1mp_arducam_device_8";
+
+  // Robot to camera transforms
+  public static Transform3d ROBOT_TO_REAR_CAMERA_MEDUSA =
+      new Transform3d(
+          Units.inchesToMeters(-14.372),
+          Units.inchesToMeters(0.500),
+          Units.inchesToMeters(6.811),
+          new Rotation3d(0, Math.toRadians(-20), Math.PI));
+  public static Transform3d ROBOT_TO_FRONT_CAMERA_MEDUSA =
+      new Transform3d(
+          Units.inchesToMeters(15.110),
+          Units.inchesToMeters(-4.399),
+          Units.inchesToMeters(13.106),
+          new Rotation3d(0, Math.toRadians(-20), 0));
+
   // Basic filtering thresholds
   public static double maxAmbiguity = 0.2;
   public static double maxZError = 0.75;

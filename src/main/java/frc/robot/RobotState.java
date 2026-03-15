@@ -331,7 +331,10 @@ public class RobotState extends SubsystemBase {
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
-            new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
+            new LocalizationIOPhotonVisionSim(List.of(
+              new CameraConfig(LocalizationConstants.REAR_CAMERA_NAME_MEDUSA, LocalizationConstants.ROBOT_TO_REAR_CAMERA_MEDUSA),
+              new CameraConfig(LocalizationConstants.FRONT_CAMERA_NAME_MEDUSA, LocalizationConstants.ROBOT_TO_FRONT_CAMERA_MEDUSA)
+            ), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 10, true, false, 10));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
@@ -367,7 +370,10 @@ public class RobotState extends SubsystemBase {
         localization = new Localization(
             drive::addVisionMeasurement,
             null,
-            new LocalizationIOPhotonVisionSim(List.of(new CameraConfig(LocalizationConstants.PHOTON_TEST_CAMERA_NAME, LocalizationConstants.robotToPhotonTestCamera)), () -> drive.getPose()));
+            new LocalizationIOPhotonVisionSim(List.of(
+              new CameraConfig(LocalizationConstants.REAR_CAMERA_NAME_MEDUSA, LocalizationConstants.ROBOT_TO_REAR_CAMERA_MEDUSA),
+              new CameraConfig(LocalizationConstants.FRONT_CAMERA_NAME_MEDUSA, LocalizationConstants.ROBOT_TO_FRONT_CAMERA_MEDUSA)
+            ), () -> drive.getPose()));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
