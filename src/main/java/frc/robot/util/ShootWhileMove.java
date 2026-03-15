@@ -238,11 +238,11 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(5.7341, 1850.0);
     flywheelSpeedMap.put(6.6485, 1975.0);
 
-    timeOfFlightMap.put(1.38, 0.90);
-    timeOfFlightMap.put(1.88, 1.09);
-    timeOfFlightMap.put(3.15, 1.11);
-    timeOfFlightMap.put(4.55, 1.12);
-    timeOfFlightMap.put(5.68, 1.16);
+    timeOfFlightMap.put(1.365, 0.856);
+    timeOfFlightMap.put(2.327, 0.88);
+    timeOfFlightMap.put(2.887, 0.985);
+    timeOfFlightMap.put(4.193, 0.99);
+    timeOfFlightMap.put(4.23, 1.023);
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
