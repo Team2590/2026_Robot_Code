@@ -159,10 +159,13 @@ public class Localization extends SubsystemBase {
     // Initialize logging values
     allRobotPoses.clear();
 
-    // Loop over cameras
+    // Loop over cameras and QuestNav (QuestNav is last when present)
     for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
+      boolean isQuestNav = questNavIO != null && cameraIndex == io.length - 1;
+      String sourceName = isQuestNav ? "QuestNav" : ("Camera" + cameraIndex);
+
       io[cameraIndex].updateInputs(inputs[cameraIndex]);
-      Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
+      Logger.processInputs("Localization/" + sourceName, inputs[cameraIndex]);
 
       // Initialize logging values
       List<Pose3d> tagPoses = tagPosesByCamera[cameraIndex];
@@ -184,7 +187,7 @@ public class Localization extends SubsystemBase {
         }
       }
       Logger.recordOutput(
-          "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
+          "Localization/" + sourceName + "TagIds", inputs[cameraIndex].tagIds);
 
       // Loop over pose observations
       for (var observation : inputs[cameraIndex].poseObservations) {
@@ -246,9 +249,9 @@ public class Localization extends SubsystemBase {
         }
       }
 
-      // Log camera data
+      // Log camera/QuestNav data
       Logger.recordOutput(
-          "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+          "Localization/" + sourceName + "/RobotPoses",
           copyToArray(robotPoses, cameraIndex));
 
       allRobotPoses.addAll(robotPoses);

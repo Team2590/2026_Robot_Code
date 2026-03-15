@@ -125,7 +125,7 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static FuelDetection fuelDetection;
 
-  private static boolean UPDATE_QUEST = true;
+  private static boolean UPDATE_QUEST = false;
 
   public static boolean getUpdateQuest() {
     return UPDATE_QUEST;
