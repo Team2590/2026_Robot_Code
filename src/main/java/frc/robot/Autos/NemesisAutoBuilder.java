@@ -10,7 +10,6 @@ import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.CommandFactories.IntakeFactory;
-import frc.robot.commands.Aim;
 import frc.robot.commands.HoodCharacterization;
 
 import org.littletonrobotics.junction.Logger;
@@ -226,10 +225,6 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command aimAndShoot1 = new Aim();
-                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShoot1)
-                    .ifPresent(timedActions::add);
-
                 Command dropIntake = IntakeFactory.deployIntake0AndStow1();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
@@ -242,9 +237,7 @@ public class NemesisAutoBuilder {
                 createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
-                Command aimAndShoot7 = new Aim();
-                createTimedActionAtWaypoint(7, waypointTimes, samples, aimAndShoot7)
-                    .ifPresent(timedActions::add);
+                // Aiming and flywheel/hood control are handled continuously by default commands.
 
                 choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
             }
@@ -271,14 +264,6 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 10) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command aimAndShootAndDropIntake = new ParallelCommandGroup(new Aim(), IntakeFactory.runIntake0());
-                createTimedActionAtWaypoint(2, waypointTimes, samples, aimAndShootAndDropIntake)
-                    .ifPresent(timedActions::add);
-
-                Command raiseIntakeAndShoot = new ParallelCommandGroup(new Aim(), IntakeFactory.setIntake0HomePos());
-                createTimedActionAtWaypoint(3, waypointTimes, samples, raiseIntakeAndShoot)
-                    .ifPresent(timedActions::add);
-
                 Command dropAndRunIntake = IntakeFactory.runIntake0();
                 createTimedActionAtWaypoint(6, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
@@ -287,9 +272,7 @@ public class NemesisAutoBuilder {
                 createTimedActionAtWaypoint(7, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
-                Command aimAndShoot = new Aim();
-                createTimedActionAtWaypoint(9, waypointTimes, samples, aimAndShoot)
-                    .ifPresent(timedActions::add);
+                // Aiming and flywheel/hood control are handled continuously by default commands.
 
                 choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);
             }
@@ -318,10 +301,6 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command aimAndShoot1 = new Aim();
-                createTimedActionAtWaypoint(1, waypointTimes, samples, aimAndShoot1)
-                    .ifPresent(timedActions::add);
-
                 Command dropIntake = IntakeFactory.deployIntake0AndStow1();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
@@ -334,9 +313,7 @@ public class NemesisAutoBuilder {
                 createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
-                Command aimAndShoot7 = new Aim();
-                createTimedActionAtWaypoint(7, waypointTimes, samples, aimAndShoot7)
-                    .ifPresent(timedActions::add);
+                // Aiming and flywheel/hood control are handled continuously by default commands.
 
                 choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions("StartCTrench", timedActions);
             }
