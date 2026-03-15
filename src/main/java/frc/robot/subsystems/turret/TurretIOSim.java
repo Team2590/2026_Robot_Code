@@ -40,7 +40,6 @@ public class TurretIOSim implements TurretIO {
     inputs.velocityDegreesPerSec = Units.radiansToDegrees(sim.getAngularVelocityRadPerSec());
     inputs.targetDegrees = this.targetDegrees;
     inputs.supplyCurrentAmps = sim.getCurrentDrawAmps();
-    inputs.torqueCurrentAmps = sim.getCurrentDrawAmps();
     if (closedLoop) {
       double pidVolts = pid.calculate(
           inputs.positionDegrees, targetDegrees);
@@ -48,7 +47,6 @@ public class TurretIOSim implements TurretIO {
     }
     sim.setInputVoltage(appliedVoltage);
     inputs.appliedVoltage = appliedVoltage;
-    inputs.tempCelsius = 25.0;
 
     inputs.potentiometerConnected = true;
     inputs.potentiometerPositionDegrees = inputs.positionDegrees;

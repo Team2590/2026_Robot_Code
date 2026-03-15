@@ -24,16 +24,16 @@ import frc.robot.util.LoggedTunableNumber;
 public class IntakeArmIOTalonFX implements IntakeArmIO {
     private TalonFX leader;
     private LoggedTunableNumber kS =
-      new LoggedTunableNumber("IntakeArm/kS", 0);
+      new LoggedTunableNumber("IntakeArm/kS", 0.27331);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("IntakeArm/kV", 0);
+      new LoggedTunableNumber("IntakeArm/kV", 545.30025);
   private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 10);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 3.7);
   private LoggedTunableNumber kI = new LoggedTunableNumber("IntakeArm/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("IntakeArm/kD", 0);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("IntakeArm/cruiseVelocity", 3000);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("IntakeArm/acceleration", 150);
+      new LoggedTunableNumber("IntakeArm/cruiseVelocity", 4000);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("IntakeArm/acceleration", 800);
   private LoggedTunableNumber jerk = new LoggedTunableNumber("IntakeArm/jerk", 1500);
     private TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
     private Slot0Configs slot0Configs = talonFXConfig.Slot0;
@@ -42,8 +42,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private StatusSignal<AngularVelocity> velocityRoPS;
     private StatusSignal<Voltage> appliedVoltage;
     private StatusSignal<Current> supplyCurrent;
-    private StatusSignal<Current> torqueCurrent;
-    private StatusSignal<Temperature> tempCelsius;
     private double reduction;
     private double targetDegrees = 0.0;
 
@@ -80,28 +78,24 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         velocityRoPS = leader.getVelocity();
         appliedVoltage = leader.getMotorVoltage();
         supplyCurrent = leader.getSupplyCurrent();
-        torqueCurrent = leader.getTorqueCurrent();
-        tempCelsius = leader.getDeviceTemp();
         this.reduction = reduction;
 
         BaseStatusSignal.setUpdateFrequencyForAll(
-                50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
+                50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent);
         leader.optimizeBusUtilization(0, 1);
     }
 
     @Override
     public void updateInputs(IntakeArmIOInputs inputs) {
         inputs.connected = BaseStatusSignal.refreshAll(
-                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent)
                 .isOK();
         // SensorToMechanismRatio is set, so position/velocity are already in mechanism rotations
         inputs.positionDegrees = Units.rotationsToDegrees(positionRotations.getValueAsDouble());
         inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocityRoPS.getValueAsDouble());
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-        inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-        inputs.tempCelsius = tempCelsius.getValueAsDouble();
-        inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
+        inputs.velocityRotationsPerSecond = velocityRoPS.getValueAsDouble() / reduction;
         inputs.targetDegrees = targetDegrees;
 
         if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
@@ -144,6 +138,21 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     if (kG.hasChanged(0)) {
         slot0Configs.kG = kG.get();
         configChanged = true;
+    }
+
+    if (cruiseVelocity.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicCruiseVelocity = cruiseVelocity.get();
+      configChanged = true;
+    }
+
+    if (acceleration.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicAcceleration = acceleration.get();
+      configChanged = true;
+    }
+
+    if (jerk.hasChanged(0)) {
+      motionMagicConfigs.MotionMagicJerk = jerk.get();
+      configChanged = true;
     }
 
     if (configChanged) {

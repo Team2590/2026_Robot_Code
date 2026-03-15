@@ -73,6 +73,6 @@ public void setVoltage0(double voltage) {
 }
 
 public double getCharacterizationVelocity0() {
-return inputs0.velocityDegreesPerSec;
+return inputs0.velocityRotationsPerSecond;
 }
 }

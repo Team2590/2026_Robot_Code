@@ -12,6 +12,7 @@ import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Filesystem;
 import frc.robot.FieldConstants;
 import frc.robot.FieldConstants.Blue;
@@ -29,7 +30,7 @@ public class ShootWhileMove {
     MECHADV
   }
 
-  public static final CalculationMethod METHOD = CalculationMethod.NEMESIS;
+  public static final CalculationMethod METHOD = CalculationMethod.MECHADV;
 
   public static class ShootWhileMoveOutputs {
     public double flywheelRPM = 0.0;
@@ -238,15 +239,18 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(5.7341, 1850.0);
     flywheelSpeedMap.put(6.6485, 1975.0);
 
-    timeOfFlightMap.put(1.38, 0.90);
-    timeOfFlightMap.put(1.88, 1.09);
-    timeOfFlightMap.put(3.15, 1.11);
-    timeOfFlightMap.put(4.55, 1.12);
-    timeOfFlightMap.put(5.68, 1.16);
+    timeOfFlightMap.put(1.365, 0.856);
+    timeOfFlightMap.put(2.327, 0.88);
+    timeOfFlightMap.put(2.887, 0.985);
+    timeOfFlightMap.put(4.193, 0.99);
+    timeOfFlightMap.put(4.23, 1.023);
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
-    Pose2d estimatedPose = RobotState.getDrive().getPose();
+    Pose2d estimatedPose =
+        (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)
+            ? RobotState.getDrive().getPose()
+            : RobotState.getLocalization().getQuestNavIO().getRobotPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
 
     if (METHOD == CalculationMethod.NEMESIS) {
@@ -278,9 +282,9 @@ public class ShootWhileMove {
 
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond
-            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
+            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond
-            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
+            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
         robotRelativeVelocity.omegaRadiansPerSecond);
 
     ChassisSpeeds fieldRelativeTurretVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
