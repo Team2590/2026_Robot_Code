@@ -2,6 +2,7 @@ package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
+import frc.robot.util.ShootWhileMove;
 import frc.robot.RobotState.ShootTarget;
 import frc.robot.util.RobotZone;
 import frc.robot.util.RobotZone.Zones;
@@ -15,12 +16,6 @@ public class Aim extends Command {
 
     @Override
     public void execute() {
-        // Fix this when we get shooting while moving
-        // ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
-        // RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
-        // RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
-        // RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
-        
         Zones zone = RobotZone.getZone();
 
         if (zone == Zones.ALLIANCE) {
@@ -32,5 +27,10 @@ public class Aim extends Command {
         } else {
           RobotState.setShootTarget(ShootTarget.NONE);
         }
+        // Fix this when we get shooting while moving
+        ShootWhileMoveOutputs outputs = RobotState.getShootWhileMoveOutputs();
+        RobotState.getTurret().setPositionDegreesFieldRelative(outputs.turretPositionDegrees);
+        RobotState.getHood().setPositionDegrees(outputs.hoodPositionDegrees);
+        RobotState.getFlywheel().runFlywheelRPM(outputs.flywheelRPM);
     }
 }

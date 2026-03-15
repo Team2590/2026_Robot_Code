@@ -1,8 +1,13 @@
 package frc.robot;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+
 public final class FieldConstants {
   public static final double FIELD_LENGTH = 16.54;
   public static final double FIELD_WIDTH = 8.21;
+  public static final Pose2d BLUE_HUB = new Pose2d(Blue.HUB_CENTER_X, Blue.HUB_CENTER_Y, new Rotation2d());
+  public static final Pose2d RED_HUB = new Pose2d(Red.HUB_CENTER_X, Red.HUB_CENTER_Y, new Rotation2d());
   public static final double FIELD_COR = 0.1;
 
   public static final class Blue {
@@ -16,8 +21,8 @@ public final class FieldConstants {
     public static final double HUB_LEFT_Y = 4.514;
     public static final double HUB_RIGHT_X = 3.496;
     public static final double HUB_RIGHT_Y = 3.577;
-    public static final double HUB_CENTER_X = 4.501;
-    public static final double HUB_CENTER_Y = 4.045;
+    public static final double HUB_CENTER_X = 4.642;
+    public static final double HUB_CENTER_Y = 4.014;
 
     public static final double CLIMB_LEFT_X = 1.484;
     public static final double CLIMB_LEFT_Y = 4.266;
@@ -57,8 +62,8 @@ public final class FieldConstants {
     public static final double HUB_LEFT_Y = 3.578;
     public static final double HUB_RIGHT_X = 12.847;
     public static final double HUB_RIGHT_Y = 4.475;
-    public static final double HUB_CENTER_X = 11.759;
-    public static final double HUB_CENTER_Y = 4.026;
+    public static final double HUB_CENTER_X = 11.914;
+    public static final double HUB_CENTER_Y = 4.014;
 
     public static final double CLIMB_LEFT_X = 14.961;
     public static final double CLIMB_LEFT_Y = 4.621;

@@ -13,6 +13,9 @@ public class FlywheelDefaultCommand extends Command {
   public void execute() {
     if (SubsystemConstants.tuningMode) {
       RobotState.getFlywheel().getIO().setRPMTuning();
+    } else {
+      RobotState.getFlywheel().runFlywheelRPM(
+          RobotState.getShootWhileMoveOutputs().flywheelRPM);
     }
   }
 

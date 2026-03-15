@@ -18,6 +18,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
 
 public class IntakeArmIOTalonFX implements IntakeArmIO {
@@ -102,6 +103,12 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.tempCelsius = tempCelsius.getValueAsDouble();
         inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
         inputs.targetDegrees = targetDegrees;
+
+        if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    } else {
+      talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+    }
 
         updateTunableNumbers();
     }
