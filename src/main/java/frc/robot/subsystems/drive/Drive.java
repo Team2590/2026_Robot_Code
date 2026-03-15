@@ -45,13 +45,19 @@ public class Drive extends SubsystemBase {
 
   private SwerveDriveKinematics kinematics;
   private Rotation2d rawGyroRotation = new Rotation2d();
-  private SwerveModulePosition[] lastModulePositions = // For delta tracking
+  private final SwerveModulePosition[] lastModulePositions = // For delta tracking
       new SwerveModulePosition[] {
           new SwerveModulePosition(),
           new SwerveModulePosition(),
           new SwerveModulePosition(),
           new SwerveModulePosition()
       };
+  // Reused buffers for odometry updates to avoid per-sample allocations
+  private final SwerveModulePosition[] odometryModulePositions = new SwerveModulePosition[4];
+  private final SwerveModulePosition[] odometryModuleDeltas = new SwerveModulePosition[] {
+      new SwerveModulePosition(), new SwerveModulePosition(),
+      new SwerveModulePosition(), new SwerveModulePosition()
+  };
   private SwerveDrivePoseEstimator poseEstimator;
 
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
@@ -125,15 +131,20 @@ public class Drive extends SubsystemBase {
     int sampleCount = sampleTimestamps.length;
     for (int i = 0; i < sampleCount; i++) {
       // Read wheel positions and deltas from each module
-      SwerveModulePosition[] modulePositions = new SwerveModulePosition[4];
-      SwerveModulePosition[] moduleDeltas = new SwerveModulePosition[4];
       for (int moduleIndex = 0; moduleIndex < 4; moduleIndex++) {
-        modulePositions[moduleIndex] = modules[moduleIndex].getOdometryPositions()[i];
-        moduleDeltas[moduleIndex] = new SwerveModulePosition(
-            modulePositions[moduleIndex].distanceMeters
-                - lastModulePositions[moduleIndex].distanceMeters,
-            modulePositions[moduleIndex].angle);
-        lastModulePositions[moduleIndex] = modulePositions[moduleIndex];
+        // Current position from module odometry buffer
+        SwerveModulePosition currentPosition = modules[moduleIndex].getOdometryPositions()[i];
+        odometryModulePositions[moduleIndex] = currentPosition;
+
+        // Compute delta from last module position, reusing existing objects
+        SwerveModulePosition lastPosition = lastModulePositions[moduleIndex];
+        SwerveModulePosition delta = odometryModuleDeltas[moduleIndex];
+        delta.distanceMeters = currentPosition.distanceMeters - lastPosition.distanceMeters;
+        delta.angle = currentPosition.angle;
+
+        // Update last position snapshot
+        lastPosition.distanceMeters = currentPosition.distanceMeters;
+        lastPosition.angle = currentPosition.angle;
       }
 
       // Update gyro angle
@@ -142,12 +153,12 @@ public class Drive extends SubsystemBase {
         rawGyroRotation = gyroInputs.odometryYawPositions[i];
       } else {
         // Use the angle delta from the kinematics and module deltas
-        Twist2d twist = kinematics.toTwist2d(moduleDeltas);
+        Twist2d twist = kinematics.toTwist2d(odometryModuleDeltas);
         rawGyroRotation = rawGyroRotation.plus(new Rotation2d(twist.dtheta));
       }
 
       // Apply update
-      poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, modulePositions);
+      poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, odometryModulePositions);
     }
   }
 
