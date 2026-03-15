@@ -17,6 +17,7 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
@@ -56,7 +57,11 @@ public class RobotContainer {
     rightJoystick.button(2).whileTrue(
     Commands.parallel(
     RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-    RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)));
+    RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
+    Commands.sequence(
+        RobotState.getIntakeArm().setIntakeArm0Position(IntakeArm.intakePush.get()),
+        Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
+        RobotState.getIntakeArm().setIntakeArm0Position(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS))));
      rightJoystick.button(1).onTrue(IntakeFactory.runIntake0());
     // rightJoystick.button(3).onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(1).onTrue(IntakeFactory.runIntake1());

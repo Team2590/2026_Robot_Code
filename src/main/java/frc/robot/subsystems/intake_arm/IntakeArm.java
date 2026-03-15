@@ -3,11 +3,14 @@ package frc.robot.subsystems.intake_arm;
 import org.littletonrobotics.junction.Logger;
 
 import frc.robot.SubsystemConstants;
+import frc.robot.util.LoggedTunableNumber;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class IntakeArm extends SubsystemBase {
+  public static final LoggedTunableNumber intakePush =
+      new LoggedTunableNumber("IntakeArm/intakePush", 10.0);
   public IntakeArmIO intakeArmIO0;
   public IntakeArmIO intakeArmIO1;
   private IntakeArmIOInputsAutoLogged inputs0 = new IntakeArmIOInputsAutoLogged();
