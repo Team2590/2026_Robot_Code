@@ -69,6 +69,7 @@ import frc.robot.subsystems.feeder.FeederIO;
 import frc.robot.subsystems.feeder.FeederIOSim;
 import frc.robot.subsystems.feeder.FeederIOTalonFX;
 import frc.robot.subsystems.fuel_detection.FuelDetection;
+import frc.robot.subsystems.fuel_detection.FuelDetectionIO;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVision;
 import frc.robot.subsystems.fuel_detection.FuelDetectionConstants;
 import frc.robot.subsystems.fuel_detection.FuelDetectionIOPhotonVisionSim;
@@ -331,15 +332,15 @@ public class RobotState extends SubsystemBase {
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
         // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
-        // fuelDetection = new FuelDetection(
-        //     new FuelDetectionIOPhotonVisionSim(
-        //         List.of(
-        //           new LocalizationIOPhotonVision.CameraConfig("LeftFuelCamera", FuelDetectionConstants.robotToLeftFuelCam),
-        //           new LocalizationIOPhotonVision.CameraConfig("RightFuelCamera", FuelDetectionConstants.robotToRightFuelCam)
-        //         ),
-        //         () -> drive.getPose()
-        //     )
-        // );
+        // Use a no-op implementation for fuel detection on Medusa to avoid sim overhead.
+        fuelDetection = new FuelDetection(new FuelDetectionIO() {
+          @Override
+          public void updateInputs(FuelDetectionIOInputs inputs) {
+            inputs.numTargets[0] = 0;
+            inputs.bestFuelPose = new Pose3d();
+            inputs.seenFuelPoses = new Pose3d[0];
+          }
+        });
         break;
       case SIM:
         intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
