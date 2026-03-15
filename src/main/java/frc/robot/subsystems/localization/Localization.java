@@ -116,7 +116,10 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
+    // Update Quest IO first when present so we have fresh connection/validity state
     if (questNavIO != null) {
+      int questIndex = io.length - 1;
+      io[questIndex].updateInputs(inputs[questIndex]);
       isQuestInvalid = questNavIO.isQuestInvalid();
     }
 
@@ -144,91 +147,100 @@ public class Localization extends SubsystemBase {
     // Initialize logging values
     allRobotPoses.clear();
 
-    // Loop over cameras
-    for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
-      io[cameraIndex].updateInputs(inputs[cameraIndex]);
-      Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
+    boolean questActive =
+        questNavIO != null && questNavIO.isConnected() && !questNavIO.isQuestInvalid();
 
-      // Initialize logging values
-      List<Pose3d> tagPoses = tagPosesByCamera[cameraIndex];
-      List<Pose3d> robotPoses = robotPosesByCamera[cameraIndex];
-      List<Pose3d> robotPosesAccepted = robotPosesAcceptedByCamera[cameraIndex];
-      List<Pose3d> robotPosesRejected = robotPosesRejectedByCamera[cameraIndex];
-      tagPoses.clear();
-      robotPoses.clear();
-      robotPosesAccepted.clear();
-      robotPosesRejected.clear();
+    if (questActive) {
+      // Quest is connected and valid: skip all camera processing
+      int questIndex = io.length - 1;
+      Logger.processInputs("Localization/Camera" + questIndex, inputs[questIndex]);
+    } else {
+      // Loop over all sources (cameras and optionally Quest)
+      for (int cameraIndex = 0; cameraIndex < inputs.length; cameraIndex++) {
+        io[cameraIndex].updateInputs(inputs[cameraIndex]);
+        Logger.processInputs("Localization/Camera" + cameraIndex, inputs[cameraIndex]);
 
-      // Add tag poses
-      for (int tagId : inputs[cameraIndex].tagIds) {
-        if (tagId >= 0 && tagId < tagPoseById.length) {
-          Pose3d tagPose = tagPoseById[tagId];
-          if (tagPose != null) {
-            tagPoses.add(tagPose);
+        // Initialize logging values
+        List<Pose3d> tagPoses = tagPosesByCamera[cameraIndex];
+        List<Pose3d> robotPoses = robotPosesByCamera[cameraIndex];
+        List<Pose3d> robotPosesAccepted = robotPosesAcceptedByCamera[cameraIndex];
+        List<Pose3d> robotPosesRejected = robotPosesRejectedByCamera[cameraIndex];
+        tagPoses.clear();
+        robotPoses.clear();
+        robotPosesAccepted.clear();
+        robotPosesRejected.clear();
+
+        // Add tag poses
+        for (int tagId : inputs[cameraIndex].tagIds) {
+          if (tagId >= 0 && tagId < tagPoseById.length) {
+            Pose3d tagPose = tagPoseById[tagId];
+            if (tagPose != null) {
+              tagPoses.add(tagPose);
+            }
           }
         }
+        Logger.recordOutput(
+            "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
+
+        // Loop over pose observations
+        for (var observation : inputs[cameraIndex].poseObservations) {
+          // Check whether to reject pose
+          boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
+              || (observation.tagCount() == 1
+                  && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
+              || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
+
+              // Must be within the field boundaries
+              || observation.pose().getX() < 0.0
+              || observation.pose().getX() > aprilTagLayout.getFieldLength()
+              || observation.pose().getY() < 0.0
+              || observation.pose().getY() > aprilTagLayout.getFieldWidth();
+          robotPoses.add(observation.pose());
+          if (rejectPose) {
+            robotPosesRejected.add(observation.pose());
+          } else {
+            robotPosesAccepted.add(observation.pose());
+          }
+
+          // Skip if rejected
+          if (rejectPose) {
+            continue;
+          }
+
+          // For other vision observations (e.g., PhotonVision), calculate standard
+          // deviations and send as corrections
+          double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
+          double linearStdDev = linearStdDevBaseline * stdDevFactor;
+          double angularStdDev = angularStdDevBaseline * stdDevFactor;
+          if (observation.type() == PoseObservationType.MEGATAG_2) {
+            linearStdDev *= linearStdDevMegatag2Factor;
+            angularStdDev *= angularStdDevMegatag2Factor;
+          } else if (cameraIndex < cameraStdDevFactors.length) {
+            linearStdDev *= cameraStdDevFactors[cameraIndex];
+            angularStdDev *= cameraStdDevFactors[cameraIndex];
+          }
+
+          // Send vision observation as correction (PhotonVision / other cameras)
+          reusableStdDevs.set(0, 0, linearStdDev);
+          reusableStdDevs.set(1, 0, linearStdDev);
+          reusableStdDevs.set(2, 0, angularStdDev);
+          consumer.accept(
+              observation.pose().toPose2d(),
+              observation.timestamp(),
+              reusableStdDevs);
+        }
+
+        // Log camera data
+        Logger.recordOutput(
+            "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
+            copyToArray(robotPoses, cameraIndex));
+
+        allRobotPoses.addAll(robotPoses);
       }
-      Logger.recordOutput(
-          "Localization/Camera" + cameraIndex + "TagIds", inputs[cameraIndex].tagIds);
-
-      // Loop over pose observations
-      for (var observation : inputs[cameraIndex].poseObservations) {
-        // Check whether to reject pose
-        boolean rejectPose = observation.tagCount() == 0 // Must have at least one tag
-            || (observation.tagCount() == 1
-                && observation.ambiguity() > maxAmbiguity) // Cannot be high ambiguity
-            || Math.abs(observation.pose().getZ()) > maxZError // Must have realistic Z coordinate
-
-            // Must be within the field boundaries
-            || observation.pose().getX() < 0.0
-            || observation.pose().getX() > aprilTagLayout.getFieldLength()
-            || observation.pose().getY() < 0.0
-            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
-        robotPoses.add(observation.pose());
-        if (rejectPose) {
-          robotPosesRejected.add(observation.pose());
-        } else {
-          robotPosesAccepted.add(observation.pose());
-        }
-
-        // Skip if rejected
-        if (rejectPose) {
-          continue;
-        }
-
-        // For other vision observations (e.g., PhotonVision), calculate standard
-        // deviations and send as corrections
-        double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
-        double linearStdDev = linearStdDevBaseline * stdDevFactor;
-        double angularStdDev = angularStdDevBaseline * stdDevFactor;
-        if (observation.type() == PoseObservationType.MEGATAG_2) {
-          linearStdDev *= linearStdDevMegatag2Factor;
-          angularStdDev *= angularStdDevMegatag2Factor;
-        } else if (cameraIndex < cameraStdDevFactors.length) {
-          linearStdDev *= cameraStdDevFactors[cameraIndex];
-          angularStdDev *= cameraStdDevFactors[cameraIndex];
-        }
-
-        // Send vision observation as correction (PhotonVision / other cameras)
-        reusableStdDevs.set(0, 0, linearStdDev);
-        reusableStdDevs.set(1, 0, linearStdDev);
-        reusableStdDevs.set(2, 0, angularStdDev);
-        consumer.accept(
-            observation.pose().toPose2d(),
-            observation.timestamp(),
-            reusableStdDevs);
-      }
-
-      // Log camera data
-      Logger.recordOutput(
-          "Localization/Camera" + Integer.toString(cameraIndex) + "/RobotPoses",
-          copyToArray(robotPoses, cameraIndex));
-
-      allRobotPoses.addAll(robotPoses);
     }
 
     // Apply Quest pose directly to drive (Quest does not use vision observations)
-    if (questNavIO != null && questNavIO.isConnected() && !questNavIO.isQuestInvalid()) {
+    if (questActive) {
       RobotState.getDrive().setPose(questNavIO.getRobotPose());
     }
   }
