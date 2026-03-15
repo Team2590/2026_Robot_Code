@@ -11,8 +11,6 @@ public interface TurretIO {
     public double velocityRotationsPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;
-    public double torqueCurrentAmps = 0.0;
-    public double tempCelsius = 0.0;
     public double targetDegrees = 0.0;
     public boolean potentiometerConnected = false;
     public double potentiometerPositionDegrees = 0.0;

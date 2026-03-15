@@ -31,8 +31,6 @@ public class TurretIOTalonFX implements TurretIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private StatusSignal<Current> torqueCurrent;
-  private StatusSignal<Temperature> tempCelsius;
   private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.428);
   private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 2.8);
   private LoggedTunableNumber kP = new LoggedTunableNumber("Turret/kP", 15);
@@ -45,8 +43,6 @@ public class TurretIOTalonFX implements TurretIO {
   private MotionMagicConfigs motionMagicConfigs;
   private final AnalogPotentiometer potentiometer;
   private LoggedTunableNumber turretSetpoint = new LoggedTunableNumber("Turret/setpoint", 0);
-  private LoggedTunableNumber spinCompensationLookaheadSec =
-      new LoggedTunableNumber("Turret/spinCompensationLookaheadSec", 0.06);
 
   public TurretIOTalonFX(
       int canId,
@@ -99,26 +95,22 @@ public class TurretIOTalonFX implements TurretIO {
     velocity = talon.getVelocity();
     appliedVoltage = talon.getMotorVoltage();
     supplyCurrent = talon.getSupplyCurrent();
-    torqueCurrent = talon.getTorqueCurrent();
-    tempCelsius = talon.getDeviceTemp();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
+        50.0, position, velocity, appliedVoltage, supplyCurrent
     );
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(TurretIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        position, velocity, appliedVoltage, supplyCurrent)
         .isOK();
     inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
     inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
     inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
 
@@ -188,26 +180,9 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-    // Compensate for robot rotation during turret motion.
-    // While the robot spins, the robot-relative target becomes stale by the time MotionMagic
-    // reaches it. Predict where the robot will be by the lookahead time and adjust the
-    // turret target accordingly (robot rotating + means turret must rotate - to stay locked).
-    // Only apply compensation when the turret has meaningful error to close, so it doesn't
-    // jitter when already on target.
-    double currentPositionDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
-    double error = Math.abs(positionDegrees - currentPositionDeg);
-    double compensatedTarget = positionDegrees;
-
-    if (error > 0.5) {
-      double robotYawRateDegPerSec =
-          Units.radiansToDegrees(RobotState.getDrive().getChassisSpeeds().omegaRadiansPerSecond);
-      double compensationDeg = -robotYawRateDegPerSec * spinCompensationLookaheadSec.get();
-      compensatedTarget += compensationDeg;
-    }
-
     MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-    talon.setControl(mmv.withPosition(Units.degreesToRotations(compensatedTarget) * reduction));
-    this.targetDegrees = compensatedTarget;
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+    this.targetDegrees = positionDegrees;
   }
 
   @Override

@@ -83,15 +83,11 @@ public class ClimbIOSim implements ClimbIO {
 
     inputs.appliedVoltageLeader = appliedVoltage;
     inputs.supplyCurrentAmpsLeader = perMotorAmps;
-    inputs.torqueCurrentAmpsLeader = perMotorAmps;
     inputs.statorCurrentAmpsLeader = perMotorAmps;
-    inputs.tempCelsiusLeader = 0.0;
 
     inputs.appliedVoltageFollower = appliedVoltage;
     inputs.supplyCurrentAmpsFollower = perMotorAmps;
-    inputs.torqueCurrentAmpsFollower = perMotorAmps;
     inputs.statorCurrentAmpsFollower = perMotorAmps;
-    inputs.tempCelsiusFollower = 0.0;
   }
 
   @Override
