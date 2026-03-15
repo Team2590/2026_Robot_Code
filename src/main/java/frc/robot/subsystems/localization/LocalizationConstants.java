@@ -53,6 +53,9 @@ public class LocalizationConstants {
       Double.POSITIVE_INFINITY; // No rotation data available
 
   public static double DISTANCE_THRESHOLD = Units.inchesToMeters(120); // TODO: TUNE VALUE FOR COMP
-
-  public static Matrix<N3, N1> QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+  // QuestNav standard deviation presets
+  public static final Matrix<N3, N1> QUESTNAV_STD_DEVS_HIGH =
+      VecBuilder.fill(1000000, 1000000, 1000000);
+  public static final Matrix<N3, N1> QUESTNAV_STD_DEVS_LOW =
+      VecBuilder.fill(0.02, 0.02, 0.035);
 }
