@@ -125,6 +125,16 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static FuelDetection fuelDetection;
 
+  private static boolean UPDATE_QUEST = true;
+
+  public static boolean getUpdateQuest() {
+    return UPDATE_QUEST;
+  }
+
+  public static void setUpdateQuest(boolean updateQuest) {
+    UPDATE_QUEST = updateQuest;
+  }
+
   /**
    * Helper for safely checking if the climb subsystem exists.
    * Climb is not initialized on MARVIN/MILANO yet (no hardware)
@@ -416,6 +426,9 @@ public class RobotState extends SubsystemBase {
     public void periodic() {
         Logger.recordOutput("sim/componentPoses", componentPoses);
         Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
+        if (DriverStation.isDisabled()) {
+          UPDATE_QUEST = true;
+        }
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
