@@ -49,7 +49,7 @@ public class LocalizationConstants {
       new Transform3d(
           Units.inchesToMeters(15.110),
           Units.inchesToMeters(-4.399),
-          Units.inchesToMeters(13.106),
+          Units.inchesToMeters(12.106),
           new Rotation3d(0, Math.toRadians(-20), 0));
 
   // Basic filtering thresholds
