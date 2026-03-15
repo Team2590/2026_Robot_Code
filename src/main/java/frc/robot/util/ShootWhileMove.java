@@ -29,7 +29,7 @@ public class ShootWhileMove {
     MECHADV
   }
 
-  public static final CalculationMethod METHOD = CalculationMethod.NEMESIS;
+  public static final CalculationMethod METHOD = CalculationMethod.MECHADV;
 
   public static class ShootWhileMoveOutputs {
     public double flywheelRPM = 0.0;
