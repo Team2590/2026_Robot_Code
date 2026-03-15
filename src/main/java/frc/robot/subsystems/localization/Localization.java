@@ -11,6 +11,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotState;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
@@ -50,6 +51,12 @@ public class Localization extends SubsystemBase {
   private final List<Pose3d>[] robotPosesRejectedByCamera;
 
   private final Pose3d[][] robotPosesBuffers;
+
+  private final Timer periodicTimer = new Timer();
+  private double periodicMinSeconds = Double.POSITIVE_INFINITY;
+  private double periodicMaxSeconds = 0.0;
+  private double periodicTotalSeconds = 0.0;
+  private int periodicSamples = 0;
 
   public Localization(VisionConsumer consumer, LocalizationIOQuestNav questNavIO, LocalizationIO... cameraIOs) {
     this.consumer = consumer;
@@ -99,6 +106,8 @@ public class Localization extends SubsystemBase {
       robotPosesAcceptedByCamera[i] = new ArrayList<>();
       robotPosesRejectedByCamera[i] = new ArrayList<>();
     }
+
+    periodicTimer.start();
   }
 
   public void resetQuestPose() {
@@ -119,6 +128,20 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
+    double elapsed = periodicTimer.get();
+    periodicTimer.reset();
+    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
+    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
+    periodicTotalSeconds += elapsed;
+    periodicSamples++;
+    if (periodicSamples % 50 == 0) {
+      double avg = periodicTotalSeconds / periodicSamples;
+      Logger.recordOutput("Perf/LocalizationPeriodic/LastSeconds", elapsed);
+      Logger.recordOutput("Perf/LocalizationPeriodic/MinSeconds", periodicMinSeconds);
+      Logger.recordOutput("Perf/LocalizationPeriodic/MaxSeconds", periodicMaxSeconds);
+      Logger.recordOutput("Perf/LocalizationPeriodic/AvgSeconds", avg);
+    }
+
     if (questNavIO != null) {
       isQuestInvalid = questNavIO.isQuestInvalid();
     }

@@ -168,6 +168,7 @@ public class RobotState extends SubsystemBase {
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
+    periodicTimer.start();
     switch (SubsystemConstants.currentMode) {
       case MARVIN:
         drive = new Drive(
@@ -421,35 +422,35 @@ public class RobotState extends SubsystemBase {
     hood.setDefaultCommand(new HoodDefaultCommand());
   }
 
-    @Override
-    public void periodic() {
-        if (DriverStation.isDisabled()) {
-          UPDATE_QUEST = true;
-        }
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        updateComponentPoses();
-        Zones currentZone = RobotZone.getZone();
-        if (currentZone == Zones.ALLIANCE) {
-          setShootTarget(ShootTarget.SCORING_HUB);
-        } else if (currentZone == Zones.OUTPOST) {
-          setShootTarget(ShootTarget.PASSING_OUTPOST); 
-        } else if (currentZone == Zones.DEPOT) {
-          setShootTarget(ShootTarget.PASSING_DEPOT); 
-        } else {
-          setShootTarget(ShootTarget.NONE);
-        }
-        // updateAim();
-        // RobotZone.logZones();
-        Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
-        Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
-
-        AllianceShiftUtil.ShiftInfo shiftInfo = AllianceShiftUtil.getShiftInfo();
-        Logger.recordOutput("AllianceShift/Phase", shiftInfo.currentPhase().toString());
-        Logger.recordOutput("AllianceShift/ElapsedTime", shiftInfo.elapsedTime());
-        Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
-        Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
-        Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
+  @Override
+  public void periodic() {
+    if (DriverStation.isDisabled()) {
+      UPDATE_QUEST = true;
     }
+    shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+    updateComponentPoses();
+    Zones currentZone = RobotZone.getZone();
+    if (currentZone == Zones.ALLIANCE) {
+      setShootTarget(ShootTarget.SCORING_HUB);
+    } else if (currentZone == Zones.OUTPOST) {
+      setShootTarget(ShootTarget.PASSING_OUTPOST);
+    } else if (currentZone == Zones.DEPOT) {
+      setShootTarget(ShootTarget.PASSING_DEPOT);
+    } else {
+      setShootTarget(ShootTarget.NONE);
+    }
+    // updateAim();
+    // RobotZone.logZones();
+    Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
+    Logger.recordOutput("Odometry/Direction", RobotDirection.getDirection());
+
+    AllianceShiftUtil.ShiftInfo shiftInfo = AllianceShiftUtil.getShiftInfo();
+    Logger.recordOutput("AllianceShift/Phase", shiftInfo.currentPhase().toString());
+    Logger.recordOutput("AllianceShift/ElapsedTime", shiftInfo.elapsedTime());
+    Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
+    Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
+    Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
+  }
 
   public void updateComponentPoses() {
     // componentPoses[0] = turret, componentPoses[1] = hood

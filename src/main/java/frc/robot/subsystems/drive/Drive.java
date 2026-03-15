@@ -21,6 +21,7 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
@@ -59,6 +60,13 @@ public class Drive extends SubsystemBase {
       new SwerveModulePosition(), new SwerveModulePosition()
   };
   private SwerveDrivePoseEstimator poseEstimator;
+
+  // Timing helpers for Drive.periodic()
+  private final Timer periodicTimer = new Timer();
+  private double periodicMinSeconds = Double.POSITIVE_INFINITY;
+  private double periodicMaxSeconds = 0.0;
+  private double periodicTotalSeconds = 0.0;
+  private int periodicSamples = 0;
 
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
@@ -102,10 +110,25 @@ public class Drive extends SubsystemBase {
         new SysIdRoutine.Mechanism(
             (voltage) -> runCharacterization(voltage.in(Volts)), null, this));
 
+    periodicTimer.start();
   }
 
   @Override
   public void periodic() {
+    double elapsed = periodicTimer.get();
+    periodicTimer.reset();
+    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
+    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
+    periodicTotalSeconds += elapsed;
+    periodicSamples++;
+    if (periodicSamples % 50 == 0) {
+      double avg = periodicTotalSeconds / periodicSamples;
+      Logger.recordOutput("Perf/DrivePeriodic/LastSeconds", elapsed);
+      Logger.recordOutput("Perf/DrivePeriodic/MinSeconds", periodicMinSeconds);
+      Logger.recordOutput("Perf/DrivePeriodic/MaxSeconds", periodicMaxSeconds);
+      Logger.recordOutput("Perf/DrivePeriodic/AvgSeconds", avg);
+    }
+
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
     for (var module : modules) {
