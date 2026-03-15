@@ -246,10 +246,6 @@ public class Localization extends SubsystemBase {
 
       allRobotPoses.addAll(robotPoses);
     }
-
-    // Log summary data
-    Logger.recordOutput(
-        "Localization/Summary/RobotPoses", copyAllRobotPoses());
   }
 
   private Pose3d[] copyToArray(List<Pose3d> list, int cameraIndex) {
