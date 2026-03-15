@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 
@@ -26,6 +27,13 @@ public class Robot extends LoggedRobot {
 
   private final RobotContainer m_robotContainer;
   private final RobotState robotState;
+
+  // Timing helpers for the full command loop in robotPeriodic()
+  private final Timer loopTimer = new Timer();
+  private double loopMinSeconds = Double.POSITIVE_INFINITY;
+  private double loopMaxSeconds = 0.0;
+  private double loopTotalSeconds = 0.0;
+  private int loopSamples = 0;
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -52,6 +60,7 @@ public class Robot extends LoggedRobot {
     Logger.recordMetadata("ProjectName", "2026_Robot_Code"); // Set a metadata value
     
     Logger.start();
+    loopTimer.start();
     robotState = new RobotState();
     m_robotContainer = new RobotContainer();
   }
@@ -68,6 +77,8 @@ public class Robot extends LoggedRobot {
    */
   @Override
   public void robotPeriodic() {
+    loopTimer.restart();
+
     // Runs the Scheduler. This is responsible for polling buttons, adding
     // newly-scheduled
     // commands, running already-scheduled commands, removing finished or
@@ -76,6 +87,19 @@ public class Robot extends LoggedRobot {
     // robot's periodic
     // block in order for anything in the Command-based framework to work.
     CommandScheduler.getInstance().run();
+
+    double elapsed = loopTimer.get();
+    loopMinSeconds = Math.min(loopMinSeconds, elapsed);
+    loopMaxSeconds = Math.max(loopMaxSeconds, elapsed);
+    loopTotalSeconds += elapsed;
+    loopSamples++;
+    if (loopSamples % 50 == 0) {
+      double avg = loopTotalSeconds / loopSamples;
+      Logger.recordOutput("Perf/RobotLoop/LastSeconds", elapsed);
+      Logger.recordOutput("Perf/RobotLoop/MinSeconds", loopMinSeconds);
+      Logger.recordOutput("Perf/RobotLoop/MaxSeconds", loopMaxSeconds);
+      Logger.recordOutput("Perf/RobotLoop/AvgSeconds", avg);
+    }
   }
 
   /** This function is called once each time the robot enters Disabled mode. */
