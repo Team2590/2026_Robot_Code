@@ -20,8 +20,6 @@ import edu.wpi.first.wpilibj.Timer;
 import frc.robot.util.RollingAveragePose2d;
 import gg.questnav.questnav.PoseFrame;
 import gg.questnav.questnav.QuestNav;
-import java.util.ArrayList;
-import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
 public class LocalizationIOQuestNav implements LocalizationIO {
@@ -79,8 +77,10 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     // Only update if connected
     if (inputs.connected) {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
+      PoseFrame latestFrame = null;
       if (poseFrames.length > 0) {
-        Pose3d latestQuestPose3d = poseFrames[poseFrames.length - 1].questPose3d();
+        latestFrame = poseFrames[poseFrames.length - 1];
+        Pose3d latestQuestPose3d = latestFrame.questPose3d();
         Rotation3d rotation = latestQuestPose3d.getRotation();
 
         // Detect if Quest is no longer level (pitch or roll exceeded threshold)
@@ -98,29 +98,11 @@ public class LocalizationIOQuestNav implements LocalizationIO {
       Logger.recordOutput("Localization/questPose", getQuestPose());
       Logger.recordOutput("Localization/robotPoseViaQuest", robotPose);
 
-      List<PoseObservation> observations = new ArrayList<>();
-      double timestamp = Timer.getFPGATimestamp() - getTimestamp(); // Approximate latency
-
-      Pose3d robotPose3d =
-          new Pose3d(
-              robotPose.getX(),
-              robotPose.getY(),
-              0,
-              new Rotation3d(
-                  0, 0, robotPose.getRotation().getRadians())); // Assuming Z=0 for QuestNav
-
-      observations.add(
-          new PoseObservation(
-              timestamp,
-              robotPose3d,
-              0.0, // Ambiguity is not provided by QuestNav directly, set to 0
-              1, // Assume 1 tag, as it's a single pose source
-              0.0, // Average tag distance not applicable
-              LocalizationIO.PoseObservationType.QUESTNAV));
-      inputs.poseObservations = observations.toArray(new PoseObservation[0]);
+      // Quest pose is applied directly by Localization when connected; no observations
+      inputs.poseObservations = new PoseObservation[0];
       inputs.latestTargetObservation =
-          new TargetObservation(new Rotation2d(), new Rotation2d()); // Dummy
-      inputs.tagIds = new int[0]; // No AprilTag IDs from QuestNav
+          new TargetObservation(new Rotation2d(), new Rotation2d());
+      inputs.tagIds = new int[0];
     } else {
       inputs.poseObservations = new PoseObservation[0];
     }
@@ -204,8 +186,8 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     questNav.setPose(new Pose3d().plus(LocalizationConstants.robotToQuest));
   }
 
-  public void resetPose(Pose3d pose){
-    questNav.setPose(pose.plus(LocalizationConstants.robotToQuest));
+  public void resetPose(Pose3d robotPose){
+    questNav.setPose(robotPose.plus(LocalizationConstants.robotToQuest));
   }
 
   /**

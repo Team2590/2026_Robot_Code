@@ -43,8 +43,6 @@ public class TurretIOTalonFX implements TurretIO {
   private MotionMagicConfigs motionMagicConfigs;
   private final AnalogPotentiometer potentiometer;
   private LoggedTunableNumber turretSetpoint = new LoggedTunableNumber("Turret/setpoint", 0);
-  private LoggedTunableNumber spinCompensationLookaheadSec =
-      new LoggedTunableNumber("Turret/spinCompensationLookaheadSec", 0.06);
 
   public TurretIOTalonFX(
       int canId,
@@ -182,26 +180,9 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-    // Compensate for robot rotation during turret motion.
-    // While the robot spins, the robot-relative target becomes stale by the time MotionMagic
-    // reaches it. Predict where the robot will be by the lookahead time and adjust the
-    // turret target accordingly (robot rotating + means turret must rotate - to stay locked).
-    // Only apply compensation when the turret has meaningful error to close, so it doesn't
-    // jitter when already on target.
-    double currentPositionDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
-    double error = Math.abs(positionDegrees - currentPositionDeg);
-    double compensatedTarget = positionDegrees;
-
-    if (error > 0.5) {
-      double robotYawRateDegPerSec =
-          Units.radiansToDegrees(RobotState.getDrive().getChassisSpeeds().omegaRadiansPerSecond);
-      double compensationDeg = -robotYawRateDegPerSec * spinCompensationLookaheadSec.get();
-      compensatedTarget += compensationDeg;
-    }
-
     MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-    talon.setControl(mmv.withPosition(Units.degreesToRotations(compensatedTarget) * reduction));
-    this.targetDegrees = compensatedTarget;
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+    this.targetDegrees = positionDegrees;
   }
 
   @Override

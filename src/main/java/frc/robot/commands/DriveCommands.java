@@ -320,13 +320,13 @@ public class DriveCommands {
   public static Command atShootSetpointRight() {
     if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_BLUE.rotateBy(RobotState.getDrive().getRotation()));
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_BLUE.rotateBy(RobotState.getDrive().getRotation())));
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_BLUE);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_BLUE));
       });
     } else {
       return Commands.runOnce(() -> {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_RED.rotateBy(RobotState.getDrive().getRotation()));
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_RED.rotateBy(RobotState.getDrive().getRotation())));
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_RED);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_RED));
       });
     }
   }
@@ -334,13 +334,13 @@ public class DriveCommands {
   public static Command atShootSetpointLeft() {
     if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_BLUE.rotateBy(RobotState.getDrive().getRotation()));
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_BLUE.rotateBy(RobotState.getDrive().getRotation())));
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_BLUE);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_BLUE));
       });
     } else {
       return Commands.runOnce(() -> {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_RED.rotateBy(RobotState.getDrive().getRotation()));
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_RED.rotateBy(RobotState.getDrive().getRotation())));
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_RED);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_RED));
       });
     }
   }
