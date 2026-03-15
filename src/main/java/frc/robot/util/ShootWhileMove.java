@@ -278,9 +278,9 @@ public class ShootWhileMove {
 
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond
-            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
+            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond
-            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
+            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
         robotRelativeVelocity.omegaRadiansPerSecond);
 
     ChassisSpeeds fieldRelativeTurretVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
