@@ -314,4 +314,20 @@ public class DriveCommands {
     Rotation2d lastAngle = new Rotation2d();
     double gyroDelta = 0.0;
   }
+
+  public static Command atShootSetpoint1() {
+    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+      return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(3.649, 1.438, RobotState.getDrive().getRotation())));
+    } else {
+      return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(12.877, 6.672, RobotState.getDrive().getRotation())));
+    }
+  }
+
+  public static Command atShootSetpoint2() {
+    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+      return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(3.649, 6.672, RobotState.getDrive().getRotation())));
+    } else {
+      return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(12.877, 1.438, RobotState.getDrive().getRotation())));
+    }
+  }
 }
