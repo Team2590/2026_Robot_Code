@@ -75,10 +75,13 @@ public class ShootWhileMove {
   private static final double V_PER_RPM_TOP = MOTOR_TO_FLYWHEEL_RATIO * FLYWHEEL_TO_FLYWHEEL_RATIO * TOPSPIN_WHEEL_RADIUS_M * RPM_TO_RADS;
   private static final double V_FACTOR = (V_PER_RPM_BACK + V_PER_RPM_TOP) / 2.0;
 
-  // Ideal angle curve
+  // Ideal angle curve derived from real-life calibration data
+  // Maps distance (meters, hub-to-turret) to hood angle (degrees from vertical)
   private static final double[][] IDEAL_ANGLE_CURVE = {
-      { 1.0, 18.0 }, { 2.0, 22.0 }, { 3.0, 26.0 }, { 4.0, 30.0 },
-      { 5.0, 33.0 }, { 6.0, 36.0 }, { 7.0, 39.0 }, { 8.0, 42.0 }
+      { 1.47, 15.1 }, { 1.77, 16.0 }, { 2.08, 19.0 }, { 2.38, 20.0 },
+      { 2.69, 21.0 }, { 2.99, 22.0 }, { 3.30, 26.0 }, { 3.60, 28.5 },
+      { 3.91, 30.0 }, { 4.21, 31.0 }, { 4.51, 33.0 }, { 4.82, 35.5 },
+      { 5.12, 35.0 }, { 5.43, 34.0 }, { 5.73, 33.0 }, { 6.65, 38.5 }
   };
 
   private static class ShotLookupTable {
@@ -199,31 +202,41 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   static {
-    hoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0));
-    hoodAngleMap.put(1.16, Rotation2d.fromDegrees(12.0));
-    hoodAngleMap.put(1.58, Rotation2d.fromDegrees(14.0));
-    hoodAngleMap.put(2.07, Rotation2d.fromDegrees(18.5));
-    hoodAngleMap.put(2.37, Rotation2d.fromDegrees(22.0));
-    hoodAngleMap.put(2.47, Rotation2d.fromDegrees(23.0));
-    hoodAngleMap.put(2.70, Rotation2d.fromDegrees(24.0));
-    hoodAngleMap.put(2.94, Rotation2d.fromDegrees(25.0));
-    hoodAngleMap.put(3.48, Rotation2d.fromDegrees(27.0));
-    hoodAngleMap.put(3.92, Rotation2d.fromDegrees(32.0));
-    hoodAngleMap.put(4.35, Rotation2d.fromDegrees(34.0));
-    hoodAngleMap.put(4.84, Rotation2d.fromDegrees(38.0));
+    // Calibration data: distance is hub-center to robot-center (inches) + 7" turret offset, converted to meters
+    // Hood angle in degrees, flywheel speed in RPM
+    hoodAngleMap.put(1.4669, Rotation2d.fromDegrees(15.1));
+    hoodAngleMap.put(1.7717, Rotation2d.fromDegrees(16.0));
+    hoodAngleMap.put(2.0765, Rotation2d.fromDegrees(19.0));
+    hoodAngleMap.put(2.3813, Rotation2d.fromDegrees(20.0));
+    hoodAngleMap.put(2.6861, Rotation2d.fromDegrees(21.0));
+    hoodAngleMap.put(2.9909, Rotation2d.fromDegrees(22.0));
+    hoodAngleMap.put(3.2957, Rotation2d.fromDegrees(26.0));
+    hoodAngleMap.put(3.6005, Rotation2d.fromDegrees(28.5));
+    hoodAngleMap.put(3.9053, Rotation2d.fromDegrees(30.0));
+    hoodAngleMap.put(4.2101, Rotation2d.fromDegrees(31.0));
+    hoodAngleMap.put(4.5149, Rotation2d.fromDegrees(33.0));
+    hoodAngleMap.put(4.8197, Rotation2d.fromDegrees(35.5));
+    hoodAngleMap.put(5.1245, Rotation2d.fromDegrees(35.0));
+    hoodAngleMap.put(5.4293, Rotation2d.fromDegrees(34.0));
+    hoodAngleMap.put(5.7341, Rotation2d.fromDegrees(33.0));
+    hoodAngleMap.put(6.6485, Rotation2d.fromDegrees(38.5));
 
-    flywheelSpeedMap.put(0.96, 150.0);
-    flywheelSpeedMap.put(1.16, 155.0);
-    flywheelSpeedMap.put(1.58, 160.0);
-    flywheelSpeedMap.put(2.07, 165.0);
-    flywheelSpeedMap.put(2.37, 170.0);
-    flywheelSpeedMap.put(2.47, 170.0);
-    flywheelSpeedMap.put(2.70, 170.0);
-    flywheelSpeedMap.put(2.94, 175.0);
-    flywheelSpeedMap.put(3.48, 175.0);
-    flywheelSpeedMap.put(3.92, 180.0);
-    flywheelSpeedMap.put(4.35, 185.0);
-    flywheelSpeedMap.put(4.84, 190.0);
+    flywheelSpeedMap.put(1.4669, 1260.0);
+    flywheelSpeedMap.put(1.7717, 1310.0);
+    flywheelSpeedMap.put(2.0765, 1310.0);
+    flywheelSpeedMap.put(2.3813, 1360.0);
+    flywheelSpeedMap.put(2.6861, 1415.0);
+    flywheelSpeedMap.put(2.9909, 1460.0);
+    flywheelSpeedMap.put(3.2957, 1480.0);
+    flywheelSpeedMap.put(3.6005, 1500.0);
+    flywheelSpeedMap.put(3.9053, 1520.0);
+    flywheelSpeedMap.put(4.2101, 1560.0);
+    flywheelSpeedMap.put(4.5149, 1630.0);
+    flywheelSpeedMap.put(4.8197, 1680.0);
+    flywheelSpeedMap.put(5.1245, 1755.0);
+    flywheelSpeedMap.put(5.4293, 1800.0);
+    flywheelSpeedMap.put(5.7341, 1850.0);
+    flywheelSpeedMap.put(6.6485, 1975.0);
 
     timeOfFlightMap.put(1.38, 0.90);
     timeOfFlightMap.put(1.88, 1.09);
@@ -445,24 +458,8 @@ public class ShootWhileMove {
       }
     }
 
-    if (found) {
-      double startZ = getLauncherHeight(outputs.hoodPositionDegrees);
-      double vertDist = HUB_HEIGHT_M - startZ;
-      double exactSpeed = findLaunchSpeedWithAero(
-          bestEarthSpeed, lookupDist, vertDist, bestEarthElevRad, startZ, fieldVx, fieldVy, headingToTarget);
-
-      if (exactSpeed > 0) {
-        double finalEarthVz = exactSpeed * Math.sin(bestEarthElevRad);
-        double finalEarthVh = exactSpeed * Math.cos(bestEarthElevRad);
-        double finalEarthVx = finalEarthVh * Math.cos(headingToTarget);
-        double finalEarthVy = finalEarthVh * Math.sin(headingToTarget);
-        double finalShooterVx = finalEarthVx - fieldVx;
-        double finalShooterVy = finalEarthVy - fieldVy;
-        double finalShooterSpeed = Math
-            .sqrt(finalShooterVx * finalShooterVx + finalShooterVy * finalShooterVy + finalEarthVz * finalEarthVz);
-        outputs.flywheelRPM = finalShooterSpeed / V_FACTOR;
-      }
-    }
+    // Aero refinement disabled — table pre-aero RPMs already match real data within ~5%
+    // and findLaunchSpeedWithAero was producing ~2x correct values
 
     outputs.isPossible = found;
     return outputs;
