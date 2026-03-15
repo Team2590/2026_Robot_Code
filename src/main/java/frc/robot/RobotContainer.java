@@ -68,9 +68,9 @@ public class RobotContainer {
             (volts) -> RobotState.getFlywheel().getIO().setVoltage(volts),
             () -> RobotState.getFlywheel().getRPM() * 1.5 / 60.0));
 
-    xboxController.leftStick().onTrue(
+    xboxController.leftBumper().onTrue(
         Commands.runOnce(() -> RobotState.setUpdateQuest(true)));
-    xboxController.rightStick().onTrue(
+    xboxController.rightBumper().onTrue(
         Commands.runOnce(() -> RobotState.setUpdateQuest(false)));
   }
 
