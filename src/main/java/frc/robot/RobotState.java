@@ -26,6 +26,7 @@ import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
 import frc.robot.commands.HoodDefaultCommand;
+import frc.robot.commands.IntakeArmDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
 import frc.robot.commands.SpindexerDefaultCommand;
 import frc.robot.commands.TurretDefaultCommand;
@@ -419,6 +420,7 @@ public class RobotState extends SubsystemBase {
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
     hood.setDefaultCommand(new HoodDefaultCommand());
+    intakeArm.setDefaultCommand(new IntakeArmDefaultCommand());
   }
 
     @Override

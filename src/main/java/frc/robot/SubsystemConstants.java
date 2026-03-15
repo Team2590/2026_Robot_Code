@@ -14,7 +14,7 @@ import edu.wpi.first.wpilibj.RobotBase;
  * wherever the
  * constants are needed, to reduce verbosity.
  */
-public final class SubsystemConstants {
+public final class SubsystemConstants { 
   public static final Mode simMode = Mode.SIM;
   public static final Mode currentMode = RobotBase.isReal() ? Mode.MEDUSA : simMode;
 
@@ -28,22 +28,13 @@ public final class SubsystemConstants {
 
   public static final double SIM_UPDATE_PERIOD = 0.02;
 
-  public final class IntakeArm0ConstantsMilano {
+  public final class IntakeArm0ConstantsMedusa {
     public static final double INTAKE_HOME_POS = 0;
     public static final double INTAKE_DOWN_POS = 68;
   }
 
-  public final class IntakeArm1ConstantsMilano {
-    public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 30;
-  }
-
-  public final class Intake0ConstantsMilano {
+  public final class Intake0ConstantsMedusa {
     public static final double INTAKE_VOLTAGE = -8;
-  }
-
-  public final class Intake1ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = 6;
   }
 
   public final class SpindexerConstants {
