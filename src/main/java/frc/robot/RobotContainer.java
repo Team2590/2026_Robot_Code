@@ -15,6 +15,7 @@ import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
 import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
+import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
@@ -72,6 +73,8 @@ public class RobotContainer {
         Commands.runOnce(() -> RobotState.setUpdateQuest(true)));
     xboxController.rightBumper().onTrue(
         Commands.runOnce(() -> RobotState.setUpdateQuest(false)));
+    xboxController.y().onTrue(DriveCommands.atShootSetpointRight());
+    xboxController.x().onTrue(DriveCommands.atShootSetpointLeft());
   }
 
   public Command getAutonomousCommand() {
