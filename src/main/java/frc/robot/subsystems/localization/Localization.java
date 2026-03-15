@@ -32,6 +32,11 @@ public class Localization extends SubsystemBase {
   // Current QuestNav standard deviations (switches between the two presets)
   private Matrix<N3, N1> currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
 
+  // Reusable std-devs matrix for per-observation corrections to avoid per-loop allocations
+  private final Matrix<N3, N1> reusableStdDevs =
+      VecBuilder.fill(0.0, 0.0, 0.0);
+
+
   private final List<Pose3d> allRobotPoses = new ArrayList<>();
   private Pose3d[] allRobotPosesBuffer = new Pose3d[0];
 
@@ -232,10 +237,13 @@ public class Localization extends SubsystemBase {
 
         // Send vision observation as correction
         if (questNavIO.isConnected()) {
+          reusableStdDevs.set(0, 0, linearStdDev);
+          reusableStdDevs.set(1, 0, linearStdDev);
+          reusableStdDevs.set(2, 0, angularStdDev);
           consumer.accept(
               observation.pose().toPose2d(),
               observation.timestamp(),
-              VecBuilder.fill(linearStdDev, linearStdDev, angularStdDev));
+              reusableStdDevs);
         }
       }
 
