@@ -315,7 +315,7 @@ public class DriveCommands {
     double gyroDelta = 0.0;
   }
 
-  public static Command atShootSetpoint1() {
+  public static Command atShootSetpointRight() {
     if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(3.649, 1.438, RobotState.getDrive().getRotation())));
     } else {
@@ -323,7 +323,7 @@ public class DriveCommands {
     }
   }
 
-  public static Command atShootSetpoint2() {
+  public static Command atShootSetpointLeft() {
     if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> RobotState.getDrive().setPose(new Pose2d(3.649, 6.672, RobotState.getDrive().getRotation())));
     } else {

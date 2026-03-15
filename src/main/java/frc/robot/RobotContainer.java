@@ -73,8 +73,8 @@ public class RobotContainer {
         Commands.runOnce(() -> RobotState.setUpdateQuest(true)));
     xboxController.rightBumper().onTrue(
         Commands.runOnce(() -> RobotState.setUpdateQuest(false)));
-    xboxController.y().onTrue(DriveCommands.atShootSetpoint1());
-    xboxController.x().onTrue(DriveCommands.atShootSetpoint2());
+    xboxController.y().onTrue(DriveCommands.atShootSetpointRight());
+    xboxController.x().onTrue(DriveCommands.atShootSetpointLeft());
   }
 
   public Command getAutonomousCommand() {
