@@ -23,8 +23,12 @@ public class Spindexer extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
+    io.updateInputs(inputs);
+    Logger.processInputs("Spindexer", inputs);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -36,9 +40,6 @@ public class Spindexer extends SubsystemBase {
       Logger.recordOutput("Perf/SpindexerPeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/SpindexerPeriodic/AvgSeconds", avg);
     }
-
-    io.updateInputs(inputs);
-    Logger.processInputs("Spindexer", inputs);
   }
 
   public Command runSpindexerVoltage(double voltage) {

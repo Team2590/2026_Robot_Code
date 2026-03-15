@@ -23,8 +23,12 @@ public class Feeder extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
+    io.updateInputs(inputs);
+    Logger.processInputs("Feeder", inputs);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -36,9 +40,6 @@ public class Feeder extends SubsystemBase {
       Logger.recordOutput("Perf/FeederPeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/FeederPeriodic/AvgSeconds", avg);
     }
-
-    io.updateInputs(inputs);
-    Logger.processInputs("Feeder", inputs);
   }
 
   public Command runFeederVoltage(double voltage) {

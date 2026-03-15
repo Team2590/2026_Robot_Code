@@ -27,8 +27,14 @@ public class Intake extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
+    intakeIO0.updateInputs(inputs0);
+    intakeIO1.updateInputs(inputs1);
+    Logger.processInputs("Intake0", inputs0);
+    Logger.processInputs("Intake1", inputs1);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -40,11 +46,6 @@ public class Intake extends SubsystemBase {
       Logger.recordOutput("Perf/IntakePeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/IntakePeriodic/AvgSeconds", avg);
     }
-
-    intakeIO0.updateInputs(inputs0);
-    intakeIO1.updateInputs(inputs1);
-    Logger.processInputs("Intake0", inputs0);
-    Logger.processInputs("Intake1", inputs1);
   }
 
   public Command runIntake0Voltage(double voltage) {

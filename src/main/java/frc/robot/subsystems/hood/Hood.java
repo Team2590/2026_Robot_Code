@@ -26,8 +26,10 @@ public class Hood extends SubsystemBase {
 
   @Override
   public void periodic() {
+    io.updateInputs(inputs);
+    Logger.processInputs("Hood", inputs);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -39,9 +41,6 @@ public class Hood extends SubsystemBase {
       Logger.recordOutput("Perf/HoodPeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/HoodPeriodic/AvgSeconds", avg);
     }
-
-    io.updateInputs(inputs);
-    Logger.processInputs("Hood", inputs);
   }
 
   public void setPositionDegrees(double degrees) {

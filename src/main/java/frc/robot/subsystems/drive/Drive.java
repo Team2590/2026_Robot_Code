@@ -115,19 +115,7 @@ public class Drive extends SubsystemBase {
 
   @Override
   public void periodic() {
-    double elapsed = periodicTimer.get();
-    periodicTimer.reset();
-    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
-    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
-    periodicTotalSeconds += elapsed;
-    periodicSamples++;
-    if (periodicSamples % 50 == 0) {
-      double avg = periodicTotalSeconds / periodicSamples;
-      Logger.recordOutput("Perf/DrivePeriodic/LastSeconds", elapsed);
-      Logger.recordOutput("Perf/DrivePeriodic/MinSeconds", periodicMinSeconds);
-      Logger.recordOutput("Perf/DrivePeriodic/MaxSeconds", periodicMaxSeconds);
-      Logger.recordOutput("Perf/DrivePeriodic/AvgSeconds", avg);
-    }
+    periodicTimer.restart();
 
     odometryLock.lock(); // Prevents odometry updates while reading data
     gyroIO.updateInputs(gyroInputs);
@@ -182,6 +170,19 @@ public class Drive extends SubsystemBase {
 
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, odometryModulePositions);
+    }
+
+    double elapsed = periodicTimer.get();
+    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
+    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
+    periodicTotalSeconds += elapsed;
+    periodicSamples++;
+    if (periodicSamples % 50 == 0) {
+      double avg = periodicTotalSeconds / periodicSamples;
+      Logger.recordOutput("Perf/DrivePeriodic/LastSeconds", elapsed);
+      Logger.recordOutput("Perf/DrivePeriodic/MinSeconds", periodicMinSeconds);
+      Logger.recordOutput("Perf/DrivePeriodic/MaxSeconds", periodicMaxSeconds);
+      Logger.recordOutput("Perf/DrivePeriodic/AvgSeconds", avg);
     }
   }
 

@@ -26,8 +26,12 @@ public class Turret extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
+    turretIO.updateInputs(inputs);
+    Logger.processInputs("Turret", inputs);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -39,9 +43,6 @@ public class Turret extends SubsystemBase {
       Logger.recordOutput("Perf/TurretPeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/TurretPeriodic/AvgSeconds", avg);
     }
-
-    turretIO.updateInputs(inputs);
-    Logger.processInputs("Turret", inputs);
   }
 
   public void setPositionDegreesFieldRelative(double positionDegrees) {

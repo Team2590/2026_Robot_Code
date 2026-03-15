@@ -128,19 +128,7 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
-    double elapsed = periodicTimer.get();
-    periodicTimer.reset();
-    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
-    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
-    periodicTotalSeconds += elapsed;
-    periodicSamples++;
-    if (periodicSamples % 50 == 0) {
-      double avg = periodicTotalSeconds / periodicSamples;
-      Logger.recordOutput("Perf/LocalizationPeriodic/LastSeconds", elapsed);
-      Logger.recordOutput("Perf/LocalizationPeriodic/MinSeconds", periodicMinSeconds);
-      Logger.recordOutput("Perf/LocalizationPeriodic/MaxSeconds", periodicMaxSeconds);
-      Logger.recordOutput("Perf/LocalizationPeriodic/AvgSeconds", avg);
-    }
+    periodicTimer.restart();
 
     if (questNavIO != null) {
       isQuestInvalid = questNavIO.isQuestInvalid();
@@ -276,6 +264,19 @@ public class Localization extends SubsystemBase {
           copyToArray(robotPoses, cameraIndex));
 
       allRobotPoses.addAll(robotPoses);
+    }
+
+    double elapsed = periodicTimer.get();
+    periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
+    periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
+    periodicTotalSeconds += elapsed;
+    periodicSamples++;
+    if (periodicSamples % 50 == 0) {
+      double avg = periodicTotalSeconds / periodicSamples;
+      Logger.recordOutput("Perf/LocalizationPeriodic/LastSeconds", elapsed);
+      Logger.recordOutput("Perf/LocalizationPeriodic/MinSeconds", periodicMinSeconds);
+      Logger.recordOutput("Perf/LocalizationPeriodic/MaxSeconds", periodicMaxSeconds);
+      Logger.recordOutput("Perf/LocalizationPeriodic/AvgSeconds", avg);
     }
   }
 

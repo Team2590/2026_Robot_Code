@@ -21,8 +21,12 @@ public class Flywheel extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
+    flywheelIO.updateInputs(inputs);
+    Logger.processInputs("Flywheel", inputs);
+
     double elapsed = periodicTimer.get();
-    periodicTimer.reset();
     periodicMinSeconds = Math.min(periodicMinSeconds, elapsed);
     periodicMaxSeconds = Math.max(periodicMaxSeconds, elapsed);
     periodicTotalSeconds += elapsed;
@@ -34,9 +38,6 @@ public class Flywheel extends SubsystemBase {
       Logger.recordOutput("Perf/FlywheelPeriodic/MaxSeconds", periodicMaxSeconds);
       Logger.recordOutput("Perf/FlywheelPeriodic/AvgSeconds", avg);
     }
-
-    flywheelIO.updateInputs(inputs);
-    Logger.processInputs("Flywheel", inputs);
   }
 
   public void runFlywheelRPM(double rpm) {
