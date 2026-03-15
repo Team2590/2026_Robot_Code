@@ -11,7 +11,6 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotState;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
@@ -119,7 +118,7 @@ public class Localization extends SubsystemBase {
       isQuestInvalid = questNavIO.isQuestInvalid();
     }
 
-    boolean updateQuest = DriverStation.isDSAttached() && DriverStation.isDisabled();
+    boolean updateQuest = RobotState.getUpdateQuest();
     // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
     if (updateQuest != lastUpdateQuest) {
       lastUpdateQuest = updateQuest;
