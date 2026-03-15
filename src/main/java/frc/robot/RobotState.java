@@ -168,7 +168,6 @@ public class RobotState extends SubsystemBase {
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
-    periodicTimer.start();
     switch (SubsystemConstants.currentMode) {
       case MARVIN:
         drive = new Drive(
