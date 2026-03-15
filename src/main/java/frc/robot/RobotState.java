@@ -423,9 +423,6 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (DriverStation.isDisabled()) {
-          UPDATE_QUEST = true;
-        }
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
