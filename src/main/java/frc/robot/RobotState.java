@@ -423,13 +423,14 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
-        Logger.recordOutput("sim/componentPoses", componentPoses);
-        Logger.recordOutput("sim/fuelPoses", fuelPoses.values().toArray(Pose3d[]::new));
+        if (SubsystemConstants.currentMode == SubsystemConstants.Mode.SIM
+            || SubsystemConstants.currentMode == SubsystemConstants.Mode.REPLAY) {
+          updateComponentPoses();
+        }
         if (DriverStation.isDisabled()) {
           UPDATE_QUEST = true;
         }
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
         if (currentZone == Zones.ALLIANCE) {
           setShootTarget(ShootTarget.SCORING_HUB);
