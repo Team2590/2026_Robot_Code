@@ -26,6 +26,8 @@ public class Hood extends SubsystemBase {
 
   @Override
   public void periodic() {
+    periodicTimer.restart();
+
     io.updateInputs(inputs);
     Logger.processInputs("Hood", inputs);
 
