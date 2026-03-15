@@ -36,6 +36,10 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     new Rotation2d(LocalizationConstants.robotToQuest.getRotation().getZ())
   );
 
+  // Tilt tracking for Quest validity detection
+  private static final double TILT_THRESHOLD_RAD = Math.toRadians(10);
+  private boolean questInvalid = false;
+
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
 
   // Configure Network Tables topics (questnav/...) to communicate with the Quest HMD
@@ -76,7 +80,18 @@ public class LocalizationIOQuestNav implements LocalizationIO {
     if (inputs.connected) {
       PoseFrame[] poseFrames = questNav.getAllUnreadPoseFrames();
       if (poseFrames.length > 0) {
-        questPose = poseFrames[poseFrames.length - 1].questPose3d().toPose2d();
+        Pose3d latestQuestPose3d = poseFrames[poseFrames.length - 1].questPose3d();
+        Rotation3d rotation = latestQuestPose3d.getRotation();
+
+        // Detect if Quest is no longer level (pitch or roll exceeded threshold)
+        double pitch = Math.abs(rotation.getY());
+        if (pitch > TILT_THRESHOLD_RAD) {
+          questInvalid = true;
+        } else {
+          questInvalid = false;
+        }
+
+        questPose = latestQuestPose3d.toPose2d();
         robotPose = questPose.plus(robotToQuest2d.inverse());
       }
 
@@ -145,6 +160,10 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    */
   public boolean isConnected() {
     return ((RobotController.getFPGATime() - questBatteryPercent.getLastChange()) / 1000.0) < 30.0;
+  }
+
+  public boolean isQuestInvalid() {
+    return questInvalid;
   }
 
   /**
