@@ -29,13 +29,10 @@ public class Localization extends SubsystemBase {
 
   private boolean lastUpdateQuest = false;
   private boolean isQuestInvalid = false;
-  // Current QuestNav standard deviations (switches between the two presets)
-  private Matrix<N3, N1> currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
 
   // Reusable std-devs matrix for per-observation corrections to avoid per-loop allocations
   private final Matrix<N3, N1> reusableStdDevs =
       VecBuilder.fill(0.0, 0.0, 0.0);
-
 
   private final List<Pose3d> allRobotPoses = new ArrayList<>();
   private Pose3d[] allRobotPosesBuffer = new Pose3d[0];
@@ -124,26 +121,14 @@ public class Localization extends SubsystemBase {
     }
 
     boolean updateQuest = RobotState.getUpdateQuest();
-    // Check if the match didn't start yet (i.e. robot disabed), then set the robot pose to new Pose2d()
     if (updateQuest != lastUpdateQuest) {
       lastUpdateQuest = updateQuest;
-      // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
-      if (updateQuest) {
-        currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
+      // Enabled: trust cameras. Disabled: trust Quest pose overwrite, downweight cameras unless Quest invalid
+      if (updateQuest || isQuestInvalid) {
         LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
       } else {
-        // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
-        if (isQuestInvalid) {
-          currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
-          LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
-        } else {
-          currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_LOW;
-          LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
-        }
+        LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
       }
-    }
-    if (isQuestInvalid) {
-      currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
     }
     if (updateQuest && questNavIO != null && !isQuestInvalid) {
       Pose2d robotPose2d = RobotState.getDrive().getPose();
@@ -151,8 +136,7 @@ public class Localization extends SubsystemBase {
         robotPose2d.getX(), robotPose2d.getY(), 0,
         new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
       );
-      Pose3d questPose3d = robotPose3d.plus(LocalizationConstants.robotToQuest);
-      questNavIO.resetPose(questPose3d);
+      questNavIO.resetPose(robotPose3d);
     }
     Logger.recordOutput("Localization/updateQuest", updateQuest);
     Logger.recordOutput("Localization/isQuestInvalid", isQuestInvalid);
@@ -199,11 +183,7 @@ public class Localization extends SubsystemBase {
             || observation.pose().getX() < 0.0
             || observation.pose().getX() > aprilTagLayout.getFieldLength()
             || observation.pose().getY() < 0.0
-            || observation.pose().getY() > aprilTagLayout.getFieldWidth()
-
-            // Reject all QuestNav observations if the Quest is invalid
-            || (observation.type() == PoseObservationType.QUESTNAV && isQuestInvalid);
-        // Add pose to log
+            || observation.pose().getY() > aprilTagLayout.getFieldWidth();
         robotPoses.add(observation.pose());
         if (rejectPose) {
           robotPosesRejected.add(observation.pose());
@@ -217,8 +197,7 @@ public class Localization extends SubsystemBase {
         }
 
         // For other vision observations (e.g., PhotonVision), calculate standard
-        // deviations and
-        // send as corrections
+        // deviations and send as corrections
         double stdDevFactor = Math.pow(observation.averageTagDistance(), 2.0) / observation.tagCount();
         double linearStdDev = linearStdDevBaseline * stdDevFactor;
         double angularStdDev = angularStdDevBaseline * stdDevFactor;
@@ -230,21 +209,14 @@ public class Localization extends SubsystemBase {
           angularStdDev *= cameraStdDevFactors[cameraIndex];
         }
 
-        if (observation.type() == PoseObservationType.QUESTNAV) {
-          linearStdDev = currentQuestnavStdDevs.get(0, 0);
-          angularStdDev = currentQuestnavStdDevs.get(2, 0);
-        }
-
-        // Send vision observation as correction
-        if (questNavIO.isConnected()) {
-          reusableStdDevs.set(0, 0, linearStdDev);
-          reusableStdDevs.set(1, 0, linearStdDev);
-          reusableStdDevs.set(2, 0, angularStdDev);
-          consumer.accept(
-              observation.pose().toPose2d(),
-              observation.timestamp(),
-              reusableStdDevs);
-        }
+        // Send vision observation as correction (PhotonVision / other cameras)
+        reusableStdDevs.set(0, 0, linearStdDev);
+        reusableStdDevs.set(1, 0, linearStdDev);
+        reusableStdDevs.set(2, 0, angularStdDev);
+        consumer.accept(
+            observation.pose().toPose2d(),
+            observation.timestamp(),
+            reusableStdDevs);
       }
 
       // Log camera data
@@ -253,6 +225,11 @@ public class Localization extends SubsystemBase {
           copyToArray(robotPoses, cameraIndex));
 
       allRobotPoses.addAll(robotPoses);
+    }
+
+    // Apply Quest pose directly to drive (Quest does not use vision observations)
+    if (questNavIO != null && questNavIO.isConnected() && !questNavIO.isQuestInvalid()) {
+      RobotState.getDrive().setPose(questNavIO.getRobotPose());
     }
   }
 

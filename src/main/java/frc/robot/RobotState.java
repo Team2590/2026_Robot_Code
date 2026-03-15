@@ -125,7 +125,7 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static FuelDetection fuelDetection;
 
-  private static boolean UPDATE_QUEST = true;
+  private static boolean UPDATE_QUEST = false;
 
   public static boolean getUpdateQuest() {
     return UPDATE_QUEST;
@@ -423,9 +423,6 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (DriverStation.isDisabled()) {
-          UPDATE_QUEST = true;
-        }
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
