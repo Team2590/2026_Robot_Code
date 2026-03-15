@@ -22,7 +22,6 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.commands.Aim;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
@@ -409,7 +408,6 @@ public class RobotState extends SubsystemBase {
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());
     hood.setDefaultCommand(new HoodDefaultCommand());
-    // this.setDefaultCommand(new Aim());
   }
 
     @Override
