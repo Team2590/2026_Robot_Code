@@ -30,6 +30,8 @@ public class Localization extends SubsystemBase {
 
   private boolean lastUpdateQuest = false;
   private boolean isQuestInvalid = false;
+  // Current QuestNav standard deviations (switches between the two presets)
+  private Matrix<N3, N1> currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
 
   private final List<Pose3d> allRobotPoses = new ArrayList<>();
   private Pose3d[] allRobotPosesBuffer = new Pose3d[0];
@@ -123,21 +125,21 @@ public class Localization extends SubsystemBase {
       lastUpdateQuest = updateQuest;
       // ENABLED: High trust in cameras (PhotonVision), low trust in QuestNav
       if (updateQuest) {
-        LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+        currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
         LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
       } else {
         // DISABLED: High trust in QuestNav (being force-fed odometry), low trust in cameras
         if (isQuestInvalid) {
-          LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+          currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
           LocalizationConstants.cameraStdDevFactors = new double[] { 0.000015 };
         } else {
-          LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(0.02, 0.02, 0.035);
+          currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_LOW;
           LocalizationConstants.cameraStdDevFactors = new double[] { 1000000 };
         }
       }
     }
     if (isQuestInvalid) {
-      LocalizationConstants.QUESTNAV_STD_DEVS = VecBuilder.fill(1000000, 1000000, 1000000);
+      currentQuestnavStdDevs = LocalizationConstants.QUESTNAV_STD_DEVS_HIGH;
     }
     if (updateQuest && questNavIO != null && !isQuestInvalid) {
       Pose2d robotPose2d = RobotState.getDrive().getPose();
@@ -225,8 +227,8 @@ public class Localization extends SubsystemBase {
         }
 
         if (observation.type() == PoseObservationType.QUESTNAV) {
-          linearStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(0, 0);
-          angularStdDev = LocalizationConstants.QUESTNAV_STD_DEVS.get(2, 0);
+          linearStdDev = currentQuestnavStdDevs.get(0, 0);
+          angularStdDev = currentQuestnavStdDevs.get(2, 0);
         }
 
         // Send vision observation as correction
