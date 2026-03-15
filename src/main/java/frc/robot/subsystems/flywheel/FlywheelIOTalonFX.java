@@ -28,8 +28,6 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private StatusSignal<Current> torqueCurrent;
-  private StatusSignal<Temperature> tempCelsius;
 
   private LoggedTunableNumber kS = new LoggedTunableNumber("Flywheel/kS", 0.35);
   private LoggedTunableNumber kV = new LoggedTunableNumber("Flywheel/kV", 0.123);
@@ -112,24 +110,20 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     velocity = leader.getVelocity();
     appliedVoltage = leader.getMotorVoltage();
     supplyCurrent = leader.getSupplyCurrent();
-    torqueCurrent = leader.getTorqueCurrent();
-    tempCelsius = leader.getDeviceTemp();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        1000.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
+        1000.0, position, velocity, appliedVoltage, supplyCurrent);
   }
 
   @Override
   public void updateInputs(FlywheelIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        position, velocity, appliedVoltage, supplyCurrent)
         .isOK();
     inputs.velocityRPM = (velocity.getValueAsDouble() / reduction) * 60;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetRPM = targetRPM;
     updateTunableNumbers();
   }

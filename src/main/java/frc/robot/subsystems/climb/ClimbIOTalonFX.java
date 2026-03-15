@@ -42,17 +42,13 @@ public class ClimbIOTalonFX implements ClimbIO {
   private final StatusSignal<AngularVelocity> leaderVelocity;
   private final StatusSignal<Voltage> leaderAppliedVoltage;
   private final StatusSignal<Current> leaderSupplyCurrent;
-  private final StatusSignal<Current> leaderTorqueCurrent;
   private final StatusSignal<Current> leaderStatorCurrent;
-  private final StatusSignal<Temperature> leaderTempCelsius;
 
   private final StatusSignal<Angle> followerPosition;
   private final StatusSignal<AngularVelocity> followerVelocity;
   private final StatusSignal<Voltage> followerAppliedVoltage;
   private final StatusSignal<Current> followerSupplyCurrent;
-  private final StatusSignal<Current> followerTorqueCurrent;
   private final StatusSignal<Current> followerStatorCurrent;
-  private final StatusSignal<Temperature> followerTempCelsius;
 
 
   private final LoggedTunableNumber kS =
@@ -135,24 +131,20 @@ public class ClimbIOTalonFX implements ClimbIO {
     leaderVelocity = leader.getVelocity();
     leaderAppliedVoltage = leader.getMotorVoltage();
     leaderSupplyCurrent = leader.getSupplyCurrent();
-    leaderTorqueCurrent = leader.getTorqueCurrent();
     leaderStatorCurrent = leader.getStatorCurrent();
-    leaderTempCelsius = leader.getDeviceTemp();
 
     followerPosition = follower.getPosition();
     followerVelocity = follower.getVelocity();
     followerAppliedVoltage = follower.getMotorVoltage();
     followerSupplyCurrent = follower.getSupplyCurrent();
-    followerTorqueCurrent = follower.getTorqueCurrent();
     followerStatorCurrent = follower.getStatorCurrent();
-    followerTempCelsius = follower.getDeviceTemp();
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         SubsystemConstants.ClimbConstants.statusHz,
         leaderPosition, leaderVelocity, leaderAppliedVoltage,
-        leaderSupplyCurrent, leaderTorqueCurrent, leaderStatorCurrent, leaderTempCelsius,
+        leaderSupplyCurrent, leaderStatorCurrent,
         followerPosition, followerVelocity, followerAppliedVoltage,
-        followerSupplyCurrent, followerTorqueCurrent, followerStatorCurrent, followerTempCelsius);
+        followerSupplyCurrent, followerStatorCurrent);
 
     leader.optimizeBusUtilization(SubsystemConstants.ClimbConstants.busUtilMin, SubsystemConstants.ClimbConstants.busUtilMax);
     follower.optimizeBusUtilization(SubsystemConstants.ClimbConstants.busUtilMin, SubsystemConstants.ClimbConstants.busUtilMax);
@@ -193,13 +185,13 @@ public class ClimbIOTalonFX implements ClimbIO {
     inputs.connectedLeader =
         BaseStatusSignal.refreshAll(
                 leaderPosition, leaderVelocity, leaderAppliedVoltage,
-                leaderSupplyCurrent, leaderTorqueCurrent, leaderStatorCurrent, leaderTempCelsius)
+                leaderSupplyCurrent, leaderStatorCurrent)
             .isOK();
 
     inputs.connectedFollower =
         BaseStatusSignal.refreshAll(
                 followerPosition, followerVelocity, followerAppliedVoltage,
-                followerSupplyCurrent, followerTorqueCurrent, followerStatorCurrent, followerTempCelsius)
+                followerSupplyCurrent, followerStatorCurrent)
             .isOK();
 
     inputs.positionDegrees = Units.rotationsToDegrees(leaderPosition.getValueAsDouble()) / reduction;
@@ -213,15 +205,11 @@ public class ClimbIOTalonFX implements ClimbIO {
 
     inputs.appliedVoltageLeader = leaderAppliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmpsLeader = leaderSupplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmpsLeader = leaderTorqueCurrent.getValueAsDouble();
     inputs.statorCurrentAmpsLeader = leaderStatorCurrent.getValueAsDouble();
-    inputs.tempCelsiusLeader = leaderTempCelsius.getValueAsDouble();
 
     inputs.appliedVoltageFollower = followerAppliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmpsFollower = followerSupplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmpsFollower = followerTorqueCurrent.getValueAsDouble();
     inputs.statorCurrentAmpsFollower = followerStatorCurrent.getValueAsDouble();
-    inputs.tempCelsiusFollower = followerTempCelsius.getValueAsDouble();
   }
 
 

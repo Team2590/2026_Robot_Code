@@ -42,8 +42,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private StatusSignal<AngularVelocity> velocityRoPS;
     private StatusSignal<Voltage> appliedVoltage;
     private StatusSignal<Current> supplyCurrent;
-    private StatusSignal<Current> torqueCurrent;
-    private StatusSignal<Temperature> tempCelsius;
     private double reduction;
     private double targetDegrees = 0.0;
 
@@ -80,27 +78,23 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         velocityRoPS = leader.getVelocity();
         appliedVoltage = leader.getMotorVoltage();
         supplyCurrent = leader.getSupplyCurrent();
-        torqueCurrent = leader.getTorqueCurrent();
-        tempCelsius = leader.getDeviceTemp();
         this.reduction = reduction;
 
         BaseStatusSignal.setUpdateFrequencyForAll(
-                50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
+                50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent);
         leader.optimizeBusUtilization(0, 1);
     }
 
     @Override
     public void updateInputs(IntakeArmIOInputs inputs) {
         inputs.connected = BaseStatusSignal.refreshAll(
-                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+                positionRotations, velocityRoPS, appliedVoltage, supplyCurrent)
                 .isOK();
         // SensorToMechanismRatio is set, so position/velocity are already in mechanism rotations
         inputs.positionDegrees = Units.rotationsToDegrees(positionRotations.getValueAsDouble());
         inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocityRoPS.getValueAsDouble());
         inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
         inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-        inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-        inputs.tempCelsius = tempCelsius.getValueAsDouble();
         inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
         inputs.targetDegrees = targetDegrees;
 

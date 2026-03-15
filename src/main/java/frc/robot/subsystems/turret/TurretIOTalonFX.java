@@ -31,8 +31,6 @@ public class TurretIOTalonFX implements TurretIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private StatusSignal<Current> torqueCurrent;
-  private StatusSignal<Temperature> tempCelsius;
   private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.428);
   private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 2.8);
   private LoggedTunableNumber kP = new LoggedTunableNumber("Turret/kP", 15);
@@ -99,26 +97,22 @@ public class TurretIOTalonFX implements TurretIO {
     velocity = talon.getVelocity();
     appliedVoltage = talon.getMotorVoltage();
     supplyCurrent = talon.getSupplyCurrent();
-    torqueCurrent = talon.getTorqueCurrent();
-    tempCelsius = talon.getDeviceTemp();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius
+        50.0, position, velocity, appliedVoltage, supplyCurrent
     );
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(TurretIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        position, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        position, velocity, appliedVoltage, supplyCurrent)
         .isOK();
     inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
     inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    inputs.tempCelsius = tempCelsius.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
     inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
 
