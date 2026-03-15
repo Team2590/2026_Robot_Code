@@ -12,6 +12,7 @@ import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.Filesystem;
 import frc.robot.FieldConstants;
 import frc.robot.FieldConstants.Blue;
@@ -246,7 +247,10 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
-    Pose2d estimatedPose = RobotState.getLocalization().getQuestNavIO().getRobotPose();
+    Pose2d estimatedPose =
+        (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)
+            ? RobotState.getDrive().getPose()
+            : RobotState.getLocalization().getQuestNavIO().getRobotPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
 
     if (METHOD == CalculationMethod.NEMESIS) {
