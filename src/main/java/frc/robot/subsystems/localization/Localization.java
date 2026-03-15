@@ -102,11 +102,15 @@ public class Localization extends SubsystemBase {
   }
 
   public void resetQuestPose() {
-    questNavIO.resetPose();
+    if (questNavIO != null) {
+      questNavIO.resetPose();
+    }
   }
 
   public void setQuestPose(Pose3d pose) {
-    questNavIO.resetPose(pose);
+    if (questNavIO != null) {
+      questNavIO.resetPose(pose);
+    }
   }
 
   public LocalizationIOQuestNav getQuestNavIO() {
@@ -236,7 +240,7 @@ public class Localization extends SubsystemBase {
         }
 
         // Send vision observation as correction
-        if (questNavIO.isConnected()) {
+        if (questNavIO != null && questNavIO.isConnected()) {
           reusableStdDevs.set(0, 0, linearStdDev);
           reusableStdDevs.set(1, 0, linearStdDev);
           reusableStdDevs.set(2, 0, angularStdDev);
