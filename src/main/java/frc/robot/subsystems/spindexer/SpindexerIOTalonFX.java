@@ -22,8 +22,6 @@ public class SpindexerIOTalonFX implements SpindexerIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private StatusSignal<Current> torqueCurrent;
-  private StatusSignal<Temperature> tempCelsius;
 
   public SpindexerIOTalonFX(
       int canId,
@@ -49,24 +47,20 @@ public class SpindexerIOTalonFX implements SpindexerIO {
     velocity = talon.getVelocity();
     appliedVoltage = talon.getMotorVoltage();
     supplyCurrent = talon.getSupplyCurrent();
-    torqueCurrent = talon.getTorqueCurrent();
-    tempCelsius = talon.getDeviceTemp();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, positionRotations, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius);
+        50.0, positionRotations, velocity, appliedVoltage, supplyCurrent);
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(SpindexerIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        positionRotations, velocity, appliedVoltage, supplyCurrent, torqueCurrent, tempCelsius)
+        positionRotations, velocity, appliedVoltage, supplyCurrent)
         .isOK();
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
-    inputs.torqueCurrentAmps = torqueCurrent.getValueAsDouble();
-    inputs.tempCelsius = tempCelsius.getValueAsDouble();
   }
 
   @Override

@@ -18,15 +18,11 @@ public interface ClimbIO {
 
     public double appliedVoltageLeader = 0.0;
     public double supplyCurrentAmpsLeader = 0.0;
-    public double torqueCurrentAmpsLeader = 0.0;
     public double statorCurrentAmpsLeader = 0.0;
-    public double tempCelsiusLeader = 0.0;
 
     public double appliedVoltageFollower = 0.0;
     public double supplyCurrentAmpsFollower = 0.0;
-    public double torqueCurrentAmpsFollower = 0.0;
     public double statorCurrentAmpsFollower = 0.0;
-    public double tempCelsiusFollower = 0.0;
   }
 
   void updateInputs(ClimbIOInputs inputs);
