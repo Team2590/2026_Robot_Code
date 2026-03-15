@@ -246,7 +246,7 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
-    Pose2d estimatedPose = RobotState.getDrive().getPose();
+    Pose2d estimatedPose = RobotState.getLocalization().getQuestNavIO().getRobotPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
 
     if (METHOD == CalculationMethod.NEMESIS) {
