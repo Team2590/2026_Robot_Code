@@ -29,10 +29,10 @@ public class LocalizationConstants {
   // Robot to quest transforms
   public static Transform3d robotToQuest =
       new Transform3d(
-          0.31,
+          Units.inchesToMeters(10.056),
+          Units.inchesToMeters(8.938),
           0,
-          0,
-          new Rotation3d(0, 0, 0));
+          new Rotation3d(0, 0, Units.degreesToRadians(70)));
 
   // MEDUSA CONSTANTS
   public static final String REAR_CAMERA_NAME_MEDUSA = "1mp_arducam_device_8";
