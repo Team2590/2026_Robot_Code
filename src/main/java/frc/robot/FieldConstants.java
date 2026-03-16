@@ -12,6 +12,8 @@ public final class FieldConstants {
   public static final Pose2d SHOOT_POSE_LEFT_BLUE = new Pose2d(3.649, 6.672, new Rotation2d());
   public static final Pose2d SHOOT_POSE_RIGHT_RED = new Pose2d(12.877, 6.672, new Rotation2d());
   public static final Pose2d SHOOT_POSE_LEFT_RED = new Pose2d(12.877, 1.438, new Rotation2d());
+  public static final Pose2d SHOOT_POSE_MIDDLE_BLUE = new Pose2d(12.877, 6.672, new Rotation2d());
+  public static final Pose2d SHOOT_POSE_MIDDLE_RED = new Pose2d(12.877, 1.438, new Rotation2d());
  
   public static final double FIELD_COR = 0.1;
 
