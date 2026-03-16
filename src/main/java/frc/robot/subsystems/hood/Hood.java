@@ -3,7 +3,7 @@ package frc.robot.subsystems.hood;
 import org.littletonrobotics.junction.Logger;
 
 import frc.robot.PhysicalConstants;
-
+import frc.robot.SubsystemConstants;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -29,7 +29,7 @@ public class Hood extends SubsystemBase {
   }
 
   public Command lowerHood() {
-    return run(() -> io.setPositionDegrees(15.1));
+    return run(() -> io.setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1));
   }
 
   public void setVoltage(double voltage) {
