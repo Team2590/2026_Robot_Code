@@ -344,4 +344,18 @@ public class DriveCommands {
       });
     }
   }
+
+  public static Command atShootSetpointMiddle() {
+    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+      return Commands.runOnce(() -> {
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_MIDDLE_BLUE);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_MIDDLE_BLUE));
+      });
+    } else {
+      return Commands.runOnce(() -> {
+        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_MIDDLE_RED);
+        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_MIDDLE_RED));
+      });
+    }
+  }
 }
