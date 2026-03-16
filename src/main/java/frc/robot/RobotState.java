@@ -27,7 +27,6 @@ import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
 import frc.robot.commands.HoodDefaultCommand;
 import frc.robot.commands.IntakeDefaultCommand;
-import frc.robot.commands.SpindexerDejamWatcher;
 import frc.robot.commands.SpindexerDefaultCommand;
 import frc.robot.commands.TurretDefaultCommand;
 import frc.robot.generated.TunerConstantsWrapper;
@@ -416,7 +415,6 @@ public class RobotState extends SubsystemBase {
   private void initDefaultCommands() {
     intake.setDefaultCommand(new IntakeDefaultCommand());
     spindexer.setDefaultCommand(new SpindexerDefaultCommand());
-    CommandScheduler.getInstance().schedule(new SpindexerDejamWatcher());
     feeder.setDefaultCommand(new FeederDefaultCommand());
     flywheel.setDefaultCommand(new FlywheelDefaultCommand());
     turret.setDefaultCommand(new TurretDefaultCommand());

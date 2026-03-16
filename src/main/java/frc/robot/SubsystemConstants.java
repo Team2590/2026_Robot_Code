@@ -50,7 +50,7 @@ public final class SubsystemConstants {
     public static final double SPINDEXER_VOLTAGE = 12;
 
     public static final double SPINDEXER_DEJAM_VOLTAGE = -1;
-    public static final double DEJAM_CURRENT_THRESHOLD_AMPS = 10;
+    public static final double DEJAM_CURRENT_THRESHOLD_AMPS = 8;
     public static final double DEJAM_OVERCURRENT_TIME_SEC = 0.25;
     public static final double DEJAM_RUN_TIME_SEC = 0.25;
   }
