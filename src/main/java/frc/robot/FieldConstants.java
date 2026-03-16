@@ -8,12 +8,12 @@ public final class FieldConstants {
   public static final double FIELD_WIDTH = 8.21;
   public static final Pose2d BLUE_HUB = new Pose2d(Blue.HUB_CENTER_X, Blue.HUB_CENTER_Y, new Rotation2d());
   public static final Pose2d RED_HUB = new Pose2d(Red.HUB_CENTER_X, Red.HUB_CENTER_Y, new Rotation2d());
-  public static final Pose2d SHOOT_POSE_RIGHT_BLUE = new Pose2d(3.649, 1.438, new Rotation2d());
-  public static final Pose2d SHOOT_POSE_LEFT_BLUE = new Pose2d(3.649, 6.672, new Rotation2d());
+  public static final Pose2d SHOOT_POSE_RIGHT_BLUE = new Pose2d(3.649, 1.438, new Rotation2d(Math.PI));
+  public static final Pose2d SHOOT_POSE_LEFT_BLUE = new Pose2d(3.649, 6.672, new Rotation2d(Math.PI));
+  public static final Pose2d SHOOT_POSE_MIDDLE_BLUE = new Pose2d(2.523, 4.018, new Rotation2d(Math.PI));
   public static final Pose2d SHOOT_POSE_RIGHT_RED = new Pose2d(12.877, 6.672, new Rotation2d());
   public static final Pose2d SHOOT_POSE_LEFT_RED = new Pose2d(12.877, 1.438, new Rotation2d());
-  public static final Pose2d SHOOT_POSE_MIDDLE_BLUE = new Pose2d(12.877, 6.672, new Rotation2d());
-  public static final Pose2d SHOOT_POSE_MIDDLE_RED = new Pose2d(12.877, 1.438, new Rotation2d());
+  public static final Pose2d SHOOT_POSE_MIDDLE_RED = new Pose2d(14.179, 4.018, new Rotation2d());
  
   public static final double FIELD_COR = 0.1;
 

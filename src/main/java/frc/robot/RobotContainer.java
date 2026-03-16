@@ -62,6 +62,12 @@ public class RobotContainer {
       RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
       RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
     )));
+    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(Commands.parallel(
+      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
+    )));
+    // we won auto rightJoystick.button(10);
+    // we lost auto rightJoystick.button(idk);
   }
 
   public Command getAutonomousCommand() {
