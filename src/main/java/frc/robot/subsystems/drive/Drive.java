@@ -60,6 +60,10 @@ public class Drive extends SubsystemBase {
   };
   private SwerveDrivePoseEstimator poseEstimator;
 
+  /** Scale factor for max velocity (0.0–1.0). Limits top speed from all sources (joystick, paths, autos). */
+  public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
+      "Drive/maxVelocityScaler", 1.0);
+
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
   public static LoggedTunableNumber maxAccelerationMPSSqScaler = new LoggedTunableNumber(
@@ -168,6 +172,13 @@ public class Drive extends SubsystemBase {
    * @param speeds Speeds in meters/sec
    */
   public void runVelocity(ChassisSpeeds speeds) {
+    double scale = maxVelocityScaler.get();
+    speeds =
+        new ChassisSpeeds(
+            speeds.vxMetersPerSecond * scale,
+            speeds.vyMetersPerSecond * scale,
+            speeds.omegaRadiansPerSecond * scale);
+
     // Calculate module setpoints
     ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);
     SwerveModuleState[] setpointStates = kinematics.toSwerveModuleStates(discreteSpeeds);
