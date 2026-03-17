@@ -5,9 +5,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.PhysicalConstants;
 import frc.robot.SubsystemConstants;
 import frc.robot.RobotState;
-import frc.robot.util.RobotZone;
-import frc.robot.util.RobotZone.Zones;
-import org.littletonrobotics.junction.Logger;
+import frc.robot.util.UnderTrenchUtil;
 
 public class HoodDefaultCommand extends Command {
   public HoodDefaultCommand() {
@@ -21,15 +19,9 @@ public class HoodDefaultCommand extends Command {
     } else {
       ChassisSpeeds chassisSpeeds = RobotState.getDrive().getChassisSpeeds();
       var currentPose = RobotState.getDrive().getPose();
-      var predictedPose = RobotZone.predictPose(currentPose, chassisSpeeds, 1.0);
-      Zones predictedZone = RobotZone.getZoneAt(predictedPose);
-      Logger.recordOutput("Odometry/PredictedZone", predictedZone.toString());
-      Logger.recordOutput("Odometry/PredictedPose", predictedPose);
-
-      boolean trenchSoon = RobotZone.willCrossTrenchBetween(currentPose, predictedPose);
-      Logger.recordOutput("Hood/TrenchOverrideActive", trenchSoon);
+      boolean trenchSoon = UnderTrenchUtil.trenchOverrideActive(currentPose, chassisSpeeds);
       if (trenchSoon) {
-          RobotState.getHood().lowerHood().schedule();
+          RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
           return;
       }
 
