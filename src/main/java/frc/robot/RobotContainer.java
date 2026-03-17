@@ -49,7 +49,12 @@ public class RobotContainer {
     rightJoystick.trigger().whileTrue(new Shoot());
     leftJoystick.trigger().onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
-    // leftJoystick.povDown() dejam
+    leftJoystick.povDown().whileTrue(
+        Commands.parallel(
+            RobotState.getSpindexer()
+                .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
+            RobotState.getFeeder()
+                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
     rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
     rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
