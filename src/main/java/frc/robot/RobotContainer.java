@@ -17,6 +17,7 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.util.AllianceShiftUtil;
 import frc.robot.commands.Shoot;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
@@ -59,8 +60,8 @@ public class RobotContainer {
     rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
     rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
     rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(new Shoot());
-    // we won auto rightJoystick.button(10);
-    // we lost auto rightJoystick.button(idk);
+    rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
+    rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
   }
 
   public Command getAutonomousCommand() {
