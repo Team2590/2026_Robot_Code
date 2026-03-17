@@ -17,6 +17,7 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.commands.Shoot;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
@@ -45,11 +46,7 @@ public class RobotContainer {
               RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
             })
                 .ignoringDisable(true));
-    rightJoystick.trigger().whileTrue(
-      Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)
-    ));
+    rightJoystick.trigger().whileTrue(new Shoot());
     leftJoystick.trigger().onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
     // leftJoystick.povDown() dejam
