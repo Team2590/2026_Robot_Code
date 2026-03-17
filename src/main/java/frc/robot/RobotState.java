@@ -223,6 +223,12 @@ public class RobotState extends SubsystemBase {
             public void setPositionDegreesTuning(){}
             public void setVoltage(double volts){}
         });
+        fuelDetection = new FuelDetection(
+            new FuelDetectionIOPhotonVision(
+                new String[]{"HD_Pro_Webcam_C920 (1)"},
+                new Transform3d[]{new Transform3d(Units.inchesToMeters(0), Units.inchesToMeters(-12), Units.inchesToMeters(18), new Rotation3d(0, Units.degreesToRadians(24), -Math.PI/2))}
+            )
+        );
         break;
       case MILANO:
         drive = new Drive(
@@ -241,6 +247,11 @@ public class RobotState extends SubsystemBase {
         });
         spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
+
+        localization = new Localization(
+            drive::addVisionMeasurement,
+            new LocalizationIOQuestNav("questnav"),
+            new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
 
         // Simulated subsystems
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
