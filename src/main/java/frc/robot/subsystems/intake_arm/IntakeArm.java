@@ -6,12 +6,15 @@ import frc.robot.SubsystemConstants;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.LoggedTunableNumber;
 
 public class IntakeArm extends SubsystemBase {
   public IntakeArmIO intakeArmIO0;
   public IntakeArmIO intakeArmIO1;
   private IntakeArmIOInputsAutoLogged inputs0 = new IntakeArmIOInputsAutoLogged();
   private IntakeArmIOInputsAutoLogged inputs1 = new IntakeArmIOInputsAutoLogged();
+
+  public static final LoggedTunableNumber intakePush = new LoggedTunableNumber("IntakeArm/intakePush", 10.0);
 
   public IntakeArm(IntakeArmIO intakeArmIO0, IntakeArmIO intakeArmIO1) {
     this.intakeArmIO0 = intakeArmIO0;

@@ -3,13 +3,22 @@ package frc.robot.commands;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
+import frc.robot.subsystems.intake_arm.IntakeArm;
 import frc.robot.util.RobotZone;
 import frc.robot.util.RobotZone.Zones;
 import frc.robot.util.AllianceShiftUtil;
 
 public class Shoot extends Command {
+    private boolean movingToPush = true;
+
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder());
+    }
+
+    @Override
+    public void initialize() {
+        movingToPush = true;
+        RobotState.getIntakeArm().intakeArmIO0.setPosition(IntakeArm.intakePush.get());
     }
 
     @Override
@@ -24,11 +33,22 @@ public class Shoot extends Command {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
         }
+
+        // Intake arm cycling
+        if (RobotState.getIntakeArm().intakeArm0AtTarget()) {
+            movingToPush = !movingToPush;
+            if (movingToPush) {
+                RobotState.getIntakeArm().intakeArmIO0.setPosition(IntakeArm.intakePush.get());
+            } else {
+                RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+            }
+        }
     }
 
     @Override
     public void end(boolean interrupted) {
         RobotState.getSpindexer().getIO().stop();
         RobotState.getFeeder().getIO().stop();
+        RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
     }
 }
