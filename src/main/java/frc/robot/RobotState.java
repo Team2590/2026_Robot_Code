@@ -77,9 +77,6 @@ import frc.robot.subsystems.turret.TurretIO;
 import frc.robot.subsystems.turret.TurretIO.TurretIOInputs;
 import frc.robot.subsystems.turret.TurretIOSim;
 import frc.robot.subsystems.turret.TurretIOTalonFX;
-import frc.robot.subsystems.climb.Climb;
-import frc.robot.subsystems.climb.ClimbIOSim;
-import frc.robot.subsystems.climb.ClimbIOTalonFX;
 import frc.robot.util.RobotZone;
 import frc.robot.util.RobotDirection;
 import frc.robot.util.ShootWhileMove;
@@ -121,8 +118,6 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static Feeder feeder;
   @Getter
-  private static Climb climb;
-  @Getter
   private static FuelDetection fuelDetection;
 
   private static boolean UPDATE_QUEST = false;
@@ -133,21 +128,6 @@ public class RobotState extends SubsystemBase {
 
   public static void setUpdateQuest(boolean updateQuest) {
     UPDATE_QUEST = updateQuest;
-  }
-
-  /**
-   * Helper for safely checking if the climb subsystem exists.
-   * Climb is not initialized on MARVIN/MILANO yet (no hardware)
-   * Mainly for NPE prevention
-   * 
-   * Then to add anything the code we can just do:
-   * 
-   * if (RobotState.hasClimb()) {
-        RobotState.getClimb().someMethod();
-       }
-   */
-  public static boolean hasClimb() {
-    return climb != null;
   }
 
   private Pose3d[] componentPoses = { new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))), new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
@@ -243,8 +223,6 @@ public class RobotState extends SubsystemBase {
             public void setPositionDegreesTuning(){}
             public void setVoltage(double volts){}
         });
-        // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
-        climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         fuelDetection = new FuelDetection(
             new FuelDetectionIOPhotonVision(
                 new String[]{"HD_Pro_Webcam_C920 (1)"},
@@ -269,8 +247,7 @@ public class RobotState extends SubsystemBase {
         });
         spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
-        // No climb hardware on Marvin/Milano yet — keep disabled to avoid testing issues/NPEs.
-        climb = null; //new Climb(new ClimbIOTalonFX(0, 0, "Takeover", 20, false, false, true, 1.0));
+
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
@@ -340,7 +317,6 @@ public class RobotState extends SubsystemBase {
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
         // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        // climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         // Use a no-op implementation for fuel detection on Medusa to avoid sim overhead.
         fuelDetection = new FuelDetection(new FuelDetectionIO() {
           @Override
@@ -373,7 +349,6 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        climb = new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
         fuelDetection = new FuelDetection(
             new FuelDetectionIOPhotonVisionSim(
                 List.of(
@@ -395,7 +370,6 @@ public class RobotState extends SubsystemBase {
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
         hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
-        climb = null; //new Climb(new ClimbIOSim(DCMotor.getFalcon500(2), 1, 1));
 
         drive = new Drive(new GyroIO() {  
 
