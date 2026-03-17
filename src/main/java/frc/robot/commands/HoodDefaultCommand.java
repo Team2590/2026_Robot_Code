@@ -29,7 +29,7 @@ public class HoodDefaultCommand extends Command {
       boolean trenchSoon = RobotZone.willCrossTrenchBetween(currentPose, predictedPose);
       Logger.recordOutput("Hood/TrenchOverrideActive", trenchSoon);
       if (trenchSoon) {
-          RobotState.getHood().lowerHood();
+          RobotState.getHood().lowerHood().schedule();
           return;
       }
 
