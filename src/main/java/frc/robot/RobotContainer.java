@@ -17,11 +17,8 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
-<<<<<<< HEAD
 import frc.robot.util.AllianceShiftUtil;
-=======
 import frc.robot.commands.Shoot;
->>>>>>> origin/main
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
