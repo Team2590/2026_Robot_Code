@@ -57,6 +57,8 @@ public class AllianceShiftUtil {
         manualFirstInactiveAlliance = Optional.ofNullable(alliance);
     }
 
+    private static LoggedTunableNumber hubActiveOverride = new LoggedTunableNumber("AllianceShift/hubActiveOveerride", 0);
+
     public static Command weLostAuto() {
         return Commands.runOnce(() -> {
             if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
@@ -194,6 +196,8 @@ public class AllianceShiftUtil {
             hubActive = schedule[shiftIndex];
             currentPhase = PHASES[shiftIndex];
         }
+
+        hubActive = hubActiveOverride.get() == 1 ? true : hubActive;
 
         return new ShiftInfo(currentPhase, stateTimeElapsed, stateTimeRemaining, hubActive);
     }
