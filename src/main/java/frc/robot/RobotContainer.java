@@ -17,6 +17,8 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.util.AllianceShiftUtil;
+import frc.robot.commands.Shoot;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
@@ -45,29 +47,21 @@ public class RobotContainer {
               RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
             })
                 .ignoringDisable(true));
-    rightJoystick.trigger().whileTrue(
-      Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE)
-    ));
+    rightJoystick.trigger().whileTrue(new Shoot());
     leftJoystick.trigger().onTrue(IntakeFactory.runIntake0());
     leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
-    // leftJoystick.povDown() dejam
+    leftJoystick.povDown().whileTrue(
+        Commands.parallel(
+            RobotState.getSpindexer()
+                .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
+            RobotState.getFeeder()
+                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
-    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
-    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
-    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
-    // we won auto rightJoystick.button(10);
-    // we lost auto rightJoystick.button(idk);
+    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
+    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
+    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(new Shoot());
+    rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
+    rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
   }
 
   public Command getAutonomousCommand() {

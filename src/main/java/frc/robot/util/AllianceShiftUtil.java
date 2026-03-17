@@ -3,6 +3,9 @@ package frc.robot.util;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+
 import java.util.Optional;
 
 public class AllianceShiftUtil {
@@ -54,11 +57,37 @@ public class AllianceShiftUtil {
         manualFirstInactiveAlliance = Optional.ofNullable(alliance);
     }
 
+    private static LoggedTunableNumber hubActiveOverride = new LoggedTunableNumber("AllianceShift/hubActiveOveerride", 0);
+
+    public static Command weLostAuto() {
+        return Commands.runOnce(() -> {
+            if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+                setManualFirstInactiveAlliance(Alliance.Red);
+            } else {
+                setManualFirstInactiveAlliance(Alliance.Blue);
+            }
+        });
+    }
+
+    public static Command weWonAuto() {
+        return Commands.runOnce(() -> {
+            if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+                setManualFirstInactiveAlliance(Alliance.Blue);
+            } else {
+                setManualFirstInactiveAlliance(Alliance.Red);
+            }
+        });
+    }
+
     public static void clearManualOverride() {
         manualFirstInactiveAlliance = Optional.empty();
     }
 
     public static Optional<Alliance> getFirstInactiveAlliance() {
+        if (manualFirstInactiveAlliance.isPresent()) {
+            return manualFirstInactiveAlliance;
+        }
+
         String gameData = DriverStation.getGameSpecificMessage();
         if (gameData.length() > 0) {
             char ch = gameData.charAt(0);
@@ -76,7 +105,7 @@ public class AllianceShiftUtil {
             return Optional.of(Alliance.Blue);
         }
 
-        return manualFirstInactiveAlliance;
+        return Optional.empty();
     }
 
     public static boolean isOurAllianceActiveFirst() {
@@ -167,6 +196,8 @@ public class AllianceShiftUtil {
             hubActive = schedule[shiftIndex];
             currentPhase = PHASES[shiftIndex];
         }
+
+        hubActive = hubActiveOverride.get() == 1 ? true : hubActive;
 
         return new ShiftInfo(currentPhase, stateTimeElapsed, stateTimeRemaining, hubActive);
     }
