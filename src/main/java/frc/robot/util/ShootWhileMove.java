@@ -107,19 +107,14 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
+    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)? RobotState.getDrive().getPose() : RobotState.getLocalization().getQuestNavIO().getRobotPose();
+    ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
     RobotState.ShootTarget target = RobotState.getShootTarget();
-
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
-      return shootAtPose(getDepotTarget());
+      return shootAtPose(getDepotTarget(), estimatedPose, robotRelativeVelocity);
     } else if (target == RobotState.ShootTarget.PASSING_OUTPOST) {
-      return shootAtPose(getOutpostTarget());
+      return shootAtPose(getOutpostTarget(), estimatedPose, robotRelativeVelocity);
     } else {
-      // SCORING_HUB or NONE — default to hub aiming
-      Pose2d estimatedPose = (RobotBase.isSimulation()
-          || RobotState.getLocalization().getQuestNavIO() == null)
-              ? RobotState.getDrive().getPose()
-              : RobotState.getLocalization().getQuestNavIO().getRobotPose();
-      ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
       return calculateNemesis(estimatedPose, robotRelativeVelocity);
     }
   }
@@ -127,11 +122,9 @@ public class ShootWhileMove {
   public static ShootWhileMoveOutputs calculateNemesis(Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
     ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
 
-    estimatedPose = estimatedPose.exp(
-        new Twist2d(
-            robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
-            robotRelativeVelocity.vyMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
-            robotRelativeVelocity.omegaRadiansPerSecond * NEMESIS_PHASE_DELAY_SECONDS));
+    estimatedPose = estimatedPose.exp(new Twist2d(robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
+        robotRelativeVelocity.vyMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
+        robotRelativeVelocity.omegaRadiansPerSecond * NEMESIS_PHASE_DELAY_SECONDS));
 
     Translation2d target = getHubTarget();
 
@@ -145,10 +138,8 @@ public class ShootWhileMove {
     Rotation2d robotAngle = RobotState.getDrive().getRotation();
 
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
-        robotRelativeVelocity.vxMetersPerSecond
-            - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
-        robotRelativeVelocity.vyMetersPerSecond
-            + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
+        robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
+        robotRelativeVelocity.vyMetersPerSecond + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
         robotRelativeVelocity.omegaRadiansPerSecond);
 
     ChassisSpeeds fieldRelativeTurretVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
@@ -188,17 +179,11 @@ public class ShootWhileMove {
     return outputs;
   }
 
-  public static ShootWhileMoveOutputs shootAtPose(Pose2d targetPose) {
+  public static ShootWhileMoveOutputs shootAtPose(Pose2d targetPose, Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
     ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
 
-    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)
-        ? RobotState.getDrive().getPose()
-        : RobotState.getLocalization().getQuestNavIO().getRobotPose();
-    ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
-
     estimatedPose = estimatedPose.exp(
-        new Twist2d(
-            robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
+        new Twist2d(robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
             robotRelativeVelocity.vyMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
             robotRelativeVelocity.omegaRadiansPerSecond * NEMESIS_PHASE_DELAY_SECONDS));
 
@@ -276,7 +261,6 @@ public class ShootWhileMove {
   }
 
   private static Pose2d getOutpostTarget() {
-    // Outpost passing targets the opponent's hub
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
