@@ -397,8 +397,6 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
         if (currentZone == Zones.ALLIANCE) {
           setShootTarget(ShootTarget.SCORING_HUB);
@@ -409,6 +407,9 @@ public class RobotState extends SubsystemBase {
         } else {
           setShootTarget(ShootTarget.NONE);
         }
+
+        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+        updateComponentPoses();
         // updateAim();
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());
