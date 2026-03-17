@@ -229,6 +229,13 @@ public class RobotZone {
         Pose2d startPose,
         ChassisSpeeds robotRelativeSpeeds,
         double horizonSeconds) {
+        Pose2d predictedPose = predictPose(startPose, robotRelativeSpeeds, horizonSeconds);
+        return willCrossTrenchBetween(startPose, predictedPose);
+    }
+
+    public static boolean willCrossTrenchBetween(
+        Pose2d startPose,
+        Pose2d predictedPose) {
         LoggedTunableNumber.ifChanged(
             RobotZone.class.hashCode(),
             RobotZone::updatePolygons,
@@ -237,7 +244,6 @@ public class RobotZone {
             deltaXClose,
             deltaYClose);
 
-        Pose2d predictedPose = predictPose(startPose, robotRelativeSpeeds, horizonSeconds);
         Translation2d start = startPose.getTranslation();
         Translation2d end = predictedPose.getTranslation();
         return lineIntersectsPolygon(TRENCH_ZONE, start, end);

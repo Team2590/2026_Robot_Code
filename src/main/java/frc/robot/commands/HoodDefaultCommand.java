@@ -26,7 +26,7 @@ public class HoodDefaultCommand extends Command {
       Logger.recordOutput("Odometry/PredictedZone", predictedZone.toString());
       Logger.recordOutput("Odometry/PredictedPose", predictedPose);
 
-      boolean trenchSoon = RobotZone.willCrossTrenchWithin(currentPose, chassisSpeeds, 1.0);
+      boolean trenchSoon = RobotZone.willCrossTrenchBetween(currentPose, predictedPose);
       Logger.recordOutput("Hood/TrenchOverrideActive", trenchSoon);
       if (trenchSoon) {
           RobotState.getHood().lowerHood();
