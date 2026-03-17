@@ -65,7 +65,7 @@ public class Drive extends SubsystemBase {
 
   /** Scale factor for max velocity (0.0–1.0). Limits top speed from all sources (joystick, paths, autos). */
   @Setter
-  public static double maxVelocityScaler;
+  public static double maxVelocityScaler = 1;
 
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
