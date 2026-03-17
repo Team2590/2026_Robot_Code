@@ -17,6 +17,7 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.util.AllianceShiftUtil;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
@@ -66,8 +67,8 @@ public class RobotContainer {
       RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
       RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
     )));
-    // we won auto rightJoystick.button(10);
-    // we lost auto rightJoystick.button(idk);
+    rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
+    rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
   }
 
   public Command getAutonomousCommand() {
