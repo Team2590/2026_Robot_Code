@@ -1,5 +1,6 @@
 package frc.robot.commands;
 
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
@@ -35,13 +36,21 @@ public class Shoot extends Command {
         }
 
         // Intake arm cycling
-        if (RobotState.getIntakeArm().intakeArm0AtTarget()) {
-            movingToPush = !movingToPush;
-            if (movingToPush) {
-                RobotState.getIntakeArm().intakeArmIO0.setPosition(IntakeArm.intakePush.get());
-            } else {
-                RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+        ChassisSpeeds speeds = RobotState.getDrive().getChassisSpeeds();
+        boolean isStationary = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond) < 0.1 && Math.abs(speeds.omegaRadiansPerSecond) < 0.1;
+
+        if (isStationary) {
+            if (RobotState.getIntakeArm().intakeArm0AtTarget()) {
+                movingToPush = !movingToPush;
+                if (movingToPush) {
+                    RobotState.getIntakeArm().intakeArmIO0.setPosition(IntakeArm.intakePush.get());
+                } else {
+                    RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+                }
             }
+        } else {
+            RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+            movingToPush = false;
         }
     }
 
