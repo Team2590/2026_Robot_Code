@@ -51,18 +51,9 @@ public class RobotContainer {
     leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
     // leftJoystick.povDown() dejam
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
-    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
-    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
-    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(Commands.parallel(
-      RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
-      RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
-    )));
+    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
+    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
+    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(new Shoot());
     // we won auto rightJoystick.button(10);
     // we lost auto rightJoystick.button(idk);
   }
