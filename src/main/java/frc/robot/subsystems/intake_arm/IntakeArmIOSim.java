@@ -23,7 +23,7 @@ public class IntakeArmIOSim implements IntakeArmIO {
           inertia,
           0.1, // armLengthMeters
           Units.degreesToRadians(0.0), // minAngleRads
-          Units.degreesToRadians(45.0), // maxAngleRads
+          Units.degreesToRadians(90.0), // maxAngleRads
           true, // simulateGravity
           Units.degreesToRadians(0.0)); // startingAngleRads;
   }
