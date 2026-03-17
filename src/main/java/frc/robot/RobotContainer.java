@@ -66,6 +66,12 @@ public class RobotContainer {
       RobotState.getFeeder().runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
       RobotState.getSpindexer().runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE
     )));
+    leftJoystick.povDown().whileTrue(
+        Commands.parallel(
+            RobotState.getSpindexer()
+                .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
+            RobotState.getFeeder()
+                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
     // we won auto rightJoystick.button(10);
     // we lost auto rightJoystick.button(idk);
   }
