@@ -53,12 +53,12 @@ public class Shoot extends Command {
                     RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
                 }
             }
+            wasAtTarget = atTarget;
         } else {
             RobotState.getIntakeArm().intakeArmIO0.setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
             movingToPush = false;
+            wasAtTarget = false;
         }
-
-        wasAtTarget = atTarget;
     }
 
     @Override
