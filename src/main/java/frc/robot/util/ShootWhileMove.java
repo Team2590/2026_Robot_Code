@@ -107,7 +107,7 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
-    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)? RobotState.getDrive().getPose() : RobotState.getLocalization().getQuestNavIO().getRobotPose();
+    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose() : RobotState.getLocalization().getQuestNavIO().getRobotPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
     RobotState.ShootTarget target = RobotState.getShootTarget();
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
