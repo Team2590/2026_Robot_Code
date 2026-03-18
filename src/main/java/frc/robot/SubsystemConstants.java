@@ -28,21 +28,12 @@ public final class SubsystemConstants {
 
   public static final double SIM_UPDATE_PERIOD = 0.02;
 
-  public final class IntakeArm0ConstantsMilano {
-    public static final double INTAKE_HOME_POS = 0;
-    public static final double INTAKE_DOWN_POS = 68;
-  }
-
-  public final class IntakeArm1ConstantsMilano {
+  public final class IntakeArmConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
     public static final double INTAKE_DOWN_POS = 30;
   }
 
-  public final class Intake0ConstantsMilano {
-    public static final double INTAKE_VOLTAGE = -10;
-  }
-
-  public final class Intake1ConstantsMilano {
+  public final class IntakeConstantsMilano {
     public static final double INTAKE_VOLTAGE = 6;
   }
 

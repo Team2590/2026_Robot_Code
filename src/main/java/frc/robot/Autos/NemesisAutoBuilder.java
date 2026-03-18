@@ -38,7 +38,7 @@ public class NemesisAutoBuilder {
         autoChooser = new SendableChooser<>();
         autoChooser.setDefaultOption("None", Commands.none());
         autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
-        autoChooser.addOption("IntakeArm 0 FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage0, RobotState.getIntakeArm()::getCharacterizationVelocity0));
+        autoChooser.addOption("IntakeArm FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage, RobotState.getIntakeArm()::getCharacterizationVelocity));
         autoChooser.addOption("Turret FF Characterization", new HoodCharacterization(RobotState.getTurret(), RobotState.getTurret()::setVoltage, RobotState.getTurret()::getCharacterizationVelocity));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
@@ -197,7 +197,7 @@ public class NemesisAutoBuilder {
                         ? waypointTimes.get(i)
                         : samples.get(i).timestamp;
                 Command runIntakeCommand = Commands.run(
-                        () -> RobotState.getIntake().intakeIO0.setVoltage(1.0),
+                        () -> RobotState.getIntake().intakeIO.setVoltage(1.0),
                         RobotState.getIntake());
                 timedActions.add(new AutoConfig.TimedAction(startTime, endTime, runIntakeCommand));
                 choreoNewPath = AutoConfig.buildChoreoAutoWithTimedActions("NewPath", timedActions);
@@ -225,15 +225,15 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.deployIntake0AndStow1();
+                Command dropIntake = IntakeFactory.deployIntakeAndStow();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
 
-                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                Command dropAndRunIntake = IntakeFactory.runIntake();
                 createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
 
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                Command raiseIntake = IntakeFactory.setIntakeHomePos();
                 createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
@@ -264,11 +264,11 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 10) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                Command dropAndRunIntake = IntakeFactory.runIntake();
                 createTimedActionAtWaypoint(6, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
 
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                Command raiseIntake = IntakeFactory.setIntakeHomePos();
                 createTimedActionAtWaypoint(7, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
@@ -301,15 +301,15 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.deployIntake0AndStow1();
+                Command dropIntake = IntakeFactory.deployIntakeAndStow();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
 
-                Command dropAndRunIntake = IntakeFactory.runIntake0();
+                Command dropAndRunIntake = IntakeFactory.runIntake();
                 createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
                     .ifPresent(timedActions::add);
 
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                Command raiseIntake = IntakeFactory.setIntakeHomePos();
                 createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
                     .ifPresent(timedActions::add);
 
