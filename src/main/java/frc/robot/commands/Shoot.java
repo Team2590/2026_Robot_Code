@@ -1,6 +1,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -14,12 +15,13 @@ public class Shoot extends Command {
       "Drive/maxVelocityScaler", 1.0);
 
     public Shoot() {
-        addRequirements(RobotState.getSpindexer(), RobotState.getFeeder());
+        addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
     }
 
     @Override
     public void execute() {
-        if (!RobotState.getTurret().atTarget()) {
+        RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
+        if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
             Drive.setMaxVelocityScaler(1);
@@ -38,5 +40,6 @@ public class Shoot extends Command {
     public void end(boolean interrupted) {
         RobotState.getSpindexer().getIO().stop();
         RobotState.getFeeder().getIO().stop();
+        RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
     }
 }
