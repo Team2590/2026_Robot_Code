@@ -15,7 +15,7 @@ public class Shoot extends Command {
       "Drive/maxVelocityScaler", 1.0);
 
     public Shoot() {
-        addRequirements(RobotState.getSpindexer(), RobotState.getFeeder());
+        addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
     }
 
     @Override
