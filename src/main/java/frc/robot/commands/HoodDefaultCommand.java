@@ -14,17 +14,6 @@ public class HoodDefaultCommand extends Command {
   public void execute() {
     if (SubsystemConstants.tuningMode) {
       RobotState.getHood().getIO().setPositionDegreesTuning();
-    } else {
-      ChassisSpeeds chassisSpeeds = RobotState.getDrive().getChassisSpeeds();
-      double chassisSpeedMps = Math.hypot(
-          chassisSpeeds.vxMetersPerSecond,
-          chassisSpeeds.vyMetersPerSecond);
-      if (chassisSpeedMps > 0.7 * RobotState.getDrive().getMaxLinearSpeedMetersPerSec()) {
-          RobotState.getHood().setPositionDegrees(15.1);
-          return;
-      }
-      RobotState.getHood().setPositionDegrees(
-          RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
     }
   }
 

@@ -1,6 +1,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.subsystems.drive.Drive;
@@ -19,6 +20,7 @@ public class Shoot extends Command {
 
     @Override
     public void execute() {
+        RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
         if (!RobotState.getTurret().atTarget()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
@@ -38,5 +40,6 @@ public class Shoot extends Command {
     public void end(boolean interrupted) {
         RobotState.getSpindexer().getIO().stop();
         RobotState.getFeeder().getIO().stop();
+        RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
     }
 }
