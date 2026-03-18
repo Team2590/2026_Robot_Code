@@ -10,7 +10,7 @@ public class IntakeFactory {
 
     public static Command runIntake() {
     return Commands.sequence(
-      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntakeAndStow())),
+      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(stowIntake())),
       RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
 }
 
@@ -20,7 +20,7 @@ public class IntakeFactory {
                 RobotState.getIntake().runIntakeVoltage(0));
     }
 
-    public static Command deployIntakeAndStow() {
+    public static Command stowIntake() {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntakeArm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()),

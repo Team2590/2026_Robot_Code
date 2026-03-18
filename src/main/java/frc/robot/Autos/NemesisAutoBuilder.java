@@ -225,7 +225,7 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.deployIntakeAndStow();
+                Command dropIntake = IntakeFactory.stowIntake();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
 
@@ -301,7 +301,7 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 8) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.deployIntakeAndStow();
+                Command dropIntake = IntakeFactory.stowIntake();
                 createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
                     .ifPresent(timedActions::add);
 
