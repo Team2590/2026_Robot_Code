@@ -10,6 +10,7 @@ import frc.robot.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
@@ -57,9 +58,9 @@ public class RobotContainer {
             RobotState.getFeeder()
                 .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
-    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
-    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
-    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(new Shoot());
+    rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
+    rightJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
+    rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
     rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
     rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
   }
