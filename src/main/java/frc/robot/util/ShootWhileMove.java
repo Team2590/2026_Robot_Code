@@ -196,8 +196,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = RobotState.getDrive().getRotation();
-
+    Rotation2d robotAngle = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)? RobotState.getDrive().getPose().getRotation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getRotation();
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
