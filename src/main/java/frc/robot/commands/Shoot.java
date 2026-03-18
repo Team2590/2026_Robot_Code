@@ -21,7 +21,7 @@ public class Shoot extends Command {
     @Override
     public void execute() {
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
-        if (!RobotState.getTurret().atTarget()) {
+        if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
             Drive.setMaxVelocityScaler(1);
