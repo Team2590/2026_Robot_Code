@@ -36,6 +36,14 @@ public class IntakeArm extends SubsystemBase {
     return Math.abs(inputs1.positionDegrees - inputs1.targetDegrees) <= ARM_TOLERANCE_DEG;
   }
 
+  public double getIntakeArm0TargetDegrees() {
+    return inputs0.targetDegrees;
+  }
+
+  public double getIntakeArm1TargetDegrees() {
+    return inputs1.targetDegrees;
+  }
+
   public Command setIntakeArm0Position(double positionDegrees) {
     return runOnce(() -> intakeArmIO0.setPosition(positionDegrees))
         .withName("Set IntakeArm0 Position (deg)");
