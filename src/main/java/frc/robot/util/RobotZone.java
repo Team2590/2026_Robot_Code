@@ -1,8 +1,10 @@
 package frc.robot.util;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import java.util.List;
@@ -163,7 +165,7 @@ public class RobotZone {
     // -----------------------------------------------------------------------
     public static Zones getZone() {
         LoggedTunableNumber.ifChanged(RobotZone.class.hashCode(), RobotZone::updatePolygons, deltaXFar, deltaYFar, deltaXClose, deltaYClose);
-        Translation2d pose = RobotState.getDrive().getPose().getTranslation();
+        Translation2d pose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose().getTranslation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getTranslation();
 
         if (!DriverStation.getAlliance().isPresent()) {
             return Zones.DEPOT;
