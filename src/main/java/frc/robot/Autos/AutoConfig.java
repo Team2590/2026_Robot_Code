@@ -438,8 +438,11 @@ public final class AutoConfig {
                     new PIDConstants(4.0, 0.0, 0.0));
 
             AutoBuilder.configure(
-                    RobotState.getDrive()::getPose,
-                    RobotState.getDrive()::setPose,
+                    () -> RobotState.getLocalization().getQuestNavIO().getRobotPose().toPose2d(),
+                    (pose) -> {
+                        RobotState.getLocalization().setQuestPose(new edu.wpi.first.math.geometry.Pose3d(pose.getX(), pose.getY(), 0, new edu.wpi.first.math.geometry.Rotation3d(0, 0, pose.getRotation().getRadians())));
+                        RobotState.getDrive().setPose(pose);
+                    },
                     RobotState.getDrive()::getChassisSpeeds,
                     RobotState.getDrive()::runVelocity,
                     controller,
@@ -505,9 +508,8 @@ public final class AutoConfig {
             }
             Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
             Command reset = AutoBuilder.resetOdom(startPose);
-            Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
             Command follow = AutoBuilder.followPath(path);
-            return Optional.of(Commands.sequence(reset, resetQuest, follow).withName("FollowChoreo_" + trajectoryName));
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
             return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, List.of());
@@ -555,10 +557,8 @@ public final class AutoConfig {
             }
 
             Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
-            Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
             Command auto = Commands.sequence(
                     reset,
-                    resetQuest,
                     Commands.deadline(follow, actionsSequence))
                     .withName("FollowChoreo_" + trajectoryName);
             return Optional.of(auto);
@@ -617,10 +617,8 @@ public final class AutoConfig {
         }
 
         Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
-        Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
         Command auto = Commands.sequence(
                 reset,
-                resetQuest,
                 Commands.deadline(follow, actionsSequence))
                 .withName("FollowChoreo_" + trajectoryName);
         return Optional.of(auto);
