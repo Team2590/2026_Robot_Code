@@ -343,13 +343,17 @@ public class NemesisAutoBuilder {
             if (samples.size() >= 10 && waypointTimes.size() >= 13) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command deployIntake = IntakeFactory.deployIntake0AndStow1();
+                Command deployAndRunIntake = Commands.parallel(
+                        IntakeFactory.deployIntake0AndStow1(),
+                        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
                 double deployStart = waypointTimes.get(3);
                 double deployEnd = waypointTimes.get(12);
-                timedActions.add(new AutoConfig.TimedAction(deployStart, deployEnd, deployIntake));
+                timedActions.add(new AutoConfig.TimedAction(deployStart, deployEnd, deployAndRunIntake));
 
-                Command shootAtPose = Commands.run(
-                        () -> RobotState.setShootTarget(RobotState.ShootTarget.ALLEY_OOP));
+                Command shootAtPose = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.ALLEY_OOP)),
+                        Commands.run(() -> RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE), RobotState.getSpindexer()),
+                        Commands.run(() -> RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE), RobotState.getFeeder()));
                 double shootAtPoseStart = waypointTimes.get(4);
                 double shootAtPoseEnd = waypointTimes.get(9);
                 timedActions.add(new AutoConfig.TimedAction(shootAtPoseStart, shootAtPoseEnd, shootAtPose));
