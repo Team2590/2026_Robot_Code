@@ -505,8 +505,9 @@ public final class AutoConfig {
             }
             Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
             Command reset = AutoBuilder.resetOdom(startPose);
+            Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
             Command follow = AutoBuilder.followPath(path);
-            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+            return Optional.of(Commands.sequence(reset, resetQuest, follow).withName("FollowChoreo_" + trajectoryName));
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
             return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, List.of());

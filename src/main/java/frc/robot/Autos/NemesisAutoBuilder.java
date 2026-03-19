@@ -239,8 +239,8 @@ public class NemesisAutoBuilder {
 
                 // Retract intake at waypoint 6
                 Command retractIntake = IntakeFactory.setIntake0HomePos();
-                double retractStart = waypointTimes.get(6);
-                double retractEnd = waypointTimes.get(7);
+                double retractStart = waypointTimes.get(5);
+                double retractEnd = waypointTimes.get(6);
                 timedActions.add(new AutoConfig.TimedAction(retractStart, retractEnd, retractIntake));
 
                 choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
@@ -351,14 +351,14 @@ public class NemesisAutoBuilder {
                 Command shootAtPose = Commands.run(
                         () -> RobotState.setShootTarget(RobotState.ShootTarget.ALLEY_OOP));
                 double shootAtPoseStart = waypointTimes.get(4);
-                double shootAtPoseEnd = waypointTimes.get(10);
+                double shootAtPoseEnd = waypointTimes.get(9);
                 timedActions.add(new AutoConfig.TimedAction(shootAtPoseStart, shootAtPoseEnd, shootAtPose));
 
                 Command shootHub = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new frc.robot.commands.Shoot());
                 double shootHubStart = waypointTimes.get(10);
-                double shootHubEnd = 30.0;
+                double shootHubEnd = 20.0;
                 timedActions.add(new AutoConfig.TimedAction(shootHubStart, shootHubEnd, shootHub));
 
                 Command retractIntake = IntakeFactory.setIntake0HomePos();
@@ -374,7 +374,7 @@ public class NemesisAutoBuilder {
         }
 
         if (choreoAlleyOOP.isPresent()) {
-            new NemesisAutoBuilder("Blue AlleyOOP")
+            new NemesisAutoBuilder("AlleyOOP")
                     .startWith(choreoAlleyOOP.get())
                     .buildAndRegister();
         } else {

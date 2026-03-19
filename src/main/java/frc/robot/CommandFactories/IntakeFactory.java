@@ -35,7 +35,7 @@ public class IntakeFactory {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntake1Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()),
-      Commands.runOnce(() -> RobotState.getIntake().getIO1().setVoltage(0)),
+      Commands.runOnce(() -> RobotState.getIntake().getIO1().setVoltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE)),
       RobotState.getIntakeArm().deployIntake0Arm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
 }
