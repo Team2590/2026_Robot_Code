@@ -555,8 +555,10 @@ public final class AutoConfig {
             }
 
             Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+            Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
             Command auto = Commands.sequence(
                     reset,
+                    resetQuest,
                     Commands.deadline(follow, actionsSequence))
                     .withName("FollowChoreo_" + trajectoryName);
             return Optional.of(auto);
@@ -615,8 +617,10 @@ public final class AutoConfig {
         }
 
         Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+        Command resetQuest = Commands.runOnce(() -> RobotState.getLocalization().resetQuestPose());
         Command auto = Commands.sequence(
                 reset,
+                resetQuest,
                 Commands.deadline(follow, actionsSequence))
                 .withName("FollowChoreo_" + trajectoryName);
         return Optional.of(auto);
