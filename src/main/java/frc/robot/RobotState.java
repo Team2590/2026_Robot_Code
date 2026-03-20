@@ -304,7 +304,7 @@ public class RobotState extends SubsystemBase {
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
         //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
-        intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 2, true, true, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
+        intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),

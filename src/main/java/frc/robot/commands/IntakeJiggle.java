@@ -21,10 +21,10 @@ public class IntakeJiggle extends Command {
         if (speed < 0.1 && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
             if (RobotState.getIntakeArm().getIntakeArm0TargetDegrees() == SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP) {
                 RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_DOWN);
-                resetTime = Timer.getTimestamp() + 2;
+                resetTime = Timer.getTimestamp() + 0.5;
             } else {
                 RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP);
-                resetTime = Timer.getTimestamp() + 2;
+                resetTime = Timer.getTimestamp() + 0.5;
             }
         } else if (speed > 0.1) {
             RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
