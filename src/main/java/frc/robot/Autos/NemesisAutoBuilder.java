@@ -293,20 +293,20 @@ public class NemesisAutoBuilder {
             choreoStartATrench = AutoConfig.buildChoreoAuto("StartATrench");
         }
 
-        if (choreoStartATrench.isPresent()) {
-            Command postPathActions = Commands.parallel(
-                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                    new frc.robot.commands.Shoot(),
-                    new frc.robot.commands.IntakeJiggle(),
-                    RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-            new NemesisAutoBuilder("Start A Trench")
-                    .startWith(choreoStartATrench.get())
-                    .thenAction(postPathActions)
-                    .buildAndRegister();
-            registerAutoPath("Start A Trench", "StartATrench");
-        } else {
-            Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
-        }
+        // if (choreoStartATrench.isPresent()) {
+        //     Command postPathActions = Commands.parallel(
+        //             Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+        //             new frc.robot.commands.Shoot(),
+        //             new frc.robot.commands.IntakeJiggle(),
+        //             RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+        //     new NemesisAutoBuilder("Start A Trench")
+        //             .startWith(choreoStartATrench.get())
+        //             .thenAction(postPathActions)
+        //             .buildAndRegister();
+        //     registerAutoPath("Start A Trench", "StartATrench");
+        // } else {
+        //     Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
+        // }
 
         Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrenchReturn = AutoConfig.getPath("StartATrenchReturn");
         Optional<Command> choreoStartATrenchReturn = Optional.empty();
