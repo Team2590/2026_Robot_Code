@@ -266,48 +266,23 @@ public class NemesisAutoBuilder {
             Logger.recordOutput("Auto/Choreo/NewPathNotFound", true);
         }
 
-        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrenchReturn");
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrench");
         Optional<Command> choreoStartATrench = Optional.empty();
         if (choreoPathStartATrench.isPresent()) {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrench.get();
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
-            if (samples.size() >= 2 && waypointTimes.size() >= 9) {
+            if (waypointTimes.size() >= 4) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command shootHubStart = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot(),
-                        new frc.robot.commands.IntakeJiggle(),
-                        RobotState.getIntake().runIntake0Voltage(
-                                SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double shootStart = waypointTimes.get(1);
-                double shootEnd = waypointTimes.get(2);
-                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
-
-                Command runIntake0 = Commands.parallel(
+                Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(
                                 SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double runIntakeStart = waypointTimes.get(3);
-                double runIntakeEnd = waypointTimes.get(5);
-                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0));
-
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                double raiseStart = waypointTimes.get(6);
-                double raiseEnd = waypointTimes.get(8);
-                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
-
-                Command shootHubFinal = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot(),
-                        new frc.robot.commands.IntakeJiggle(),
-                        RobotState.getIntake().runIntake0Voltage(
-                                SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double shootFinalStart = waypointTimes.get(7);
-                double shootFinalEnd = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
+                double intakeStart = waypointTimes.get(3);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
                 choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions(
                         "StartATrench",
@@ -319,8 +294,14 @@ public class NemesisAutoBuilder {
         }
 
         if (choreoStartATrench.isPresent()) {
+            Command postPathActions = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new frc.robot.commands.Shoot(),
+                    new frc.robot.commands.IntakeJiggle(),
+                    RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
             new NemesisAutoBuilder("Start A Trench")
                     .startWith(choreoStartATrench.get())
+                    .thenAction(postPathActions)
                     .buildAndRegister();
             registerAutoPath("Start A Trench", "StartATrench");
         } else {
@@ -369,59 +350,44 @@ public class NemesisAutoBuilder {
             Logger.recordOutput("Auto/Choreo/StartATrenchReturnNotFound", true);
         }
 
-        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartABump = AutoConfig.getPath("StartABump");
-        Optional<Command> choreoStartABump = Optional.empty();
-        if (choreoPathStartABump.isPresent()) {
-            AutoConfig.ChoreoTrajectory trajectory = choreoPathStartABump.get();
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathLeftBump = AutoConfig.getPath("LeftBump");
+        Optional<Command> choreoLeftBump = Optional.empty();
+        if (choreoPathLeftBump.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathLeftBump.get();
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
-            Logger.recordOutput("Auto/Choreo/StartABump/SamplesSize", samples.size());
-            if (samples.size() >= 2 && waypointTimes.size() >= 10) {
+            Logger.recordOutput("Auto/Choreo/LeftBump/SamplesSize", samples.size());
+            if (samples.size() >= 2) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command shootHubStart = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
-                double shootStart = waypointTimes.get(1);
-                double shootEnd = waypointTimes.get(2);
-                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
+                Command deployAndRunIntake = Commands.parallel(
+                        IntakeFactory.deployIntake0AndStow1(),
+                        RobotState.getIntake().runIntake0Voltage(
+                                SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+                double intakeStart = 0.0;
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
-                Command runIntake0First = IntakeFactory.runIntake0();
-                double runIntakeStart = waypointTimes.get(2);
-                double runIntakeEnd = waypointTimes.get(3);
-                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0First));
-
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                double raiseStart = waypointTimes.get(3);
-                double raiseEnd = waypointTimes.get(4);
-                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
-
-                Command runIntake0Second = IntakeFactory.runIntake0();
-                double runIntakeAgainStart = waypointTimes.get(5);
-                double runIntakeAgainEnd = waypointTimes.get(7);
-                timedActions.add(new AutoConfig.TimedAction(runIntakeAgainStart, runIntakeAgainEnd, runIntake0Second));
-
-                Command shootHubFinal = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
-                double shootFinalStart = waypointTimes.get(9);
-                double shootFinalEnd = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
-
-                choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);
+                choreoLeftBump = AutoConfig.buildChoreoAutoWithTimedActions("LeftBump", timedActions);
             }
         }
-        if (choreoStartABump.isEmpty()) {
-            choreoStartABump = AutoConfig.buildChoreoAuto("StartABump");
+        if (choreoLeftBump.isEmpty()) {
+            choreoLeftBump = AutoConfig.buildChoreoAuto("LeftBump");
         }
 
-        if (choreoStartABump.isPresent()) {
-            new NemesisAutoBuilder("Start A Bump")
-                    .startWith(choreoStartABump.get())
+        if (choreoLeftBump.isPresent()) {
+            Command postPathActions = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new frc.robot.commands.Shoot(),
+                    new frc.robot.commands.IntakeJiggle(),
+                    RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Left Bump")
+                    .startWith(choreoLeftBump.get())
+                    .thenAction(postPathActions)
                     .buildAndRegister();
-            registerAutoPath("Start A Bump", "StartABump");
+            registerAutoPath("Left Bump", "LeftBump");
         } else {
-            Logger.recordOutput("Auto/Choreo/StartABumpNotFound", true);
+            Logger.recordOutput("Auto/Choreo/LeftBumpNotFound", true);
         }
 
         Optional<AutoConfig.ChoreoTrajectory> choreoPathStartCTrench = AutoConfig.getPath("StartCTrench");
@@ -431,43 +397,20 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartCTrench/SamplesSize", samples.size());
-            if (samples.size() >= 2 && waypointTimes.size() >= 9) {
+            if (waypointTimes.size() >= 4) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command shootHubStart = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot(),
-                        new frc.robot.commands.IntakeJiggle(),
-                        RobotState.getIntake().runIntake0Voltage(
-                                SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double shootStart = waypointTimes.get(1);
-                double shootEnd = waypointTimes.get(2);
-                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
-
-                Command runIntake0 = Commands.parallel(
+                Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(
                                 SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double runIntakeStart = waypointTimes.get(3);
-                double runIntakeEnd = waypointTimes.get(5);
-                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0));
+                double intakeStart = waypointTimes.get(3);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                double raiseStart = waypointTimes.get(6);
-                double raiseEnd = waypointTimes.get(8);
-                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
-
-                Command shootHubFinal = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot(),
-                        new frc.robot.commands.IntakeJiggle(),
-                        RobotState.getIntake().runIntake0Voltage(
-                                SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double shootFinalStart = waypointTimes.get(7);
-                double shootFinalEnd = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
-
-                choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions("StartCTrench", timedActions);
+                choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions(
+                        "StartCTrench",
+                        timedActions);
             }
         }
         if (choreoStartCTrench.isEmpty()) {
@@ -475,8 +418,14 @@ public class NemesisAutoBuilder {
         }
 
         if (choreoStartCTrench.isPresent()) {
+            Command postPathActions = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new frc.robot.commands.Shoot(),
+                    new frc.robot.commands.IntakeJiggle(),
+                    RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
             new NemesisAutoBuilder("Start C Trench")
                     .startWith(choreoStartCTrench.get())
+                    .thenAction(postPathActions)
                     .buildAndRegister();
             registerAutoPath("Start C Trench", "StartCTrench");
         } else {
