@@ -8,47 +8,74 @@ import frc.robot.RobotState;
 
 public class IntakeFactory {
     public static Command runIntake0() {
-     return Commands.sequence(
-       Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake0AndStow1())),
-       RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-}
-
+        return Commands.sequence(
+                Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake0AndStow1())),
+                Commands.run(
+                        () -> RobotState.getIntake().getIO0()
+                                .setVoltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE),
+                        RobotState.getIntake()));
+    }
 
     public static Command runIntake1() {
-    return Commands.sequence(
-      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake1AndStow0())),
-      RobotState.getIntake().runIntake1Voltage(SubsystemConstants.Intake1ConstantsMilano.INTAKE_VOLTAGE));
-}
-
+        return Commands.sequence(
+                Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake1AndStow0())),
+                Commands.run(
+                        () -> RobotState.getIntake().getIO1()
+                                .setVoltage(SubsystemConstants.Intake1ConstantsMilano.INTAKE_VOLTAGE),
+                        RobotState.getIntake()));
+    }
 
     public static Command setIntake0HomePos() {
-        return Commands.parallel(RobotState.getIntakeArm().stowIntake0Arm(),
-                RobotState.getIntake().runIntake0Voltage(0));
+        return Commands.parallel(
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO0
+                                .setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
+                        RobotState.getIntakeArm()),
+                Commands.run(
+                        () -> RobotState.getIntake().getIO0().setVoltage(0),
+                        RobotState.getIntake()));
     }
 
     public static Command setIntake1HomePos() {
-        return Commands.parallel(RobotState.getIntakeArm().stowIntake1Arm(),
-                RobotState.getIntake().runIntake1Voltage(0));
+        return Commands.parallel(
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO1
+                                .setPosition(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS),
+                        RobotState.getIntakeArm()),
+                Commands.run(
+                        () -> RobotState.getIntake().getIO1().setVoltage(0),
+                        RobotState.getIntake()));
     }
 
     public static Command deployIntake0AndStow1() {
-  return Commands.sequence(
-      RobotState.getIntakeArm().stowIntake1Arm(),
-      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()),
-      Commands.runOnce(() -> RobotState.getIntake().getIO1().setVoltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE)),
-      RobotState.getIntakeArm().deployIntake0Arm(),
-      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
-}
+        return Commands.sequence(
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO1
+                                .setPosition(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_HOME_POS),
+                        RobotState.getIntakeArm()),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()),
+                Commands.runOnce(() -> RobotState.getIntake().getIO1().setVoltage(0)),
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO0
+                                .setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS),
+                        RobotState.getIntakeArm()),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()));
+    }
 
-
-public static Command deployIntake1AndStow0() {
-  return Commands.sequence(
-      RobotState.getIntakeArm().stowIntake0Arm(),
-      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
-      Commands.runOnce(() -> RobotState.getIntake().getIO0().setVoltage(0)),
-      RobotState.getIntakeArm().deployIntake1Arm(),
-      Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
-}
-// should with timeout be implemented?
+    public static Command deployIntake1AndStow0() {
+        return Commands.sequence(
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO0
+                                .setPosition(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_HOME_POS),
+                        RobotState.getIntakeArm()),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm0AtTarget()),
+                Commands.runOnce(() -> RobotState.getIntake().getIO0().setVoltage(0)),
+                Commands.runOnce(
+                        () -> RobotState.getIntakeArm().intakeArmIO1
+                                .setPosition(SubsystemConstants.IntakeArm1ConstantsMilano.INTAKE_DOWN_POS),
+                        RobotState.getIntakeArm()),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArm1AtTarget()));
+    }
+    // should with timeout be implemented?
 
 }

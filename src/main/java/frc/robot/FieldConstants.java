@@ -10,20 +10,23 @@ public final class FieldConstants {
   public static final Pose2d RED_HUB = new Pose2d(Red.HUB_CENTER_X, Red.HUB_CENTER_Y, new Rotation2d());
   public static final Pose2d SHOOT_POSE_RIGHT_BLUE = new Pose2d(3.649, 1.438, new Rotation2d(Math.PI));
   public static final Pose2d SHOOT_POSE_LEFT_BLUE = new Pose2d(3.649, 6.672, new Rotation2d(Math.PI));
-  public static final Pose2d SHOOT_POSE_MIDDLE_BLUE = new Pose2d(2.523, 4.018, new Rotation2d(Math.PI));
+  public static final Pose2d SHOOT_POSE_MIDDLE_BLUE = new Pose2d(1.482, 4.178, new Rotation2d(Math.PI));
   public static final Pose2d SHOOT_POSE_RIGHT_RED = new Pose2d(12.877, 6.672, new Rotation2d());
   public static final Pose2d SHOOT_POSE_LEFT_RED = new Pose2d(12.877, 1.438, new Rotation2d());
-  public static final Pose2d SHOOT_POSE_MIDDLE_RED = new Pose2d(14.179, 4.018, new Rotation2d());
+  public static final Pose2d SHOOT_POSE_MIDDLE_RED = new Pose2d(15.072, 3.892, new Rotation2d());
   public static final Pose2d BLUE_ALLEY_OOP = new Pose2d(0.8, 7.4, new Rotation2d());
- 
+
   public static final double FIELD_COR = 0.1;
 
   public static final class Blue {
     public static final double HUMAN_PLAYER_X = 0.378;
     public static final double HUMAN_PLAYER_Y = 0.622;
 
-    public static final double DEPOT_X = 0.303;
+    public static final double DEPOT_X = 2;
     public static final double DEPOT_Y = 6.001;
+
+    public static final double OUTPOST_X = 2;
+    public static final double OUTPOST_Y = 2.146;
 
     public static final double HUB_LEFT_X = 3.499;
     public static final double HUB_LEFT_Y = 4.514;
@@ -63,8 +66,11 @@ public final class FieldConstants {
     public static final double INTAKE_STATION_X = 17.042;
     public static final double INTAKE_STATION_Y = 7.377;
 
-    public static final double DEPOT_X = 16.290;
+    public static final double DEPOT_X = 14.290;
     public static final double DEPOT_Y = 2.146;
+
+    public static final double OUTPOST_X = 14.290;
+    public static final double OUTPOST_Y = 5.883;
 
     public static final double HUB_LEFT_X = 12.847;
     public static final double HUB_LEFT_Y = 3.578;
