@@ -126,7 +126,7 @@ public class AutoExecutor {
      * Applies a trajectory sample to the drive subsystem using PID feedback.
      */
     private void followSample(TrajectorySample sample) {
-        Pose2d currentPose = RobotState.getLocalization().getQuestNavIO().getRobotPose();
+        Pose2d currentPose = RobotState.getDrive().getPose();
 
         // Calculate feedback corrections
         double xFeedback = xController.calculate(currentPose.getX(), sample.x);

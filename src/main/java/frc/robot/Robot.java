@@ -94,12 +94,6 @@ public class Robot extends LoggedRobot {
         lastDisabledAutoName = selectedAutoName;
         NemesisAutoBuilder.getStartPoseForAutoName(selectedAutoName).ifPresent((startPose) -> {
           RobotState.getDrive().setPose(startPose);
-          Pose3d robotPose3d = new Pose3d(
-              startPose.getX(),
-              startPose.getY(),
-              0.0,
-              new Rotation3d(0.0, 0.0, startPose.getRotation().getRadians()));
-          RobotState.getLocalization().setQuestPose(robotPose3d);
         });
       }
     });
