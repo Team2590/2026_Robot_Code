@@ -40,7 +40,7 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   // Passing shot maps (fixed 41° hood angle)
-  private static final double PASSING_HOOD_ANGLE_DEG = 41.0;
+  private static final double PASSING_HOOD_ANGLE_DEG =38.0;
   private static final InterpolatingDoubleTreeMap passingFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
   private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
 
@@ -135,7 +135,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = RobotState.getDrive().getRotation();
+    Rotation2d robotAngle = estimatedPose.getRotation();
 
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
@@ -253,9 +253,9 @@ public class ShootWhileMove {
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
-      return new Pose2d(FieldConstants.Red.HUB_CENTER_X, FieldConstants.Red.HUB_CENTER_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Red.DEPOT_X, FieldConstants.Red.DEPOT_Y, new Rotation2d());
     } else {
-      return new Pose2d(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Blue.DEPOT_X, FieldConstants.Blue.DEPOT_Y, new Rotation2d());
     }
   }
 
@@ -263,9 +263,9 @@ public class ShootWhileMove {
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
-      return new Pose2d(FieldConstants.Red.DEPOT_X, FieldConstants.Red.DEPOT_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Red.OUTPOST_X, FieldConstants.Red.OUTPOST_Y, new Rotation2d());
     } else {
-      return new Pose2d(FieldConstants.Blue.DEPOT_X, FieldConstants.Blue.DEPOT_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Blue.OUTPOST_X, FieldConstants.Blue.OUTPOST_Y, new Rotation2d());
     }
   }
 }

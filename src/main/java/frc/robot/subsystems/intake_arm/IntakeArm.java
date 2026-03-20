@@ -49,6 +49,10 @@ public class IntakeArm extends SubsystemBase {
         .withName("Set IntakeArm0 Position (deg)");
   }
 
+  public void setIntakeArm0(double positionDegrees) {
+    intakeArmIO0.setPosition(positionDegrees);
+  }
+
   public Command setIntakeArm1Position(double positionDegrees) {
     return runOnce(() -> intakeArmIO1.setPosition(positionDegrees))
         .withName("Set IntakeArm1 Position (deg)");

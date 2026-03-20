@@ -1,0 +1,38 @@
+package frc.robot.commands;
+
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import frc.robot.RobotState;
+import frc.robot.SubsystemConstants;
+
+public class IntakeJiggle extends Command {
+    private double resetTime = 0.0;
+
+    @Override
+    public void initialize() {
+        resetTime = 0.0;
+    }
+
+    @Override
+    public void execute() {
+        // ChassisSpeeds speeds = RobotState.getDrive().getChassisSpeeds();
+        // double speed = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
+        // if (speed < 0.1 && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
+            // if (RobotState.getIntakeArm().getIntakeArm0TargetDegrees() == 27) {
+            //     RobotState.getIntakeArm().setIntakeArm0(52);
+            //     resetTime = Timer.getTimestamp() + 2;
+            // } else {
+                RobotState.getIntakeArm().setIntakeArm0(17);
+            //     resetTime = Timer.getTimestamp() + 2;
+            // }
+        // } else if (speed > 0.1) {
+        //     RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+        // }
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+    }
+}
