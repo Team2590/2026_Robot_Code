@@ -228,22 +228,36 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
-            if (samples.size() >= 8 && waypointTimes.size() >= 7) {
+            if (samples.size() >= 2 && waypointTimes.size() >= 9) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                // Deploy intake at waypoint 3
-                Command deployIntake = IntakeFactory.deployIntake0AndStow1();
-                double deployStart = waypointTimes.get(3);
-                double deployEnd = waypointTimes.get(6);
-                timedActions.add(new AutoConfig.TimedAction(deployStart, deployEnd, deployIntake));
+                Command shootHubStart = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootStart = waypointTimes.get(1);
+                double shootEnd = waypointTimes.get(2);
+                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
 
-                // Retract intake at waypoint 6
-                Command retractIntake = IntakeFactory.setIntake0HomePos();
-                double retractStart = waypointTimes.get(5);
-                double retractEnd = waypointTimes.get(6);
-                timedActions.add(new AutoConfig.TimedAction(retractStart, retractEnd, retractIntake));
+                Command runIntake0 = IntakeFactory.runIntake0();
+                double runIntakeStart = waypointTimes.get(3);
+                double runIntakeEnd = waypointTimes.get(5);
+                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0));
 
-                choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
+                Command raiseIntake = IntakeFactory.setIntake0HomePos();
+                double raiseStart = waypointTimes.get(6);
+                double raiseEnd = waypointTimes.get(8);
+                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
+
+                Command shootHubFinal = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootFinalStart = waypointTimes.get(7);
+                double shootFinalEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
+
+                choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions(
+                        "StartATrench",
+                        timedActions);
             }
         }
         if (choreoStartATrench.isEmpty()) {
@@ -265,19 +279,37 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartABump/SamplesSize", samples.size());
-            if (samples.size() >= 10) {
+            if (samples.size() >= 2 && waypointTimes.size() >= 10) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropAndRunIntake = IntakeFactory.runIntake0();
-                createTimedActionAtWaypoint(6, waypointTimes, samples, dropAndRunIntake)
-                        .ifPresent(timedActions::add);
+                Command shootHubStart = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootStart = waypointTimes.get(1);
+                double shootEnd = waypointTimes.get(2);
+                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
+
+                Command runIntake0First = IntakeFactory.runIntake0();
+                double runIntakeStart = waypointTimes.get(2);
+                double runIntakeEnd = waypointTimes.get(3);
+                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0First));
 
                 Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                createTimedActionAtWaypoint(7, waypointTimes, samples, raiseIntake)
-                        .ifPresent(timedActions::add);
+                double raiseStart = waypointTimes.get(3);
+                double raiseEnd = waypointTimes.get(4);
+                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
 
-                // Aiming and flywheel/hood control are handled continuously by default
-                // commands.
+                Command runIntake0Second = IntakeFactory.runIntake0();
+                double runIntakeAgainStart = waypointTimes.get(5);
+                double runIntakeAgainEnd = waypointTimes.get(7);
+                timedActions.add(new AutoConfig.TimedAction(runIntakeAgainStart, runIntakeAgainEnd, runIntake0Second));
+
+                Command shootHubFinal = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootFinalStart = waypointTimes.get(9);
+                double shootFinalEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
 
                 choreoStartABump = AutoConfig.buildChoreoAutoWithTimedActions("StartABump", timedActions);
             }
@@ -301,23 +333,32 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartCTrench/SamplesSize", samples.size());
-            if (samples.size() >= 8) {
+            if (samples.size() >= 2 && waypointTimes.size() >= 9) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.deployIntake0AndStow1();
-                createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
-                        .ifPresent(timedActions::add);
+                Command shootHubStart = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootStart = waypointTimes.get(1);
+                double shootEnd = waypointTimes.get(2);
+                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
 
-                Command dropAndRunIntake = IntakeFactory.runIntake0();
-                createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
-                        .ifPresent(timedActions::add);
+                Command runIntake0 = IntakeFactory.runIntake0();
+                double runIntakeStart = waypointTimes.get(3);
+                double runIntakeEnd = waypointTimes.get(5);
+                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0));
 
                 Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
-                        .ifPresent(timedActions::add);
+                double raiseStart = waypointTimes.get(6);
+                double raiseEnd = waypointTimes.get(8);
+                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
 
-                // Aiming and flywheel/hood control are handled continuously by default
-                // commands.
+                Command shootHubFinal = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new frc.robot.commands.Shoot());
+                double shootFinalStart = waypointTimes.get(7);
+                double shootFinalEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
 
                 choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions("StartCTrench", timedActions);
             }

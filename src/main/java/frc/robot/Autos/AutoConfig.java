@@ -438,7 +438,12 @@ public final class AutoConfig {
                     new PIDConstants(4.0, 0.0, 0.0));
 
             AutoBuilder.configure(
-                    () -> RobotState.getLocalization().getQuestNavIO().getRobotPose().toPose2d(),
+                    () -> {
+                        var questNav = RobotState.getLocalization().getQuestNavIO();
+                        return questNav != null
+                                ? questNav.getRobotPose()
+                                : RobotState.getDrive().getPose();
+                    },
                     (pose) -> {
                         RobotState.getLocalization().setQuestPose(new edu.wpi.first.math.geometry.Pose3d(pose.getX(), pose.getY(), 0, new edu.wpi.first.math.geometry.Rotation3d(0, 0, pose.getRotation().getRadians())));
                         RobotState.getDrive().setPose(pose);
