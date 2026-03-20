@@ -10,6 +10,7 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.FileVersionException;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
@@ -21,6 +22,8 @@ import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.localization.LocalizationConstants;
+
 import org.littletonrobotics.junction.Logger;
 
 import java.io.File;
@@ -504,7 +507,7 @@ public final class AutoConfig {
                 return Optional.empty();
             }
             Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
-            Command reset = AutoBuilder.resetOdom(startPose);
+            Command reset = resetOdomAndQuest(startPose);
             Command follow = AutoBuilder.followPath(path);
             return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
@@ -528,7 +531,7 @@ public final class AutoConfig {
                 return Optional.empty();
             }
             Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
-            Command reset = AutoBuilder.resetOdom(startPose);
+            Command reset = resetOdomAndQuest(startPose);
             Command follow = AutoBuilder.followPath(path);
 
             if (timedActions == null || timedActions.isEmpty()) {
@@ -585,9 +588,7 @@ public final class AutoConfig {
                 ? samples.get(0).mirror().getPose()
                 : samples.get(0).getPose();
 
-        Command reset = Commands.runOnce(
-                () -> RobotState.getDrive().setPose(startPose),
-                RobotState.getDrive());
+        Command reset = resetOdomAndQuest(startPose);
 
         Command follow = new AutoExecutor().followPath(trajectoryName);
 
@@ -619,5 +620,14 @@ public final class AutoConfig {
                 Commands.deadline(follow, actionsSequence))
                 .withName("FollowChoreo_" + trajectoryName);
         return Optional.of(auto);
+    }
+
+    private static Command resetOdomAndQuest(Pose2d startPose) {
+        return Commands.runOnce(
+                () -> {
+                    RobotState.getDrive().setPose(startPose);
+                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose.plus(LocalizationConstants.robotToQuest2d)));
+                },
+                RobotState.getDrive());
     }
 }
