@@ -18,6 +18,7 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.commands.IntakeJiggle;
 import frc.robot.util.AllianceShiftUtil;
 import frc.robot.commands.Shoot;
 import frc.robot.util.FuelVisualizer;
@@ -57,12 +58,13 @@ public class RobotContainer {
                 .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
             RobotState.getFeeder()
                 .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
+    rightJoystick.povUp().whileTrue(new IntakeJiggle());
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
     rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
     rightJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
     rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
-    rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
-    rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
+    rightJoystick.button(11).onTrue(AllianceShiftUtil.weWonAuto());
+    rightJoystick.button(15).onTrue(AllianceShiftUtil.weLostAuto());
   }
 
   public Command getAutonomousCommand() {

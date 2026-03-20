@@ -21,8 +21,11 @@ public final class FieldConstants {
     public static final double HUMAN_PLAYER_X = 0.378;
     public static final double HUMAN_PLAYER_Y = 0.622;
 
-    public static final double DEPOT_X = 0.303;
+    public static final double DEPOT_X = 2;
     public static final double DEPOT_Y = 6.001;
+
+    public static final double OUTPOST_X = 2;
+    public static final double OUTPOST_Y = 2.146;
 
     public static final double HUB_LEFT_X = 3.499;
     public static final double HUB_LEFT_Y = 4.514;
@@ -62,8 +65,11 @@ public final class FieldConstants {
     public static final double INTAKE_STATION_X = 17.042;
     public static final double INTAKE_STATION_Y = 7.377;
 
-    public static final double DEPOT_X = 16.290;
+    public static final double DEPOT_X = 14.290;
     public static final double DEPOT_Y = 2.146;
+
+    public static final double OUTPOST_X = 14.290;
+    public static final double OUTPOST_Y = 5.883;
 
     public static final double HUB_LEFT_X = 12.847;
     public static final double HUB_LEFT_Y = 3.578;

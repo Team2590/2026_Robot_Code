@@ -26,7 +26,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private LoggedTunableNumber kS =
       new LoggedTunableNumber("IntakeArm/kS", 0.27331);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("IntakeArm/kV", 545.30025);
+      new LoggedTunableNumber("IntakeArm/kV", 550.0);
   private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
   private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 3.7);
   private LoggedTunableNumber kI = new LoggedTunableNumber("IntakeArm/kI", 0);
