@@ -266,7 +266,7 @@ public class NemesisAutoBuilder {
             Logger.recordOutput("Auto/Choreo/NewPathNotFound", true);
         }
 
-        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrench");
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrench = AutoConfig.getPath("StartATrenchReturn");
         Optional<Command> choreoStartATrench = Optional.empty();
         if (choreoPathStartATrench.isPresent()) {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrench.get();
