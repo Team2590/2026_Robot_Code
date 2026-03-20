@@ -23,6 +23,7 @@ import java.util.Optional;
 public class NemesisAutoBuilder {
 
     private static final Map<String, Command> autoRegistry = new HashMap<>();
+    private static final Map<String, String> autoPathRegistry = new HashMap<>();
 
     private static SendableChooser<Command> autoChooser;
 
@@ -62,6 +63,50 @@ public class NemesisAutoBuilder {
         if (autoChooser != null) {
             autoChooser.addOption(name, auto);
         }
+    }
+
+    public static void registerAutoPath(String autoName, String pathName) {
+        autoPathRegistry.put(autoName, pathName);
+    }
+
+    public static Optional<String> getSelectedAutoName() {
+        if (autoChooser == null) {
+            return Optional.empty();
+        }
+        Command selected = autoChooser.getSelected();
+        if (selected == null) {
+            return Optional.empty();
+        }
+        for (Map.Entry<String, Command> entry : autoRegistry.entrySet()) {
+            if (entry.getValue() == selected) {
+                return Optional.of(entry.getKey());
+            }
+        }
+        return Optional.empty();
+    }
+
+    public static Optional<Pose2d> getStartPoseForAutoName(String autoName) {
+        String pathName = autoPathRegistry.get(autoName);
+        if (pathName == null) {
+            return Optional.empty();
+        }
+        Optional<AutoConfig.ChoreoTrajectory> trajectory = AutoConfig.getPath(pathName);
+        if (trajectory.isEmpty()) {
+            return Optional.empty();
+        }
+        List<AutoConfig.TrajectorySample> samples = trajectory.get().getSamples();
+        if (samples.isEmpty()) {
+            return Optional.empty();
+        }
+        AutoConfig.TrajectorySample firstSample = samples.get(0);
+        Pose2d startPose = AutoConfig.shouldMirrorPaths()
+                ? firstSample.mirror().getPose()
+                : firstSample.getPose();
+        return Optional.of(startPose);
+    }
+
+    public static Optional<Pose2d> getSelectedAutoStartPose() {
+        return getSelectedAutoName().flatMap(NemesisAutoBuilder::getStartPoseForAutoName);
     }
 
     public NemesisAutoBuilder(String autoName) {
@@ -268,6 +313,7 @@ public class NemesisAutoBuilder {
             new NemesisAutoBuilder("Start A Trench")
                     .startWith(choreoStartATrench.get())
                     .buildAndRegister();
+            registerAutoPath("Start A Trench", "StartATrench");
         } else {
             Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
         }
@@ -322,6 +368,7 @@ public class NemesisAutoBuilder {
             new NemesisAutoBuilder("Start A Bump")
                     .startWith(choreoStartABump.get())
                     .buildAndRegister();
+            registerAutoPath("Start A Bump", "StartABump");
         } else {
             Logger.recordOutput("Auto/Choreo/StartABumpNotFound", true);
         }
@@ -371,6 +418,7 @@ public class NemesisAutoBuilder {
             new NemesisAutoBuilder("Start C Trench")
                     .startWith(choreoStartCTrench.get())
                     .buildAndRegister();
+            registerAutoPath("Start C Trench", "StartCTrench");
         } else {
             Logger.recordOutput("Auto/Choreo/StartCTrenchNotFound", true);
         }
@@ -422,6 +470,7 @@ public class NemesisAutoBuilder {
             new NemesisAutoBuilder("AlleyOOP")
                     .startWith(choreoAlleyOOP.get())
                     .buildAndRegister();
+            registerAutoPath("AlleyOOP", "AlleyOOP");
         } else {
             Logger.recordOutput("Auto/Choreo/AlleyOOPNotFound", true);
         }

@@ -13,6 +13,9 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.Autos.NemesisAutoBuilder;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -26,6 +29,7 @@ public class Robot extends LoggedRobot {
 
   private final RobotContainer m_robotContainer;
   private final RobotState robotState;
+  private String lastDisabledAutoName;
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -85,6 +89,20 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void disabledPeriodic() {
+    NemesisAutoBuilder.getSelectedAutoName().ifPresent((selectedAutoName) -> {
+      if (!selectedAutoName.equals(lastDisabledAutoName)) {
+        lastDisabledAutoName = selectedAutoName;
+        NemesisAutoBuilder.getStartPoseForAutoName(selectedAutoName).ifPresent((startPose) -> {
+          RobotState.getDrive().setPose(startPose);
+          Pose3d robotPose3d = new Pose3d(
+              startPose.getX(),
+              startPose.getY(),
+              0.0,
+              new Rotation3d(0.0, 0.0, startPose.getRotation().getRadians()));
+          RobotState.getLocalization().setQuestPose(robotPose3d);
+        });
+      }
+    });
   }
 
   /**
