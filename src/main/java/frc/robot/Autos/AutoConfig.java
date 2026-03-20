@@ -626,7 +626,7 @@ public final class AutoConfig {
         return Commands.runOnce(
                 () -> {
                     RobotState.getDrive().setPose(startPose);
-                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose.plus(LocalizationConstants.robotToQuest2d)));
+                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
                 },
                 RobotState.getDrive());
     }
