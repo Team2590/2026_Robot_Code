@@ -438,8 +438,8 @@ public final class AutoConfig {
                     new PIDConstants(4.0, 0.0, 0.0));
 
             AutoBuilder.configure(
-                    RobotState.getDrive()::getPose,
-                    RobotState.getDrive()::setPose,
+                    () -> RobotState.getDrive().getPose(),
+                    (pose) -> RobotState.getDrive().setPose(pose),
                     RobotState.getDrive()::getChassisSpeeds,
                     RobotState.getDrive()::runVelocity,
                     controller,
