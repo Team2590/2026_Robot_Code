@@ -26,13 +26,13 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private LoggedTunableNumber kS =
       new LoggedTunableNumber("IntakeArm/kS", 0.27331);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("IntakeArm/kV", 550.0);
+      new LoggedTunableNumber("IntakeArm/kV", 0.4);
   private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
   private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 3.7);
   private LoggedTunableNumber kI = new LoggedTunableNumber("IntakeArm/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("IntakeArm/kD", 0);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("IntakeArm/cruiseVelocity", 4000);
+      new LoggedTunableNumber("IntakeArm/cruiseVelocity", 3000);
   private LoggedTunableNumber acceleration = new LoggedTunableNumber("IntakeArm/acceleration", 800);
   private LoggedTunableNumber jerk = new LoggedTunableNumber("IntakeArm/jerk", 1500);
     private TalonFXConfiguration talonFXConfig = new TalonFXConfiguration();
