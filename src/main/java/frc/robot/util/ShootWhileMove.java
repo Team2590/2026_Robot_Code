@@ -40,7 +40,7 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   // Passing shot maps (fixed 41° hood angle)
-  private static final double PASSING_HOOD_ANGLE_DEG =38.0;
+  private static final double PASSING_HOOD_ANGLE_DEG = 38.0;
   private static final InterpolatingDoubleTreeMap passingFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
   private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
 
