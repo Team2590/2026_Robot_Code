@@ -5,7 +5,6 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -18,8 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.AnalogPotentiometer;
-import edu.wpi.first.wpilibj.DriverStation;
-import frc.robot.RobotState;
+import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
 public class TurretIOTalonFX implements TurretIO {
@@ -43,6 +41,7 @@ public class TurretIOTalonFX implements TurretIO {
   private MotionMagicConfigs motionMagicConfigs;
   private final AnalogPotentiometer potentiometer;
   private LoggedTunableNumber turretSetpoint = new LoggedTunableNumber("Turret/setpoint", 0);
+  private final MotionMagicVoltage motionMagicRequest = new MotionMagicVoltage(0);
 
   public TurretIOTalonFX(
       int canId,
@@ -121,6 +120,10 @@ public class TurretIOTalonFX implements TurretIO {
   }
 
   private void updateTunableNumbers() {
+    if (!SubsystemConstants.tuningMode) {
+      return;
+    }
+
     boolean configChanged = false;
 
     if (kS.hasChanged(0)) {
@@ -180,21 +183,23 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
-    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
-    talon.setControl(mmv.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+    talon.setControl(
+        motionMagicRequest.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
     this.targetDegrees = positionDegrees;
   }
 
   @Override
   public void setPositionDegreesTuning() {
-    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     double ff;
     if (turretSetpoint.get() < 0) {
       ff = -0.35;
     } else {
       ff = 0.3;
     }
-    talon.setControl(mmv.withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction).withFeedForward(ff));
+    talon.setControl(
+        motionMagicRequest
+            .withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction)
+            .withFeedForward(ff));
     this.targetDegrees = turretSetpoint.get();
   }
 
