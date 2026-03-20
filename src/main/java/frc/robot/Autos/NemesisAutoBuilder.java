@@ -272,50 +272,40 @@ public class NemesisAutoBuilder {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrench.get();
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
-            Logger.recordOutput("Auto/Choreo/StartATrench/SamplesSize", samples.size());
-            if (samples.size() >= 2 && waypointTimes.size() >= 9) {
+            Logger.recordOutput("Auto/Choreo/StartATrenchReturn/SamplesSize", samples.size());
+            if (waypointTimes.size() >= 16) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command shootHubStart = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
-                double shootStart = waypointTimes.get(1);
-                double shootEnd = waypointTimes.get(2);
-                timedActions.add(new AutoConfig.TimedAction(shootStart, shootEnd, shootHubStart));
-
-                Command runIntake0 = IntakeFactory.runIntake0();
-                double runIntakeStart = waypointTimes.get(3);
-                double runIntakeEnd = waypointTimes.get(5);
-                timedActions.add(new AutoConfig.TimedAction(runIntakeStart, runIntakeEnd, runIntake0));
-
-                Command raiseIntake = IntakeFactory.setIntake0HomePos();
-                double raiseStart = waypointTimes.get(6);
-                double raiseEnd = waypointTimes.get(8);
-                timedActions.add(new AutoConfig.TimedAction(raiseStart, raiseEnd, raiseIntake));
-
-                Command shootHubFinal = Commands.parallel(
-                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
-                double shootFinalStart = waypointTimes.get(7);
-                double shootFinalEnd = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(shootFinalStart, shootFinalEnd, shootHubFinal));
+                Command deployAndRunIntake = Commands.parallel(
+                        IntakeFactory.deployIntake0AndStow1(),
+                        RobotState.getIntake()
+                                .runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+                double intakeStart = waypointTimes.get(3);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
                 choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions(
-                        "StartATrench",
+                        "StartATrenchReturn",
                         timedActions);
             }
         }
         if (choreoStartATrench.isEmpty()) {
-            choreoStartATrench = AutoConfig.buildChoreoAuto("StartATrench");
+            choreoStartATrench = AutoConfig.buildChoreoAuto("StartATrenchReturn");
         }
 
         if (choreoStartATrench.isPresent()) {
-            new NemesisAutoBuilder("Start A Trench")
+            Command postPathActions = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new frc.robot.commands.Shoot(),
+                    new frc.robot.commands.IntakeJiggle(),
+                    RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Start A Trench Return")
                     .startWith(choreoStartATrench.get())
+                    .thenAction(postPathActions)
                     .buildAndRegister();
-            registerAutoPath("Start A Trench", "StartATrench");
+            registerAutoPath("Start A Trench Return", "StartATrenchReturn");
         } else {
-            Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
+            Logger.recordOutput("Auto/Choreo/StartATrenchReturnNotFound", true);
         }
 
         Optional<AutoConfig.ChoreoTrajectory> choreoPathStartABump = AutoConfig.getPath("StartABump");
@@ -434,15 +424,22 @@ public class NemesisAutoBuilder {
 
                 Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
-                        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+                        RobotState.getIntake()
+                                .runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
                 double deployStart = waypointTimes.get(3);
                 double deployEnd = waypointTimes.get(12);
                 timedActions.add(new AutoConfig.TimedAction(deployStart, deployEnd, deployAndRunIntake));
 
                 Command shootAtPose = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.ALLEY_OOP)),
-                        Commands.run(() -> RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE), RobotState.getSpindexer()),
-                        Commands.run(() -> RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE), RobotState.getFeeder()));
+                        Commands.run(
+                                () -> RobotState.getSpindexer().getIO()
+                                        .setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
+                                RobotState.getSpindexer()),
+                        Commands.run(
+                                () -> RobotState.getFeeder().getIO()
+                                        .setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+                                RobotState.getFeeder()));
                 double shootAtPoseStart = waypointTimes.get(4);
                 double shootAtPoseEnd = waypointTimes.get(9);
                 timedActions.add(new AutoConfig.TimedAction(shootAtPoseStart, shootAtPoseEnd, shootAtPose));
