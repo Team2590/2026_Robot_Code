@@ -315,14 +315,14 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrenchReturn/SamplesSize", samples.size());
-            if (waypointTimes.size() >= 17) {
+            if (waypointTimes.size() >= 16) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake()
                                 .runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double intakeStart = waypointTimes.get(3);
+                double intakeStart = waypointTimes.get(2);
                 double intakeEnd = trajectory.getTotalTime();
                 timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
@@ -439,14 +439,14 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartCTrenchReturn/SamplesSize", samples.size());
-            if (waypointTimes.size() >= 17) {
+            if (waypointTimes.size() >= 16) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake()
                                 .runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                double intakeStart = waypointTimes.get(3);
+                double intakeStart = waypointTimes.get(2);
                 double intakeEnd = trajectory.getTotalTime();
                 timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
