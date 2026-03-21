@@ -112,7 +112,7 @@ public final class AutoConfig {
             return new TrajectorySample(
                     timestamp,
                     FIELD_LENGTH - x,
-                    y,
+                    FIELD_WIDTH - y,
                     Math.PI - heading,
                     -vx,
                     vy,
