@@ -104,6 +104,7 @@ public class Robot extends LoggedRobot {
         lastDisabledAlliance = alliance;
         NemesisAutoBuilder.getStartPoseForAutoName(selectedAutoName).ifPresent((startPose) -> {
           RobotState.getDrive().setPose(startPose);
+          RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
         });
       }
     });
