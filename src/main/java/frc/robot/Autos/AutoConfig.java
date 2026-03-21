@@ -584,11 +584,15 @@ public final class AutoConfig {
             return Optional.empty();
         }
 
-        Pose2d startPose = shouldMirrorPaths()
-                ? samples.get(0).mirror().getPose()
-                : samples.get(0).getPose();
-
-        Command reset = resetOdomAndQuest(startPose);
+        Command reset = Commands.runOnce(
+                () -> {
+                    Pose2d startPose = shouldMirrorPaths()
+                            ? samples.get(0).mirror().getPose()
+                            : samples.get(0).getPose();
+                    RobotState.getDrive().setPose(startPose);
+                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
+                }
+                );
 
         Command follow = new AutoExecutor().followPath(trajectoryName);
 
