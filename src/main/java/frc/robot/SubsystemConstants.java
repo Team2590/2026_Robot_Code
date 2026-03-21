@@ -50,12 +50,12 @@ public final class SubsystemConstants {
 
   public final class SpindexerConstants {
     public static final double SPINDEXER_VOLTAGE = 12;
-    public static final double SPINDEXER_DEJAM_VOLTAGE = -6;
+    public static final double SPINDEXER_DEJAM_VOLTAGE = -12;
   }
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 12;
-    public static final double FEEDER_DEJAM_VOLTAGE = -6;
+    public static final double FEEDER_DEJAM_VOLTAGE = -12;
   }
 
   public final class TurretConstants {
