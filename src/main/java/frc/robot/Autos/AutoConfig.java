@@ -584,15 +584,7 @@ public final class AutoConfig {
             return Optional.empty();
         }
 
-        Command reset = Commands.runOnce(
-                () -> {
-                    Pose2d startPose = shouldMirrorPaths()
-                            ? samples.get(0).mirror().getPose()
-                            : samples.get(0).getPose();
-                    RobotState.getDrive().setPose(startPose);
-                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
-                }
-                );
+        Command reset = resetOdomAndQuest(samples.get(0).getPose());
 
         Command follow = new AutoExecutor().followPath(trajectoryName);
 
@@ -626,11 +618,16 @@ public final class AutoConfig {
         return Optional.of(auto);
     }
 
-    private static Command resetOdomAndQuest(Pose2d startPose) {
+    /**
+     * Resets odometry and Quest to the trajectory start. {@code startPoseBlueSide} must be the
+     * as-authored (blue alliance) pose; alliance is read from DriverStation when this command runs.
+     */
+    private static Command resetOdomAndQuest(Pose2d startPoseBlueSide) {
         return Commands.runOnce(
                 () -> {
-                    RobotState.getDrive().setPose(startPose);
-                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
+                    Pose2d pose = maybeFlipPose(startPoseBlueSide);
+                    RobotState.getDrive().setPose(pose);
+                    RobotState.getLocalization().setQuestPose(new Pose3d(pose));
                 },
                 RobotState.getDrive());
     }
