@@ -55,11 +55,8 @@ public class RobotContainer {
     leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
     leftJoystick.povUp().whileTrue(new ShootOverride());
     leftJoystick.povDown().whileTrue(
-        Commands.parallel(
-            RobotState.getSpindexer()
-                .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
-            RobotState.getFeeder()
-                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
+        RobotState.getFeeder()
+                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE));
     rightJoystick.povUp().whileTrue(new IntakeJiggle());
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
     rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
