@@ -1,6 +1,7 @@
 package frc.robot.commands;
 
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.PhysicalConstants;
@@ -25,7 +26,10 @@ public class Shoot extends Command {
     public void execute() {
         Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
-        if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
+        if (DriverStation.isAutonomous() && RobotState.getHood().atTarget()) {
+            RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
+            RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
+        } else if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
         } else if ((RobotZone.getZone().equals(Zones.ALLIANCE) && AllianceShiftUtil.getShiftInfo().hubActive()) || (RobotZone.getZone().equals(Zones.DEPOT) || RobotZone.getZone().equals(Zones.OUTPOST))) {
