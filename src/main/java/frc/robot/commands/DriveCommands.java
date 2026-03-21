@@ -318,7 +318,7 @@ public class DriveCommands {
   }
 
   public static Command atShootSetpointRight() {
-    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+    if (DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> {
         RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_BLUE);
         RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_BLUE));
@@ -332,7 +332,7 @@ public class DriveCommands {
   }
 
   public static Command atShootSetpointLeft() {
-    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+    if (DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> {
         RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_BLUE);
         RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_BLUE));
@@ -346,7 +346,7 @@ public class DriveCommands {
   }
 
   public static Command atShootSetpointMiddle() {
-    if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+    if (DriverStation.getAlliance().get().equals(Alliance.Blue)) {
       return Commands.runOnce(() -> {
         RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_MIDDLE_BLUE);
         RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_MIDDLE_BLUE));
