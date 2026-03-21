@@ -409,14 +409,15 @@ public final class AutoConfig {
     }
 
     /**
-     * Mirrors a pose if the robot is on the red alliance.
+     * Maps a blue-side field pose to the current alliance (rotational flip on red, same as
+     * PathPlanner default).
      */
     public static Pose2d maybeFlipPose(Pose2d pose) {
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
             return new Pose2d(
                     FIELD_LENGTH - pose.getX(),
-                    pose.getY(),
-                    new Rotation2d(Math.PI - pose.getRotation().getRadians()));
+                    FIELD_WIDTH - pose.getY(),
+                    pose.getRotation().minus(Rotation2d.kPi));
         }
         return pose;
     }
