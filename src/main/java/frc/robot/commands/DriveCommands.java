@@ -352,4 +352,36 @@ public class DriveCommands {
       }
     });
   }
+
+  /** Same alliance setpoint as {@link #atShootSetpointRight()} (same x,y), heading +180°. */
+  public static Command atShootSetpointRightRotated180() {
+    return Commands.runOnce(() -> {
+      Pose2d base;
+      if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+        base = FieldConstants.SHOOT_POSE_RIGHT_BLUE;
+      } else {
+        base = FieldConstants.SHOOT_POSE_RIGHT_RED;
+      }
+      Pose2d target =
+          new Pose2d(base.getTranslation(), base.getRotation().plus(new Rotation2d(Math.PI)));
+      RobotState.getDrive().setPose(target);
+      RobotState.getLocalization().setQuestPose(new Pose3d(target));
+    });
+  }
+
+  /** Same alliance setpoint as {@link #atShootSetpointLeft()} (same x,y), heading +180°. */
+  public static Command atShootSetpointLeftRotated180() {
+    return Commands.runOnce(() -> {
+      Pose2d base;
+      if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
+        base = FieldConstants.SHOOT_POSE_LEFT_BLUE;
+      } else {
+        base = FieldConstants.SHOOT_POSE_LEFT_RED;
+      }
+      Pose2d target =
+          new Pose2d(base.getTranslation(), base.getRotation().plus(new Rotation2d(Math.PI)));
+      RobotState.getDrive().setPose(target);
+      RobotState.getLocalization().setQuestPose(new Pose3d(target));
+    });
+  }
 }

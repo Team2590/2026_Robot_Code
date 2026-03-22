@@ -62,6 +62,8 @@ public class RobotContainer {
     rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
     rightJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
     rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
+    leftJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRightRotated180(), new Shoot()));
+    leftJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeftRotated180(), new Shoot()));
     rightJoystick.button(11).onTrue(AllianceShiftUtil.weWonAuto());
     rightJoystick.button(15).onTrue(AllianceShiftUtil.weLostAuto());
   }
