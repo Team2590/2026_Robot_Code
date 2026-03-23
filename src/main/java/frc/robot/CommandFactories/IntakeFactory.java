@@ -8,9 +8,15 @@ import frc.robot.RobotState;
 
 public class IntakeFactory {
 
+    public static Command deployIntake() {
+        return Commands.sequence(
+                RobotState.getIntakeArm().deployIntakeArm(),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
+    }
+
     public static Command runIntake() {
     return Commands.sequence(
-      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(stowIntake())),
+      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
       RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
 }
 

@@ -362,7 +362,7 @@ public class NemesisAutoBuilder {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntake = Commands.parallel(
-                        IntakeFactory.stowIntake(),
+                        IntakeFactory.deployIntake(),
                         RobotState.getIntake().runIntakeVoltage(
                                 SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
                 double intakeStart = 0.0;
@@ -448,7 +448,7 @@ public class NemesisAutoBuilder {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntake = Commands.parallel(
-                        IntakeFactory.stowIntake(),
+                        IntakeFactory.deployIntake(),
                         RobotState.getIntake()
                                 .runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
                 double intakeStart = waypointTimes.get(2);
