@@ -73,7 +73,6 @@ public class AutoExecutor {
      */
     private Command createTrajectoryCommand(String pathName, ChoreoTrajectory trajectory) {
         Timer trajectoryTimer = new Timer(); // Local timer for this specific command instance
-        boolean mirror = AutoConfig.shouldMirrorPaths();
         double duration = trajectory.getTotalTime();
 
         return new FunctionalCommand(
@@ -93,7 +92,8 @@ public class AutoExecutor {
                 // Execute
                 () -> {
                     double time = trajectoryTimer.get();
-                    Optional<TrajectorySample> sampleOpt = trajectory.sampleAt(time, mirror);
+                    Optional<TrajectorySample> sampleOpt =
+                            trajectory.sampleAt(time, AutoConfig.shouldMirrorPaths());
 
                     if (sampleOpt.isEmpty()) {
                         drive.stop();
@@ -126,7 +126,7 @@ public class AutoExecutor {
      * Applies a trajectory sample to the drive subsystem using PID feedback.
      */
     private void followSample(TrajectorySample sample) {
-        Pose2d currentPose = drive.getPose();
+        Pose2d currentPose = RobotState.getDrive().getPose();
 
         // Calculate feedback corrections
         double xFeedback = xController.calculate(currentPose.getX(), sample.x);

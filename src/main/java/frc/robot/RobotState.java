@@ -92,6 +92,7 @@ public class RobotState extends SubsystemBase {
     SCORING_HUB,
     PASSING_OUTPOST,
     PASSING_DEPOT,
+    // ALLEY_OOP,
     NONE
   }
 
@@ -291,7 +292,7 @@ public class RobotState extends SubsystemBase {
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
-        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 10, true, false, 10));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, true, false, 10));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
@@ -375,8 +376,6 @@ public class RobotState extends SubsystemBase {
 
     @Override
     public void periodic() {
-        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
-        updateComponentPoses();
         Zones currentZone = RobotZone.getZone();
         if (currentZone == Zones.ALLIANCE) {
           setShootTarget(ShootTarget.SCORING_HUB);
@@ -387,6 +386,9 @@ public class RobotState extends SubsystemBase {
         } else {
           setShootTarget(ShootTarget.NONE);
         }
+
+        shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
+        updateComponentPoses();
         // updateAim();
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());

@@ -24,8 +24,11 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.SubsystemConstants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
+import lombok.Setter;
+
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import org.littletonrobotics.junction.AutoLogOutput;
@@ -61,8 +64,8 @@ public class Drive extends SubsystemBase {
   private SwerveDrivePoseEstimator poseEstimator;
 
   /** Scale factor for max velocity (0.0–1.0). Limits top speed from all sources (joystick, paths, autos). */
-  public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
-      "Drive/maxVelocityScaler", 1.0);
+  @Setter
+  public static double maxVelocityScaler = 1;
 
   public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
       "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
@@ -172,12 +175,11 @@ public class Drive extends SubsystemBase {
    * @param speeds Speeds in meters/sec
    */
   public void runVelocity(ChassisSpeeds speeds) {
-    double scale = maxVelocityScaler.get();
     speeds =
         new ChassisSpeeds(
-            speeds.vxMetersPerSecond * scale,
-            speeds.vyMetersPerSecond * scale,
-            speeds.omegaRadiansPerSecond * scale);
+            speeds.vxMetersPerSecond * maxVelocityScaler,
+            speeds.vyMetersPerSecond * maxVelocityScaler,
+            speeds.omegaRadiansPerSecond * maxVelocityScaler);
 
     // Calculate module setpoints
     ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);

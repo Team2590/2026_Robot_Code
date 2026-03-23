@@ -97,11 +97,15 @@ public class Localization extends SubsystemBase {
   }
 
   public void resetQuestPose() {
-    questNavIO.resetPose();
+    if (questNavIO != null) {
+      questNavIO.resetPose();
+    }
   }
 
   public void setQuestPose(Pose3d pose) {
-    questNavIO.resetPose(pose);
+    if (questNavIO != null) {
+      questNavIO.resetPose(pose);
+    }
   }
 
   public LocalizationIOQuestNav getQuestNavIO() {

@@ -31,6 +31,8 @@ public final class SubsystemConstants {
   public final class IntakeArmConstantsMilano {
     public static final double INTAKE_HOME_POS = 0;
     public static final double INTAKE_DOWN_POS = 30;
+    public static final double INTAKE_JIGGLE_UP = 17;
+    public static final double INTAKE_JIGGLE_DOWN = 30;
   }
 
   public final class IntakeConstantsMilano {
@@ -39,10 +41,12 @@ public final class SubsystemConstants {
 
   public final class SpindexerConstants {
     public static final double SPINDEXER_VOLTAGE = 12;
+    public static final double SPINDEXER_DEJAM_VOLTAGE = -12;
   }
 
   public final class FeederConstants {
     public static final double FEEDER_VOLTAGE = 12;
+    public static final double FEEDER_DEJAM_VOLTAGE = -12;
   }
 
   public final class TurretConstants {

@@ -32,6 +32,14 @@ public class IntakeArm extends SubsystemBase {
         .withName("Set IntakeArm Position (deg)");
   }
 
+  public void setIntakeArm(double positionDegrees) {
+    intakeArmIO.setPosition(positionDegrees);
+  }
+
+  public double getIntakeArmTargetDegrees() {
+    return inputs.targetDegrees;
+  }
+
 // Intake 0
 public Command deployIntakeArm() {
   return setIntakeArmPosition(SubsystemConstants.IntakeArmConstantsMilano.INTAKE_DOWN_POS)

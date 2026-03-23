@@ -1,8 +1,10 @@
 package frc.robot.util;
 
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
 import java.util.List;
@@ -33,6 +35,8 @@ public class RobotZone {
     private static final double yMaxCenter = midlineY + (BLOCKED_CENTER_Y_HEIGHT / 2.0);
 
     private static final double FAR_TRIANGLE_SHIFT = 0.1524; // 6 inches
+    private static final double TRENCH_Y_MIN = 1.275;
+    private static final double TRENCH_Y_MAX = 6.79;
 
     // Delta offsets
     private static final LoggedTunableNumber deltaXFar = new LoggedTunableNumber("RobotZone/DeltaXFar", 3.0);
@@ -91,8 +95,8 @@ public class RobotZone {
         List.of(
             // Red Top
             new Translation2d[] {
-                new Translation2d(INNER_RED_TRENCH_MARK, yMaxCenter),
-                new Translation2d(OUTER_RED_TRENCH_MARK, yMaxCenter),
+                new Translation2d(INNER_RED_TRENCH_MARK, TRENCH_Y_MAX),
+                new Translation2d(OUTER_RED_TRENCH_MARK, TRENCH_Y_MAX),
                 new Translation2d(OUTER_RED_TRENCH_MARK, FieldConstants.FIELD_WIDTH),
                 new Translation2d(INNER_RED_TRENCH_MARK, FieldConstants.FIELD_WIDTH)
             },
@@ -100,13 +104,13 @@ public class RobotZone {
             new Translation2d[] {
                 new Translation2d(INNER_RED_TRENCH_MARK, 0),
                 new Translation2d(OUTER_RED_TRENCH_MARK, 0),
-                new Translation2d(OUTER_RED_TRENCH_MARK, yMinCenter),
-                new Translation2d(INNER_RED_TRENCH_MARK, yMinCenter)
+                new Translation2d(OUTER_RED_TRENCH_MARK, TRENCH_Y_MIN),
+                new Translation2d(INNER_RED_TRENCH_MARK, TRENCH_Y_MIN)
             },
             // Blue Top
             new Translation2d[] {
-                new Translation2d(OUTER_BLUE_TRENCH_MARK, yMaxCenter),
-                new Translation2d(INNER_BLUE_TRENCH_MARK, yMaxCenter),
+                new Translation2d(OUTER_BLUE_TRENCH_MARK, TRENCH_Y_MAX),
+                new Translation2d(INNER_BLUE_TRENCH_MARK, TRENCH_Y_MAX),
                 new Translation2d(INNER_BLUE_TRENCH_MARK, FieldConstants.FIELD_WIDTH),
                 new Translation2d(OUTER_BLUE_TRENCH_MARK, FieldConstants.FIELD_WIDTH)
             },
@@ -114,8 +118,8 @@ public class RobotZone {
             new Translation2d[] {
                 new Translation2d(OUTER_BLUE_TRENCH_MARK, 0),
                 new Translation2d(INNER_BLUE_TRENCH_MARK, 0),
-                new Translation2d(INNER_BLUE_TRENCH_MARK, yMinCenter),
-                new Translation2d(OUTER_BLUE_TRENCH_MARK, yMinCenter)
+                new Translation2d(INNER_BLUE_TRENCH_MARK, TRENCH_Y_MIN),
+                new Translation2d(OUTER_BLUE_TRENCH_MARK, TRENCH_Y_MIN)
             }
         )
     );
@@ -161,7 +165,7 @@ public class RobotZone {
     // -----------------------------------------------------------------------
     public static Zones getZone() {
         LoggedTunableNumber.ifChanged(RobotZone.class.hashCode(), RobotZone::updatePolygons, deltaXFar, deltaYFar, deltaXClose, deltaYClose);
-        Translation2d pose = RobotState.getDrive().getPose().getTranslation();
+        Translation2d pose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose().getTranslation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getTranslation();
 
         if (!DriverStation.getAlliance().isPresent()) {
             return Zones.DEPOT;
@@ -176,8 +180,23 @@ public class RobotZone {
         if (TRENCH_ZONE.contains(pose)) return Zones.TRENCH;
 
         // 3. Alliance Zone (X-coordinate check - overrides everything except Hub/Trench)
-        if (isRed && pose.getX() > OUTER_RED_TRENCH_MARK) return Zones.ALLIANCE;
-        if (!isRed && pose.getX() < OUTER_BLUE_TRENCH_MARK) return Zones.ALLIANCE;
+        if (isRed) {
+            if (pose.getX() > OUTER_RED_TRENCH_MARK) return Zones.ALLIANCE;
+
+            // Split the bump strip vertically; the half closer to alliance side counts as ALLIANCE
+            double redBumpSplitX = (INNER_RED_TRENCH_MARK + OUTER_RED_TRENCH_MARK) / 2.0;
+            if (pose.getY() >= TRENCH_Y_MIN && pose.getY() <= TRENCH_Y_MAX && pose.getX() >= redBumpSplitX) {
+                return Zones.ALLIANCE;
+            }
+        } else {
+            if (pose.getX() < OUTER_BLUE_TRENCH_MARK) return Zones.ALLIANCE;
+
+            // Split the bump strip vertically; the half closer to alliance side counts as ALLIANCE
+            double blueBumpSplitX = (INNER_BLUE_TRENCH_MARK + OUTER_BLUE_TRENCH_MARK) / 2.0;
+            if (pose.getY() >= TRENCH_Y_MIN && pose.getY() <= TRENCH_Y_MAX && pose.getX() <= blueBumpSplitX) {
+                return Zones.ALLIANCE;
+            }
+        }
 
         // 4. Blocked triangles
         if (isRed) {
@@ -201,17 +220,17 @@ public class RobotZone {
         boolean isRed = DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get() == Alliance.Red;
 
         if (isRed) {
-            // Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_RED.getVertices());
-            // Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_RED.getVertices());
-            // Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
-            // Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
-            // Logger.recordOutput("Zones/AllianceSide", ALLIANCE_RED.getVertices());
+            Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_RED.getVertices());
+            Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_RED.getVertices());
+            Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
+            Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
+            Logger.recordOutput("Zones/AllianceSide", ALLIANCE_RED.getVertices());
         } else {
-            // Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_BLUE.getVertices());
-            // Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_BLUE.getVertices());
-            // Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
-            // Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
-            // Logger.recordOutput("Zones/AllianceSide", ALLIANCE_BLUE.getVertices());
+            Logger.recordOutput("Zones/BlockedTriangleFar", BLOCKED_TRIANGLE_FAR_BLUE.getVertices());
+            Logger.recordOutput("Zones/BlockedTriangleClose", BLOCKED_TRIANGLE_CLOSE_BLUE.getVertices());
+            Logger.recordOutput("Zones/HubZone", HUB_ZONE.getVertices());
+            Logger.recordOutput("Zones/TrenchZone", TRENCH_ZONE.getVertices());
+            Logger.recordOutput("Zones/AllianceSide", ALLIANCE_BLUE.getVertices());
         }
     }
 }
