@@ -112,7 +112,7 @@ public final class AutoConfig {
             return new TrajectorySample(
                     timestamp,
                     FIELD_LENGTH - x,
-                    y,
+                    FIELD_WIDTH - y,
                     Math.PI - heading,
                     -vx,
                     vy,
@@ -409,14 +409,15 @@ public final class AutoConfig {
     }
 
     /**
-     * Mirrors a pose if the robot is on the red alliance.
+     * Maps a blue-side field pose to the current alliance (rotational flip on red, same as
+     * PathPlanner default).
      */
     public static Pose2d maybeFlipPose(Pose2d pose) {
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
             return new Pose2d(
                     FIELD_LENGTH - pose.getX(),
-                    pose.getY(),
-                    new Rotation2d(Math.PI - pose.getRotation().getRadians()));
+                    FIELD_WIDTH - pose.getY(),
+                    pose.getRotation().minus(Rotation2d.kPi));
         }
         return pose;
     }
@@ -584,11 +585,7 @@ public final class AutoConfig {
             return Optional.empty();
         }
 
-        Pose2d startPose = shouldMirrorPaths()
-                ? samples.get(0).mirror().getPose()
-                : samples.get(0).getPose();
-
-        Command reset = resetOdomAndQuest(startPose);
+        Command reset = resetOdomAndQuest(samples.get(0).getPose());
 
         Command follow = new AutoExecutor().followPath(trajectoryName);
 
@@ -622,11 +619,16 @@ public final class AutoConfig {
         return Optional.of(auto);
     }
 
-    private static Command resetOdomAndQuest(Pose2d startPose) {
+    /**
+     * Resets odometry and Quest to the trajectory start. {@code startPoseBlueSide} must be the
+     * as-authored (blue alliance) pose; alliance is read from DriverStation when this command runs.
+     */
+    private static Command resetOdomAndQuest(Pose2d startPoseBlueSide) {
         return Commands.runOnce(
                 () -> {
-                    RobotState.getDrive().setPose(startPose);
-                    RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
+                    Pose2d pose = maybeFlipPose(startPoseBlueSide);
+                    RobotState.getDrive().setPose(pose);
+                    RobotState.getLocalization().setQuestPose(new Pose3d(pose));
                 },
                 RobotState.getDrive());
     }

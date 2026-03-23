@@ -11,11 +11,15 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Autos.NemesisAutoBuilder;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
+
+import java.util.Optional;
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -30,6 +34,8 @@ public class Robot extends LoggedRobot {
   private final RobotContainer m_robotContainer;
   private final RobotState robotState;
   private String lastDisabledAutoName;
+  /** Refreshes auto start pose preview when alliance becomes available or changes. */
+  private Optional<Alliance> lastDisabledAlliance = Optional.empty();
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -89,11 +95,16 @@ public class Robot extends LoggedRobot {
 
   @Override
   public void disabledPeriodic() {
+    Optional<Alliance> alliance = DriverStation.getAlliance();
     NemesisAutoBuilder.getSelectedAutoName().ifPresent((selectedAutoName) -> {
-      if (!selectedAutoName.equals(lastDisabledAutoName)) {
+      boolean nameChanged = !selectedAutoName.equals(lastDisabledAutoName);
+      boolean allianceChanged = !alliance.equals(lastDisabledAlliance);
+      if (nameChanged || allianceChanged) {
         lastDisabledAutoName = selectedAutoName;
+        lastDisabledAlliance = alliance;
         NemesisAutoBuilder.getStartPoseForAutoName(selectedAutoName).ifPresent((startPose) -> {
           RobotState.getDrive().setPose(startPose);
+          RobotState.getLocalization().setQuestPose(new Pose3d(startPose));
         });
       }
     });

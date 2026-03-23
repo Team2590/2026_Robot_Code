@@ -141,7 +141,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
    * @return true if the Quest is connected
    */
   public boolean isConnected() {
-    return ((RobotController.getFPGATime() - questBatteryPercent.getLastChange()) / 1000.0) < 30.0;
+    return questNav.isConnected() && questNav.isTracking();
   }
 
   public boolean isQuestInvalid() {

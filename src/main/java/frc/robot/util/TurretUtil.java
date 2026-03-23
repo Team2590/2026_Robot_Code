@@ -1,5 +1,8 @@
 package frc.robot.util;
+
 import frc.robot.SubsystemConstants;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.RobotState;
 
 public class TurretUtil {
@@ -7,10 +10,14 @@ public class TurretUtil {
             double desiredFieldDeg,
             double currentTurretDeg) {
 
-        double targetRobotRelative = (desiredFieldDeg - RobotState.getDrive().getPose().getRotation().getDegrees() + 3600) % 360;
+        Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null
+                || RobotState.getLocalization().getQuestNavIO().isQuestInvalid()
+                || !RobotState.getLocalization().getQuestNavIO().isConnected()) ? RobotState.getDrive().getPose()
+                        : RobotState.getLocalization().getQuestNavIO().getRobotPose();
+        double targetRobotRelative = (desiredFieldDeg - estimatedPose.getRotation().getDegrees() + 3600) % 360;
 
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
-        double maxAllowed =  SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+        double maxAllowed = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
 
         double candidateUp = targetRobotRelative;
         double candidateDown = targetRobotRelative - 360;
@@ -52,8 +59,10 @@ public class TurretUtil {
 
     private static double wrapTo180(double degrees) {
         degrees %= 360.0;
-        if (degrees >= 180.0) degrees -= 360.0;
-        if (degrees < -180.0) degrees += 360.0;
+        if (degrees >= 180.0)
+            degrees -= 360.0;
+        if (degrees < -180.0)
+            degrees += 360.0;
         return degrees;
     }
 
