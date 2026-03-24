@@ -118,22 +118,8 @@ public class Localization extends SubsystemBase {
 
   @Override
   public void periodic() {
-    if (questNavIO != null) {
-      isQuestInvalid = questNavIO.isQuestInvalid();
-    }
-
-    boolean updateQuest = RobotState.getUpdateQuest();
-
-    // When enabled: sync Quest pose from drive. When disabled and Quest connected: use Quest pose exactly.
-    if (updateQuest && questNavIO != null && !isQuestInvalid) {
-      Pose2d robotPose2d = RobotState.getDrive().getPose();
-      Pose3d robotPose3d = new Pose3d(
-        robotPose2d.getX(), robotPose2d.getY(), 0,
-        new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
-      );
-      questNavIO.resetPose(robotPose3d);
-    }
-    Logger.recordOutput("Localization/updateQuest", updateQuest);
+    isQuestInvalid = questNavIO == null || questNavIO.isQuestInvalid();
+      
     Logger.recordOutput("Localization/isQuestInvalid", isQuestInvalid);
 
     // Initialize logging values
@@ -229,14 +215,15 @@ public class Localization extends SubsystemBase {
       allRobotPoses.addAll(robotPoses);
     }
 
-    // When Quest is connected and we are not syncing from drive, use Quest pose exactly
+    // When Quest is connected and valid, always update the robot odometry using Quest pose
+    // This ensures the Quest is always tracking and updating the robot's position on the field
     if (questNavIO != null
-        && !RobotState.getUpdateQuest()
         && questNavIO.isConnected()
         && !isQuestInvalid) {
       RobotState.getDrive().setPose(questNavIO.getRobotPose());
     }
   }
+
 
   private Pose3d[] copyToArray(List<Pose3d> list, int cameraIndex) {
     Pose3d[] buffer = robotPosesBuffers[cameraIndex];
