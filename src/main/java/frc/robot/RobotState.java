@@ -120,16 +120,6 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static FuelDetection fuelDetection;
 
-  private static boolean UPDATE_QUEST = false;
-
-  public static boolean getUpdateQuest() {
-    return UPDATE_QUEST;
-  }
-
-  public static void setUpdateQuest(boolean updateQuest) {
-    UPDATE_QUEST = updateQuest;
-  }
-
   private Pose3d[] componentPoses = { new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))), new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
   private final Translation3d HOOD_OFFSET_FROM_TURRET = new Translation3d(0.1146, 0.028, 0.08);
   private final Rotation3d TURRET_CAD_ROTATION = new Rotation3d(0, 0, Units.degreesToRadians(95));
