@@ -636,10 +636,7 @@ public class NemesisAutoBuilder {
                 Command deployAndRunIntakeSA = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), waypointTimes.get(5), deployAndRunIntakeSA));
-
-                Command retractIntakeSA = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(5), waypointTimes.get(6), retractIntakeSA));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeSA));
 
                 Command shootAndJiggleSA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -680,10 +677,7 @@ public class NemesisAutoBuilder {
                 Command deployAndRunIntakeSC = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), waypointTimes.get(5), deployAndRunIntakeSC));
-
-                Command retractIntakeSC = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(5), waypointTimes.get(6), retractIntakeSC));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeSC));
 
                 Command shootAndJiggleSC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -721,26 +715,15 @@ public class NemesisAutoBuilder {
             if (waypointTimes.size() >= 13) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command deployAndRunIntakeDA1 = Commands.parallel(
+                Command deployAndRunIntakeDA = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), waypointTimes.get(5), deployAndRunIntakeDA1));
-                Command retractIntakeDA1 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(5), waypointTimes.get(7), retractIntakeDA1));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeDA));
 
                 Command shootHubDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new frc.robot.commands.Shoot());
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDA));
-                Command retractIntakeDA2 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), waypointTimes.get(10), retractIntakeDA2));
-
-                Command deployAndRunIntakeDA2 = Commands.parallel(
-                        IntakeFactory.deployIntake0AndStow1(),
-                        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(10), waypointTimes.get(11), deployAndRunIntakeDA2));
-                Command retractIntakeDA3 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(11), waypointTimes.get(12), retractIntakeDA3));
 
                 Command shootAndJiggleDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -778,29 +761,15 @@ public class NemesisAutoBuilder {
             if (waypointTimes.size() >= 13) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command deployAndRunIntakeDC1 = Commands.parallel(
+                Command deployAndRunIntakeDC = Commands.parallel(
                         IntakeFactory.deployIntake0AndStow1(),
                         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), waypointTimes.get(5), deployAndRunIntakeDC1));
-
-                Command retractIntakeDC1 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(5), waypointTimes.get(7), retractIntakeDC1));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeDC));
 
                 Command shootHubDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new frc.robot.commands.Shoot());
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDC));
-
-                Command retractIntakeDC2 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), waypointTimes.get(10), retractIntakeDC2));
-
-                Command deployAndRunIntakeDC2 = Commands.parallel(
-                        IntakeFactory.deployIntake0AndStow1(),
-                        RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(10), waypointTimes.get(11), deployAndRunIntakeDC2));
-
-                Command retractIntakeDC3 = IntakeFactory.setIntake0HomePos();
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(11), waypointTimes.get(12), retractIntakeDC3));
 
                 Command shootAndJiggleDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
