@@ -510,6 +510,10 @@ public class NemesisAutoBuilder {
                 Command passing = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.PASSING_DEPOT)),
                         Commands.run(
+                                () -> RobotState.getHood().setPositionDegrees(
+                                        RobotState.getShootWhileMoveOutputs().hoodPositionDegrees),
+                                RobotState.getHood()),
+                        Commands.run(
                                 () -> RobotState.getSpindexer().getIO()
                                         .setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
                                 RobotState.getSpindexer()),
@@ -578,6 +582,10 @@ public class NemesisAutoBuilder {
 
                 Command passingC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.PASSING_OUTPOST)),
+                        Commands.run(
+                                () -> RobotState.getHood().setPositionDegrees(
+                                        RobotState.getShootWhileMoveOutputs().hoodPositionDegrees),
+                                RobotState.getHood()),
                         Commands.run(
                                 () -> RobotState.getSpindexer().getIO()
                                         .setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
