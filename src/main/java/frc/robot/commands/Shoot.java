@@ -26,7 +26,7 @@ public class Shoot extends Command {
     public void execute() {
         Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
-        if (DriverStation.isAutonomous() && RobotState.getHood().atTarget() && RobotZone.getZone() == RobotZone.Zones.ALLIANCE) {
+        if (DriverStation.isAutonomous() && RobotState.getHood().atTarget() && RobotZone.getZone() == RobotZone.Zones.ALLIANCE && RobotState.getShootTarget() == RobotState.ShootTarget.SCORING_HUB) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
             RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
         } else if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
