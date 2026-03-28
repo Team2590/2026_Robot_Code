@@ -135,13 +135,14 @@ public class AutoExecutor {
                 currentPose.getRotation().getRadians(),
                 sample.heading);
 
-        // Combine feedforward from trajectory with feedback corrections
-        ChassisSpeeds speeds = new ChassisSpeeds(
+        // Combine feedforward from trajectory with feedback corrections (field-relative)
+        // then convert to robot-relative for Drive.runVelocity()
+        ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
                 sample.vx + xFeedback,
                 sample.vy + yFeedback,
-                sample.omega + headingFeedback);
+                sample.omega + headingFeedback,
+                currentPose.getRotation());
 
-        // Apply to drivetrain (already field-relative from trajectory)
         drive.runVelocity(speeds);
 
         // Log for debugging

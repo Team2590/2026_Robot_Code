@@ -17,8 +17,10 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
@@ -520,55 +522,41 @@ public final class AutoConfig {
     public static Optional<Command> buildChoreoAutoWithTimedActions(
             String trajectoryName,
             List<TimedAction> timedActions) {
+        Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
+        if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+            return Optional.empty();
+        }
+
+        // Step 1: Try loading PathPlanner path BEFORE any command composition
+        PathPlannerPath ppPath = null;
         try {
-            Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
-            if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
-                Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
-                return Optional.empty();
+            ppPath = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
+            if (ppPath.numPoints() == 0) {
+                ppPath = null;
             }
-            PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
-            if (path.numPoints() == 0) {
-                Logger.recordOutput("Auto/Choreo/EmptyPath/" + trajectoryName, true);
-                return Optional.empty();
-            }
-            Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
-            Command reset = resetOdomAndQuest(startPose);
-            Command follow = AutoBuilder.followPath(path);
-
-            if (timedActions == null || timedActions.isEmpty()) {
-                return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
-            }
-
-            timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
-
-            List<Command> scheduledActions = new ArrayList<>();
-            for (TimedAction action : timedActions) {
-                double waitTime = Math.max(0.0, action.startTimeSec);
-                double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-
-                Command scheduled;
-                if (runTime > 0.0) {
-                    scheduled = Commands.sequence(
-                            Commands.waitSeconds(waitTime),
-                            Commands.deadline(Commands.waitSeconds(runTime), action.command));
-                } else {
-                    scheduled = Commands.sequence(
-                            Commands.waitSeconds(waitTime),
-                            action.command);
-                }
-                scheduledActions.add(scheduled);
-            }
-
-            Command actionsSequence = Commands.parallel(scheduledActions.toArray(new Command[0]));
-            Command auto = Commands.sequence(
-                    reset,
-                    Commands.deadline(follow, actionsSequence))
-                    .withName("FollowChoreo_" + trajectoryName);
-            return Optional.of(auto);
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
+        }
+
+        if (ppPath == null) {
             return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, timedActions);
         }
+
+        Pose2d startPose = ppPath.getStartingHolonomicPose().orElse(ppPath.getStartingDifferentialPose());
+        Command reset = resetOdomAndQuest(startPose);
+        Command follow = AutoBuilder.followPath(ppPath);
+
+        if (timedActions == null || timedActions.isEmpty()) {
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+        }
+
+        Command actionsCommand = buildTimedActionsCommand(timedActions);
+        Command auto = Commands.sequence(
+                reset,
+                Commands.deadline(follow, actionsCommand))
+                .withName("FollowChoreo_" + trajectoryName);
+        return Optional.of(auto);
     }
 
     private static Optional<Command> buildChoreoAutoWithTimedActionsFromSamples(
@@ -595,32 +583,60 @@ public final class AutoConfig {
             return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         }
 
-        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
-
-        List<Command> scheduledActions = new ArrayList<>();
-        for (TimedAction action : timedActions) {
-            double waitTime = Math.max(0.0, action.startTimeSec);
-            double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-
-            Command scheduled;
-            if (runTime > 0.0) {
-                scheduled = Commands.sequence(
-                        Commands.waitSeconds(waitTime),
-                        Commands.deadline(Commands.waitSeconds(runTime), action.command));
-            } else {
-                scheduled = Commands.sequence(
-                        Commands.waitSeconds(waitTime),
-                        action.command);
-            }
-            scheduledActions.add(scheduled);
-        }
-
-        Command actionsSequence = Commands.parallel(scheduledActions.toArray(new Command[0]));
+        Command actionsCommand = buildTimedActionsCommand(timedActions);
         Command auto = Commands.sequence(
                 reset,
-                Commands.deadline(follow, actionsSequence))
+                Commands.deadline(follow, actionsCommand))
                 .withName("FollowChoreo_" + trajectoryName);
         return Optional.of(auto);
+    }
+
+    private static Command buildTimedActionsCommand(List<TimedAction> timedActions) {
+        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
+        boolean[] started = new boolean[timedActions.size()];
+        boolean[] ended = new boolean[timedActions.size()];
+        Timer actionTimer = new Timer();
+
+        return new FunctionalCommand(
+                () -> {
+                    actionTimer.reset();
+                    actionTimer.start();
+                    for (int i = 0; i < started.length; i++) {
+                        started[i] = false;
+                        ended[i] = false;
+                    }
+                    Logger.recordOutput("Auto/TimedActions/Count", timedActions.size());
+                },
+                () -> {
+                    double t = actionTimer.get();
+                    for (int i = 0; i < timedActions.size(); i++) {
+                        TimedAction action = timedActions.get(i);
+                        if (t >= action.startTimeSec && t < action.endTimeSec) {
+                            if (!started[i]) {
+                                action.command.initialize();
+                                started[i] = true;
+                                Logger.recordOutput("Auto/TimedActions/Started/" + i, t);
+                            }
+                            action.command.execute();
+                        } else if (started[i] && !ended[i]) {
+                            action.command.end(false);
+                            ended[i] = true;
+                            Logger.recordOutput("Auto/TimedActions/Ended/" + i, t);
+                        }
+                    }
+                },
+                (interrupted) -> {
+                    actionTimer.stop();
+                    for (int i = 0; i < timedActions.size(); i++) {
+                        if (started[i] && !ended[i]) {
+                            timedActions.get(i).command.end(interrupted);
+                            ended[i] = true;
+                        }
+                    }
+                    Logger.recordOutput("Auto/TimedActions/AllEnded", true);
+                },
+                () -> false
+        ).withName("TimedActions");
     }
 
     /**
