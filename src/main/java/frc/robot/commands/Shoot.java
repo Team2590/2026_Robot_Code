@@ -16,7 +16,7 @@ import frc.robot.util.LoggedTunableNumber;
 
 public class Shoot extends Command {
     public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
-      "Drive/maxVelocityScaler", 0.285);
+      "Drive/maxVelocityScaler", 0.4);
 
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());

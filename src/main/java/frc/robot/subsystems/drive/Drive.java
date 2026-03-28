@@ -46,9 +46,9 @@ public class Drive extends SubsystemBase {
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   private final SysIdRoutine sysId;
-  private final SlewRateLimiter vxLimiter = new SlewRateLimiter(2.0);
-  private final SlewRateLimiter vyLimiter = new SlewRateLimiter(2.0);
-  private final SlewRateLimiter omegaLimiter = new SlewRateLimiter(5.0352467270896275);
+  private final SlewRateLimiter vxLimiter = new SlewRateLimiter(5.0);
+  private final SlewRateLimiter vyLimiter = new SlewRateLimiter(5.0);
+  private final SlewRateLimiter omegaLimiter = new SlewRateLimiter(12.5881168177);
 
   private SwerveDriveKinematics kinematics;
   private Rotation2d rawGyroRotation = new Rotation2d();
