@@ -541,23 +541,25 @@ public final class AutoConfig {
 
             timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
 
-            List<Command> actionSteps = new ArrayList<>();
-            double lastTime = 0.0;
+            List<Command> scheduledActions = new ArrayList<>();
             for (TimedAction action : timedActions) {
-                double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
+                double waitTime = Math.max(0.0, action.startTimeSec);
                 double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-                if (waitTime > 0.0) {
-                    actionSteps.add(Commands.waitSeconds(waitTime));
-                }
+
+                Command scheduled;
                 if (runTime > 0.0) {
-                    actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
+                    scheduled = Commands.sequence(
+                            Commands.waitSeconds(waitTime),
+                            Commands.deadline(Commands.waitSeconds(runTime), action.command));
                 } else {
-                    actionSteps.add(action.command);
+                    scheduled = Commands.sequence(
+                            Commands.waitSeconds(waitTime),
+                            action.command);
                 }
-                lastTime = Math.max(lastTime, action.endTimeSec);
+                scheduledActions.add(scheduled);
             }
 
-            Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+            Command actionsSequence = Commands.parallel(scheduledActions.toArray(new Command[0]));
             Command auto = Commands.sequence(
                     reset,
                     Commands.deadline(follow, actionsSequence))
@@ -595,23 +597,25 @@ public final class AutoConfig {
 
         timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
 
-        List<Command> actionSteps = new ArrayList<>();
-        double lastTime = 0.0;
+        List<Command> scheduledActions = new ArrayList<>();
         for (TimedAction action : timedActions) {
-            double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
+            double waitTime = Math.max(0.0, action.startTimeSec);
             double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-            if (waitTime > 0.0) {
-                actionSteps.add(Commands.waitSeconds(waitTime));
-            }
+
+            Command scheduled;
             if (runTime > 0.0) {
-                actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
+                scheduled = Commands.sequence(
+                        Commands.waitSeconds(waitTime),
+                        Commands.deadline(Commands.waitSeconds(runTime), action.command));
             } else {
-                actionSteps.add(action.command);
+                scheduled = Commands.sequence(
+                        Commands.waitSeconds(waitTime),
+                        action.command);
             }
-            lastTime = Math.max(lastTime, action.endTimeSec);
+            scheduledActions.add(scheduled);
         }
 
-        Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+        Command actionsSequence = Commands.parallel(scheduledActions.toArray(new Command[0]));
         Command auto = Commands.sequence(
                 reset,
                 Commands.deadline(follow, actionsSequence))
