@@ -730,7 +730,18 @@ public class NemesisAutoBuilder {
 
                 Command shootHubDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
+                        Commands.run(
+                                () -> RobotState.getHood().setPositionDegrees(
+                                        RobotState.getShootWhileMoveOutputs().hoodPositionDegrees),
+                                RobotState.getHood()),
+                        Commands.run(
+                                () -> RobotState.getSpindexer().getIO()
+                                        .setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
+                                RobotState.getSpindexer()),
+                        Commands.run(
+                                () -> RobotState.getFeeder().getIO()
+                                        .setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+                                RobotState.getFeeder()));
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDA));
 
                 Command shootAndJiggleDA = Commands.parallel(
@@ -776,7 +787,18 @@ public class NemesisAutoBuilder {
 
                 Command shootHubDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new frc.robot.commands.Shoot());
+                        Commands.run(
+                                () -> RobotState.getHood().setPositionDegrees(
+                                        RobotState.getShootWhileMoveOutputs().hoodPositionDegrees),
+                                RobotState.getHood()),
+                        Commands.run(
+                                () -> RobotState.getSpindexer().getIO()
+                                        .setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE),
+                                RobotState.getSpindexer()),
+                        Commands.run(
+                                () -> RobotState.getFeeder().getIO()
+                                        .setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE),
+                                RobotState.getFeeder()));
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDC));
 
                 Command shootAndJiggleDC = Commands.parallel(
