@@ -2,6 +2,7 @@ package frc.robot.subsystems.feeder;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -17,6 +18,7 @@ public class Feeder extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Feeder", inputs);
+    SubsystemLogger.recordOwner("Feeder", this);
   }
 
   public Command runFeederVoltage(double voltage) {

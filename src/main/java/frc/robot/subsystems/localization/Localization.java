@@ -18,6 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
+
 public class Localization extends SubsystemBase {
   private final VisionConsumer consumer;
   private final LocalizationIOQuestNav questNavIO;
@@ -222,6 +224,8 @@ public class Localization extends SubsystemBase {
         && !isQuestInvalid) {
       RobotState.getDrive().setPose(questNavIO.getRobotPose());
     }
+
+    SubsystemLogger.recordOwner("Localization", this);
   }
 
 

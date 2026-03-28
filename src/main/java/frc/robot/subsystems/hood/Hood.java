@@ -2,6 +2,7 @@ package frc.robot.subsystems.hood;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
 import frc.robot.PhysicalConstants;
 import frc.robot.SubsystemConstants;
 import edu.wpi.first.math.geometry.Rotation3d;
@@ -21,6 +22,7 @@ public class Hood extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Hood", inputs);
+    SubsystemLogger.recordOwner("Hood", this);
   }
 
   public void setPositionDegrees(double degrees) {

@@ -3,6 +3,7 @@ package frc.robot.subsystems.intake_arm;
 import org.littletonrobotics.junction.Logger;
 
 import frc.robot.SubsystemConstants;
+import frc.robot.util.SubsystemLogger;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,6 +25,7 @@ public class IntakeArm extends SubsystemBase {
     intakeArmIO1.updateInputs(inputs1);
     Logger.processInputs("IntakeArm0", inputs0);
     Logger.processInputs("IntakeArm1", inputs1);
+    SubsystemLogger.recordOwner("IntakeArm0", this);
   }
 
   private static final double ARM_TOLERANCE_DEG = 2.0; // tune later

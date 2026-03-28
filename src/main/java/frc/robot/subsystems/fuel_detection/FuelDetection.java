@@ -9,6 +9,7 @@ import java.util.Set;
 import org.littletonrobotics.junction.Logger;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.util.SubsystemLogger;
 
 public class FuelDetection extends SubsystemBase {
     private final FuelDetectionIO[] io;
@@ -68,5 +69,7 @@ public class FuelDetection extends SubsystemBase {
         if (bestPose != null) {
             Logger.recordOutput("FuelDetection/BestFuelPose", bestPose);
         }
+
+        SubsystemLogger.recordOwner("FuelDetection", this);
     }
 }

@@ -2,6 +2,7 @@ package frc.robot.subsystems.turret;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -20,6 +21,7 @@ public class Turret extends SubsystemBase {
   public void periodic() {
     turretIO.updateInputs(inputs);
     Logger.processInputs("Turret", inputs);
+    SubsystemLogger.recordOwner("Turret", this);
   }
 
   public void setPositionDegreesFieldRelative(double positionDegrees) {

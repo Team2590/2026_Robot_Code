@@ -2,6 +2,7 @@ package frc.robot.subsystems.spindexer;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
@@ -17,6 +18,7 @@ public class Spindexer extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Spindexer", inputs);
+    SubsystemLogger.recordOwner("Spindexer", this);
   }
 
   public Command runSpindexerVoltage(double voltage) {

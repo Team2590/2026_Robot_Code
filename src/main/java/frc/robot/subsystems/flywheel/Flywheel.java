@@ -1,6 +1,8 @@
 package frc.robot.subsystems.flywheel;
 
 import org.littletonrobotics.junction.Logger;
+
+import frc.robot.util.SubsystemLogger;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 public class Flywheel extends SubsystemBase {
@@ -15,6 +17,7 @@ public class Flywheel extends SubsystemBase {
   public void periodic() {
     flywheelIO.updateInputs(inputs);
     Logger.processInputs("Flywheel", inputs);
+    SubsystemLogger.recordOwner("Flywheel", this);
   }
 
   public void runFlywheelRPM(double rpm) {

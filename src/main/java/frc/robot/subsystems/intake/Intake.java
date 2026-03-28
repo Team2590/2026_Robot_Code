@@ -2,6 +2,7 @@ package frc.robot.subsystems.intake;
 
 import org.littletonrobotics.junction.Logger;
 
+import frc.robot.util.SubsystemLogger;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -23,6 +24,7 @@ public class Intake extends SubsystemBase {
     intakeIO1.updateInputs(inputs1);
     Logger.processInputs("Intake0", inputs0);
     Logger.processInputs("Intake1", inputs1);
+    SubsystemLogger.recordOwner("Intake0", this);
   }
 
   public Command runIntake0Voltage(double voltage) {

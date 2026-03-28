@@ -28,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.SubsystemConstants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.util.SubsystemLogger;
 import lombok.Setter;
 
 import java.util.concurrent.locks.Lock;
@@ -164,6 +165,8 @@ public class Drive extends SubsystemBase {
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, odometryModulePositions);
     }
+
+    SubsystemLogger.recordOwner("Drive", this);
   }
 
   /**
