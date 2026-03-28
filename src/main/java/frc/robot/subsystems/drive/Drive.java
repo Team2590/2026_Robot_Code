@@ -6,6 +6,7 @@ import edu.wpi.first.hal.FRCNetComm.tInstances;
 import edu.wpi.first.hal.FRCNetComm.tResourceType;
 import edu.wpi.first.hal.HAL;
 import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -45,6 +46,9 @@ public class Drive extends SubsystemBase {
   private final GyroIOInputsAutoLogged gyroInputs = new GyroIOInputsAutoLogged();
   private final Module[] modules = new Module[4]; // FL, FR, BL, BR
   private final SysIdRoutine sysId;
+  private final SlewRateLimiter vxLimiter = new SlewRateLimiter(5.0);
+  private final SlewRateLimiter vyLimiter = new SlewRateLimiter(5.0);
+  private final SlewRateLimiter omegaLimiter = new SlewRateLimiter(12.5881168177);
 
   private SwerveDriveKinematics kinematics;
   private Rotation2d rawGyroRotation = new Rotation2d();
@@ -66,16 +70,9 @@ public class Drive extends SubsystemBase {
   /** Scale factor for max velocity (0.0–1.0). Limits top speed from all sources (joystick, paths, autos). */
   @Setter
   public static double maxVelocityScaler = 1;
-
-  public static LoggedTunableNumber maxVelocityMPSScaler = new LoggedTunableNumber(
-      "DriveToPoseConstaints/maxVelocityMPSScaler", .5);
-  public static LoggedTunableNumber maxAccelerationMPSSqScaler = new LoggedTunableNumber(
-      "DriveToPoseConstaints/maxAccelerationMPSSqScaler", .5);
-  public static LoggedTunableNumber maxAngularVelocityRadPerSecScaler = new LoggedTunableNumber(
-      "DriveToPoseConstaints/maxAngularVelocityRadPerSecScaler", .5);
-  public static LoggedTunableNumber maxAngularAccelerationRadPerSecSqScaler = new LoggedTunableNumber(
-      "DriveToPoseConstaints/maxAngularAccelerationRadPerSecSqScaler", .5);
-
+  @Setter
+  public static boolean limitAcceleration = false;
+  
   public Drive(
       GyroIO gyroIO,
       ModuleIO flModuleIO,
@@ -180,6 +177,14 @@ public class Drive extends SubsystemBase {
             speeds.vxMetersPerSecond * maxVelocityScaler,
             speeds.vyMetersPerSecond * maxVelocityScaler,
             speeds.omegaRadiansPerSecond * maxVelocityScaler);
+    
+    if (limitAcceleration) {
+      speeds =
+        new ChassisSpeeds(
+            vxLimiter.calculate(speeds.vxMetersPerSecond),
+            vyLimiter.calculate(speeds.vyMetersPerSecond),
+            omegaLimiter.calculate(speeds.omegaRadiansPerSecond));
+    }
 
     // Calculate module setpoints
     ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(speeds, 0.02);

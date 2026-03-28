@@ -16,7 +16,7 @@ import frc.robot.util.LoggedTunableNumber;
 
 public class Shoot extends Command {
     public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
-      "Drive/maxVelocityScaler", 0.25);
+      "Drive/maxVelocityScaler", 0.4);
 
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
@@ -24,7 +24,8 @@ public class Shoot extends Command {
 
     @Override
     public void execute() {
-        if (!DriverStation.isAutonomous()) {
+        if (RobotZone.getZone() == RobotZone.Zones.ALLIANCE){
+            Drive.setLimitAcceleration(true);
             Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         }
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
@@ -50,5 +51,6 @@ public class Shoot extends Command {
         RobotState.getFeeder().getIO().stop();
         RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
         Drive.setMaxVelocityScaler(1);
+        Drive.setLimitAcceleration(false);
     }
 }
