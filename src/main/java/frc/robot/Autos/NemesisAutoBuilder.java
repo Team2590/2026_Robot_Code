@@ -733,7 +733,7 @@ public class NemesisAutoBuilder {
                 Command shootHubDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDA));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(6), waypointTimes.get(7), shootHubDA));
 
                 Command shootAndJiggleDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -779,7 +779,7 @@ public class NemesisAutoBuilder {
                 Command shootHubDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), waypointTimes.get(8), shootHubDC));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(6), waypointTimes.get(7), shootHubDC));
 
                 Command shootAndJiggleDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),

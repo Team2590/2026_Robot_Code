@@ -619,7 +619,7 @@ public final class AutoConfig {
                             }
                             action.command.execute();
                         } else if (started[i] && !ended[i]) {
-                            action.command.end(false);
+                            action.command.end(true);
                             ended[i] = true;
                             Logger.recordOutput("Auto/TimedActions/Ended/" + i, t);
                         }
