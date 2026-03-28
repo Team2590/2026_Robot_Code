@@ -24,8 +24,10 @@ public class Shoot extends Command {
 
     @Override
     public void execute() {
-        Drive.setMaxVelocityScaler(maxVelocityScaler.get());
-        Drive.setLimitAcceleration(true);
+        if (RobotZone.getZone() == RobotZone.Zones.ALLIANCE){
+            Drive.setLimitAcceleration(true);
+            Drive.setMaxVelocityScaler(maxVelocityScaler.get());
+        }
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
         if (DriverStation.isAutonomous() && RobotState.getHood().atTarget() && RobotZone.getZone() == RobotZone.Zones.ALLIANCE) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
