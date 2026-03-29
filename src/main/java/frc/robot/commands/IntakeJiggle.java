@@ -41,7 +41,7 @@ public class IntakeJiggle extends Command {
                 resetTime = Timer.getTimestamp() + 0.5;
             }
         }
-        else if (speed > 0.1) {
+        else if (speed > 0.1 && !DriverStation.isAutonomous()) {
             RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
         }
     }
