@@ -732,7 +732,8 @@ public class NemesisAutoBuilder {
 
                 Command shootHubDA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new Shoot());
+                        new Shoot(),
+                        new IntakeJiggle());
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(6), waypointTimes.get(7), shootHubDA));
 
                 Command shootAndJiggleDA = Commands.parallel(
@@ -772,13 +773,14 @@ public class NemesisAutoBuilder {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeDC = Commands.parallel(
-                        IntakeFactory.deployIntake0AndStow1(),
+                        Commands.run(() -> IntakeFactory.deployIntake0AndStow1()),
                         RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
                 timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeDC));
 
                 Command shootHubDC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-                        new Shoot());
+                        new Shoot(),
+                        new IntakeJiggle());
                 timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(6), waypointTimes.get(7), shootHubDC));
 
                 Command shootAndJiggleDC = Commands.parallel(
