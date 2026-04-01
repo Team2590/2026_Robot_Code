@@ -17,7 +17,7 @@ public class IntakeFactory {
     public static Command runIntake() {
     return Commands.sequence(
       Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
-      RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
+      RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
 }
 
 

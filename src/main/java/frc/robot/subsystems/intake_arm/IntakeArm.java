@@ -42,12 +42,12 @@ public class IntakeArm extends SubsystemBase {
 
 // Intake 0
 public Command deployIntakeArm() {
-  return setIntakeArmPosition(SubsystemConstants.IntakeArmConstantsMilano.INTAKE_DOWN_POS)
+  return setIntakeArmPosition(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS)
       .withName("Deploy Intake Arm");
 }
 
 public Command stowIntakeArm() {
-  return setIntakeArmPosition(SubsystemConstants.IntakeArmConstantsMilano.INTAKE_HOME_POS)
+  return setIntakeArmPosition(SubsystemConstants.IntakeArmConstants.INTAKE_HOME_POS)
       .withName("Stow Intake Arm");
 }
 
