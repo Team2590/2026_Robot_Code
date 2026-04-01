@@ -24,30 +24,28 @@ public class IntakeJiggle extends Command {
         ChassisSpeeds speeds = RobotState.getDrive().getChassisSpeeds();
         double speed = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
         if (speed < 0.1 && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
-            if (RobotState.getIntakeArm().getIntakeArm0TargetDegrees() == SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP) {
-                RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_DOWN);
+            if (RobotState.getIntakeArm().getIntakeArmTargetDegrees() == SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP) {
+                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_DOWN);
                 resetTime = Timer.getTimestamp() + 0.5;
             } else {
-                RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP);
+                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP);
                 resetTime = Timer.getTimestamp() + 0.5;
             }
-        } 
-        else if (DriverStation.isAutonomous() && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)){
-            if (RobotState.getIntakeArm().getIntakeArm0TargetDegrees() == SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP) {
-                RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_DOWN);
+        } else if (DriverStation.isAutonomous() && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
+            if (RobotState.getIntakeArm().getIntakeArmTargetDegrees() == SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP) {
+                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_DOWN);
                 resetTime = Timer.getTimestamp() + 0.5;
             } else {
-                RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_JIGGLE_UP);
+                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP);
                 resetTime = Timer.getTimestamp() + 0.5;
             }
-        }
-        else if (speed > 0.1 && !DriverStation.isAutonomous()) {
-            RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+        } else if (speed > 0.1 && !DriverStation.isAutonomous()) {
+            RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS);
         }
     }
 
     @Override
     public void end(boolean interrupted) {
-        RobotState.getIntakeArm().setIntakeArm0(SubsystemConstants.IntakeArm0ConstantsMilano.INTAKE_DOWN_POS);
+        RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS);
     }
 }

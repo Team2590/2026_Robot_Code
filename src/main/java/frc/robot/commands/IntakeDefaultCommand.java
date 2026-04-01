@@ -11,11 +11,11 @@ public class IntakeDefaultCommand extends Command {
 
   @Override
   public void execute() {
-    RobotState.getIntake().getIO0().setVoltage(0);
+    RobotState.getIntake().getIO().setVoltage(0);
   }
 
   @Override
   public void end(boolean interrupted) {
-    RobotState.getIntake().getIO0().stop();
+    RobotState.getIntake().getIO().stop();
   }
 }

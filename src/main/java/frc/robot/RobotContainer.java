@@ -51,8 +51,8 @@ public class RobotContainer {
             })
                 .ignoringDisable(true));
     rightJoystick.trigger().whileTrue(new Shoot());
-    leftJoystick.trigger().onTrue(IntakeFactory.runIntake0());
-    leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
+    leftJoystick.trigger().onTrue(IntakeFactory.runIntake());
+    leftJoystick.button(2).onTrue(IntakeFactory.stowIntake());
     leftJoystick.povUp().whileTrue(new ShootOverride());
     leftJoystick.povDown().whileTrue(
         RobotState.getFeeder()
