@@ -219,16 +219,10 @@ public final class PathManager {
     }
 
     /**
-     * Flips a pose for red alliance if necessary.
+     * Maps blue-side poses to the current alliance (PathPlanner rotational flip).
      */
     private static Pose2d flipForAlliance(Pose2d pose) {
-        if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
-            return new Pose2d(
-                    PhysicalConstants.FIELD_LENGTH - pose.getX(),
-                    pose.getY(),
-                    new Rotation2d(Math.PI - pose.getRotation().getRadians()));
-        }
-        return pose;
+        return AutoConfig.maybeFlipPose(pose);
     }
 
     /**

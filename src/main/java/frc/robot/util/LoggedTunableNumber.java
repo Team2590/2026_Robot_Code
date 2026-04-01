@@ -90,7 +90,7 @@ public class LoggedTunableNumber implements DoubleSupplier {
   public boolean hasChanged(int id) {
     double currentValue = get();
     Double lastValue = lastHasChangedValues.get(id);
-    if (lastValue == null || currentValue != lastValue) {
+    if (lastValue == null || Math.abs(currentValue - lastValue) > 1e-9) {
       lastHasChangedValues.put(id, currentValue);
       return true;
     }

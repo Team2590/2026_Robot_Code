@@ -10,17 +10,22 @@ import com.pathplanner.lib.controllers.PPHolonomicDriveController;
 import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.util.FileVersionException;
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.FunctionalCommand;
 import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.localization.LocalizationConstants;
+
 import org.littletonrobotics.junction.Logger;
 
 import java.io.File;
@@ -109,7 +114,7 @@ public final class AutoConfig {
             return new TrajectorySample(
                     timestamp,
                     FIELD_LENGTH - x,
-                    y,
+                    FIELD_WIDTH - y,
                     Math.PI - heading,
                     -vx,
                     vy,
@@ -406,14 +411,15 @@ public final class AutoConfig {
     }
 
     /**
-     * Mirrors a pose if the robot is on the red alliance.
+     * Maps a blue-side field pose to the current alliance (rotational flip on red, same as
+     * PathPlanner default).
      */
     public static Pose2d maybeFlipPose(Pose2d pose) {
         if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
             return new Pose2d(
                     FIELD_LENGTH - pose.getX(),
-                    pose.getY(),
-                    new Rotation2d(Math.PI - pose.getRotation().getRadians()));
+                    FIELD_WIDTH - pose.getY(),
+                    pose.getRotation().minus(Rotation2d.kPi));
         }
         return pose;
     }
@@ -438,8 +444,8 @@ public final class AutoConfig {
                     new PIDConstants(4.0, 0.0, 0.0));
 
             AutoBuilder.configure(
-                    RobotState.getDrive()::getPose,
-                    RobotState.getDrive()::setPose,
+                    () -> RobotState.getDrive().getPose(),
+                    (pose) -> RobotState.getDrive().setPose(pose),
                     RobotState.getDrive()::getChassisSpeeds,
                     RobotState.getDrive()::runVelocity,
                     controller,
@@ -504,7 +510,7 @@ public final class AutoConfig {
                 return Optional.empty();
             }
             Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
-            Command reset = AutoBuilder.resetOdom(startPose);
+            Command reset = resetOdomAndQuest(startPose);
             Command follow = AutoBuilder.followPath(path);
             return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
@@ -516,53 +522,41 @@ public final class AutoConfig {
     public static Optional<Command> buildChoreoAutoWithTimedActions(
             String trajectoryName,
             List<TimedAction> timedActions) {
+        Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
+        if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
+            Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
+            return Optional.empty();
+        }
+
+        // Step 1: Try loading PathPlanner path BEFORE any command composition
+        PathPlannerPath ppPath = null;
         try {
-            Optional<ChoreoTrajectory> loaded = getPath(trajectoryName);
-            if (loaded.isPresent() && loaded.get().getSamples().isEmpty()) {
-                Logger.recordOutput("Auto/Choreo/EmptySamples/" + trajectoryName, true);
-                return Optional.empty();
+            ppPath = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
+            if (ppPath.numPoints() == 0) {
+                ppPath = null;
             }
-            PathPlannerPath path = PathPlannerPath.fromChoreoTrajectory(trajectoryName);
-            if (path.numPoints() == 0) {
-                Logger.recordOutput("Auto/Choreo/EmptyPath/" + trajectoryName, true);
-                return Optional.empty();
-            }
-            Pose2d startPose = path.getStartingHolonomicPose().orElse(path.getStartingDifferentialPose());
-            Command reset = AutoBuilder.resetOdom(startPose);
-            Command follow = AutoBuilder.followPath(path);
-
-            if (timedActions == null || timedActions.isEmpty()) {
-                return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
-            }
-
-            timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
-
-            List<Command> actionSteps = new ArrayList<>();
-            double lastTime = 0.0;
-            for (TimedAction action : timedActions) {
-                double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
-                double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-                if (waitTime > 0.0) {
-                    actionSteps.add(Commands.waitSeconds(waitTime));
-                }
-                if (runTime > 0.0) {
-                    actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
-                } else {
-                    actionSteps.add(action.command);
-                }
-                lastTime = Math.max(lastTime, action.endTimeSec);
-            }
-
-            Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
-            Command auto = Commands.sequence(
-                    reset,
-                    Commands.deadline(follow, actionsSequence))
-                    .withName("FollowChoreo_" + trajectoryName);
-            return Optional.of(auto);
         } catch (IOException | org.json.simple.parser.ParseException | RuntimeException e) {
             Logger.recordOutput("Auto/Choreo/LoadError/" + trajectoryName, e.getMessage());
+        }
+
+        if (ppPath == null) {
             return buildChoreoAutoWithTimedActionsFromSamples(trajectoryName, timedActions);
         }
+
+        Pose2d startPose = ppPath.getStartingHolonomicPose().orElse(ppPath.getStartingDifferentialPose());
+        Command reset = resetOdomAndQuest(startPose);
+        Command follow = AutoBuilder.followPath(ppPath);
+
+        if (timedActions == null || timedActions.isEmpty()) {
+            return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
+        }
+
+        Command actionsCommand = buildTimedActionsCommand(timedActions);
+        Command auto = Commands.sequence(
+                reset,
+                Commands.deadline(follow, actionsCommand))
+                .withName("FollowChoreo_" + trajectoryName);
+        return Optional.of(auto);
     }
 
     private static Optional<Command> buildChoreoAutoWithTimedActionsFromSamples(
@@ -581,13 +575,7 @@ public final class AutoConfig {
             return Optional.empty();
         }
 
-        Pose2d startPose = shouldMirrorPaths()
-                ? samples.get(0).mirror().getPose()
-                : samples.get(0).getPose();
-
-        Command reset = Commands.runOnce(
-                () -> RobotState.getDrive().setPose(startPose),
-                RobotState.getDrive());
+        Command reset = resetOdomAndQuest(samples.get(0).getPose());
 
         Command follow = new AutoExecutor().followPath(trajectoryName);
 
@@ -595,29 +583,73 @@ public final class AutoConfig {
             return Optional.of(Commands.sequence(reset, follow).withName("FollowChoreo_" + trajectoryName));
         }
 
-        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
-
-        List<Command> actionSteps = new ArrayList<>();
-        double lastTime = 0.0;
-        for (TimedAction action : timedActions) {
-            double waitTime = Math.max(0.0, action.startTimeSec - lastTime);
-            double runTime = Math.max(0.0, action.endTimeSec - action.startTimeSec);
-            if (waitTime > 0.0) {
-                actionSteps.add(Commands.waitSeconds(waitTime));
-            }
-            if (runTime > 0.0) {
-                actionSteps.add(Commands.deadline(Commands.waitSeconds(runTime), action.command));
-            } else {
-                actionSteps.add(action.command);
-            }
-            lastTime = Math.max(lastTime, action.endTimeSec);
-        }
-
-        Command actionsSequence = Commands.sequence(actionSteps.toArray(new Command[0]));
+        Command actionsCommand = buildTimedActionsCommand(timedActions);
         Command auto = Commands.sequence(
                 reset,
-                Commands.deadline(follow, actionsSequence))
+                Commands.deadline(follow, actionsCommand))
                 .withName("FollowChoreo_" + trajectoryName);
         return Optional.of(auto);
+    }
+
+    private static Command buildTimedActionsCommand(List<TimedAction> timedActions) {
+        timedActions.sort(Comparator.comparingDouble(a -> a.startTimeSec));
+        boolean[] started = new boolean[timedActions.size()];
+        boolean[] ended = new boolean[timedActions.size()];
+        Timer actionTimer = new Timer();
+
+        return new FunctionalCommand(
+                () -> {
+                    actionTimer.reset();
+                    actionTimer.start();
+                    for (int i = 0; i < started.length; i++) {
+                        started[i] = false;
+                        ended[i] = false;
+                    }
+                    Logger.recordOutput("Auto/TimedActions/Count", timedActions.size());
+                },
+                () -> {
+                    double t = actionTimer.get();
+                    for (int i = 0; i < timedActions.size(); i++) {
+                        TimedAction action = timedActions.get(i);
+                        if (t >= action.startTimeSec && t < action.endTimeSec) {
+                            if (!started[i]) {
+                                action.command.initialize();
+                                started[i] = true;
+                                Logger.recordOutput("Auto/TimedActions/Started/" + i, t);
+                            }
+                            action.command.execute();
+                        } else if (started[i] && !ended[i]) {
+                            action.command.end(true);
+                            ended[i] = true;
+                            Logger.recordOutput("Auto/TimedActions/Ended/" + i, t);
+                        }
+                    }
+                },
+                (interrupted) -> {
+                    actionTimer.stop();
+                    for (int i = 0; i < timedActions.size(); i++) {
+                        if (started[i] && !ended[i]) {
+                            timedActions.get(i).command.end(interrupted);
+                            ended[i] = true;
+                        }
+                    }
+                    Logger.recordOutput("Auto/TimedActions/AllEnded", true);
+                },
+                () -> false
+        ).withName("TimedActions");
+    }
+
+    /**
+     * Resets odometry and Quest to the trajectory start. {@code startPoseBlueSide} must be the
+     * as-authored (blue alliance) pose; alliance is read from DriverStation when this command runs.
+     */
+    private static Command resetOdomAndQuest(Pose2d startPoseBlueSide) {
+        return Commands.runOnce(
+                () -> {
+                    Pose2d pose = maybeFlipPose(startPoseBlueSide);
+                    RobotState.getDrive().setPose(pose);
+                    RobotState.getLocalization().setQuestPose(new Pose3d(pose));
+                },
+                RobotState.getDrive());
     }
 }

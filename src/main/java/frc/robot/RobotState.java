@@ -120,16 +120,6 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static FuelDetection fuelDetection;
 
-  private static boolean UPDATE_QUEST = false;
-
-  public static boolean getUpdateQuest() {
-    return UPDATE_QUEST;
-  }
-
-  public static void setUpdateQuest(boolean updateQuest) {
-    UPDATE_QUEST = updateQuest;
-  }
-
   private Pose3d[] componentPoses = { new Pose3d(0.1854, -0.01, 0.38, new Rotation3d(0, 0, Units.degreesToRadians(95))), new Pose3d(0.04, -0.06, 0.5, new Rotation3d(0, 0, Units.degreesToRadians(-90))) };
   private final Translation3d HOOD_OFFSET_FROM_TURRET = new Translation3d(0.1146, 0.028, 0.08);
   private final Rotation3d TURRET_CAD_ROTATION = new Rotation3d(0, 0, Units.degreesToRadians(95));
@@ -167,11 +157,6 @@ public class RobotState extends SubsystemBase {
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
             public void resetRotationCount(){}
-        }, new IntakeIO(){
-            public void stop(){}
-            public void setVoltage(double voltage){}
-            public void updateInputs(IntakeIOInputs io){}
-            public void resetRotationCount(){}
         });
         spindexer = new Spindexer(new SpindexerIO() {
             public void stop(){}
@@ -191,12 +176,6 @@ public class RobotState extends SubsystemBase {
             public void setRPMTuning(){}
         });
         intakeArm = new IntakeArm(new IntakeArmIO() {
-            public void stop(){}
-            public void setVoltage(double voltage){}
-            public void setPosition(double positionDegrees){}
-            public void updateInputs(IntakeArmIOInputs io){}
-            public void resetRotationCount(){}
-        }, new IntakeArmIO() {
             public void stop(){}
             public void setVoltage(double voltage){}
             public void setPosition(double positionDegrees){}
@@ -239,7 +218,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3), new IntakeIO(){
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3){
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
@@ -256,12 +235,6 @@ public class RobotState extends SubsystemBase {
         // Simulated subsystems
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 13, "Takeover", 0, true, false, 1.3, true));
         intakeArm = new IntakeArm(new IntakeArmIO() {
-            public void stop(){}
-            public void setVoltage(double voltage){}
-            public void setPosition(double positionDegrees){}
-            public void updateInputs(IntakeArmIOInputs io){}
-            public void resetRotationCount(){}
-        }, new IntakeArmIO() {
             public void stop(){}
             public void setVoltage(double voltage){}
             public void setPosition(double positionDegrees){}
@@ -299,17 +272,16 @@ public class RobotState extends SubsystemBase {
             constantsWrapper);
         turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 332.806));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 1),
-            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 40, false, false, 1));
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
         //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
-        intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 2, true, true, 101.25),new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05) );
+        intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25));
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
-        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 10, true, false, 10));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, true, false, 10));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
@@ -328,10 +300,8 @@ public class RobotState extends SubsystemBase {
         });
         break;
       case SIM:
-        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         drive = new Drive(
             new GyroIO() {
             },
@@ -361,10 +331,8 @@ public class RobotState extends SubsystemBase {
 
         break;
       default:
-        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1),
-            new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
-        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
-            new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        intake = new Intake(new IntakeIOSim(DCMotor.getFalcon500(1), 1, 1));
+        intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
         feeder = new Feeder(new FeederIOSim(DCMotor.getFalcon500(1), 1, 1));
         turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));

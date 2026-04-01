@@ -10,6 +10,7 @@ import frc.robot.RobotState;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.CommandJoystick;
 import frc.robot.Autos.NemesisAutoBuilder;
@@ -17,8 +18,10 @@ import frc.robot.CommandFactories.DriveFactory;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.FeedForwardCharacterization;
+import frc.robot.commands.IntakeJiggle;
 import frc.robot.util.AllianceShiftUtil;
 import frc.robot.commands.Shoot;
+import frc.robot.commands.ShootOverride;
 import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
@@ -48,20 +51,19 @@ public class RobotContainer {
             })
                 .ignoringDisable(true));
     rightJoystick.trigger().whileTrue(new Shoot());
-    leftJoystick.trigger().onTrue(IntakeFactory.runIntake0());
-    leftJoystick.button(2).onTrue(IntakeFactory.runIntake1());
+    leftJoystick.trigger().onTrue(IntakeFactory.runIntake());
+    leftJoystick.button(2).onTrue(IntakeFactory.stowIntake());
+    leftJoystick.povUp().whileTrue(new ShootOverride());
     leftJoystick.povDown().whileTrue(
-        Commands.parallel(
-            RobotState.getSpindexer()
-                .runSpindexerVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_DEJAM_VOLTAGE),
-            RobotState.getFeeder()
-                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE)));
+        RobotState.getFeeder()
+                .runFeederVoltage(SubsystemConstants.FeederConstants.FEEDER_DEJAM_VOLTAGE));
+    rightJoystick.povUp().whileTrue(new IntakeJiggle());
     rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
-    rightJoystick.button(4).onTrue(DriveCommands.atShootSetpointRight()).whileTrue(new Shoot());
-    rightJoystick.button(3).onTrue(DriveCommands.atShootSetpointLeft()).whileTrue(new Shoot());
-    rightJoystick.button(2).onTrue(DriveCommands.atShootSetpointMiddle()).whileTrue(new Shoot());
-    rightJoystick.button(10).onTrue(AllianceShiftUtil.weWonAuto());
-    rightJoystick.button(13).onTrue(AllianceShiftUtil.weLostAuto());
+    rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
+    rightJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
+    rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
+    rightJoystick.button(11).onTrue(AllianceShiftUtil.weWonAuto());
+    rightJoystick.button(15).onTrue(AllianceShiftUtil.weLostAuto());
   }
 
   public Command getAutonomousCommand() {

@@ -40,7 +40,7 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   // Passing shot maps (fixed 41° hood angle)
-  private static final double PASSING_HOOD_ANGLE_DEG = 41.0;
+  private static final double PASSING_HOOD_ANGLE_DEG = 38.0;
   private static final InterpolatingDoubleTreeMap passingFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
   private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
 
@@ -107,7 +107,7 @@ public class ShootWhileMove {
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
-    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)? RobotState.getDrive().getPose() : RobotState.getLocalization().getQuestNavIO().getRobotPose();
+    Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose() : RobotState.getLocalization().getQuestNavIO().getRobotPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
     RobotState.ShootTarget target = RobotState.getShootTarget();
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
@@ -135,7 +135,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = RobotState.getDrive().getRotation();
+    Rotation2d robotAngle = estimatedPose.getRotation();
 
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
@@ -196,8 +196,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = RobotState.getDrive().getRotation();
-
+    Rotation2d robotAngle = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null)? RobotState.getDrive().getPose().getRotation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getRotation();
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
@@ -264,9 +263,9 @@ public class ShootWhileMove {
     boolean isRed = DriverStation.getAlliance().isPresent()
         && DriverStation.getAlliance().get() == Alliance.Red;
     if (isRed) {
-      return new Pose2d(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Red.OUTPOST_X, FieldConstants.Red.OUTPOST_Y, new Rotation2d());
     } else {
-      return new Pose2d(FieldConstants.Red.HUB_CENTER_X, FieldConstants.Red.HUB_CENTER_Y, new Rotation2d());
+      return new Pose2d(FieldConstants.Blue.OUTPOST_X, FieldConstants.Blue.OUTPOST_Y, new Rotation2d());
     }
   }
 }

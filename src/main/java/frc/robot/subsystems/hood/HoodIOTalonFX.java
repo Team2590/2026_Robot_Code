@@ -31,14 +31,14 @@ public class HoodIOTalonFX implements HoodIO {
   private LoggedTunableNumber kS =
       new LoggedTunableNumber("Hood/kS", 0.228);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("Hood/kV", 0.091);
+      new LoggedTunableNumber("Hood/kV", 0.3);
   private LoggedTunableNumber kG = new LoggedTunableNumber("Hood/kG", 0);
   private LoggedTunableNumber kP = new LoggedTunableNumber("Hood/kP", 3);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Hood/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Hood/kD", 0.1);
   private LoggedTunableNumber cruiseVelocity =
-      new LoggedTunableNumber("Hood/cruiseVelocity", 100);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 200);
+      new LoggedTunableNumber("Hood/cruiseVelocity", 200);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Hood/acceleration", 300);
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 3000);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;

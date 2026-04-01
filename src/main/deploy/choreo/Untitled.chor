@@ -28,8 +28,8 @@
    }
   },
   "mass":{
-   "exp":"150 lbs",
-   "val":68.0388555
+   "exp":"111 lbs",
+   "val":50.34875307
   },
   "inertia":{
    "exp":"6 kg m ^ 2",
@@ -57,16 +57,16 @@
   },
   "bumper":{
    "front":{
-    "exp":"16 in",
-    "val":0.4064
+    "exp":"18.25 in",
+    "val":0.46355
    },
    "side":{
-    "exp":"16 in",
-    "val":0.4064
+    "exp":"15.75 in",
+    "val":0.40005
    },
    "back":{
-    "exp":"16 in",
-    "val":0.4064
+    "exp":"18.25 in",
+    "val":0.46355
    }
   },
   "differentialTrackWidth":{
