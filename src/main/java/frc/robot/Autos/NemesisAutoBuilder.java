@@ -314,15 +314,27 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrenchReturn/SamplesSize", samples.size());
-            if (waypointTimes.size() >= 3) {
+            if (waypointTimes.size() >= 15) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command deployAndRunIntake = Commands.parallel(
+                Command deployAndRunIntake1 = Commands.parallel(
                         IntakeFactory.deployIntake(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
-                double intakeStart = waypointTimes.get(2);
-                double intakeEnd = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
+                double intakeStart1 = waypointTimes.get(2);
+                double intakeEnd1 = waypointTimes.get(10);
+                timedActions.add(new AutoConfig.TimedAction(intakeStart1, intakeEnd1, deployAndRunIntake1));
+
+                Command retractIntake = IntakeFactory.setIntakeHomePos();
+                double retractStart = waypointTimes.get(10);
+                double retractEnd = waypointTimes.get(14);
+                timedActions.add(new AutoConfig.TimedAction(retractStart, retractEnd, retractIntake));
+
+                Command deployAndRunIntake2 = Commands.parallel(
+                        IntakeFactory.deployIntake(),
+                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
+                double intakeStart2 = waypointTimes.get(14);
+                double intakeEnd2 = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart2, intakeEnd2, deployAndRunIntake2));
 
                 choreoStartATrenchReturn = AutoConfig.buildChoreoAutoWithTimedActions(
                         "StartATrenchReturn",
