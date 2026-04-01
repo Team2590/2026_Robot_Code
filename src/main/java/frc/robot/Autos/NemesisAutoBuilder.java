@@ -314,7 +314,7 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrenchReturn/SamplesSize", samples.size());
-            if (waypointTimes.size() >= 15) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntake1 = Commands.parallel(
