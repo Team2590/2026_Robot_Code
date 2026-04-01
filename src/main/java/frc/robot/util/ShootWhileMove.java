@@ -114,8 +114,6 @@ public class ShootWhileMove {
       return shootAtPose(getDepotTarget(), estimatedPose, robotRelativeVelocity);
     } else if (target == RobotState.ShootTarget.PASSING_OUTPOST) {
       return shootAtPose(getOutpostTarget(), estimatedPose, robotRelativeVelocity);
-    // } else if (target == RobotState.ShootTarget.ALLEY_OOP) {
-    //   return shootAtPose(FieldConstants.BLUE_ALLEY_OOP, estimatedPose, robotRelativeVelocity);
     } else {
       return calculateNemesis(estimatedPose, robotRelativeVelocity);
     }
