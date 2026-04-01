@@ -275,21 +275,17 @@ public class NemesisAutoBuilder {
             if (waypointTimes.size() >= 4) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.stowIntake();
-                createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
-                    .ifPresent(timedActions::add);
+                Command deployAndRunIntake = Commands.parallel(
+                        IntakeFactory.deployIntake(),
+                        RobotState.getIntake().runIntakeVoltage(
+                                SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
+                double intakeStart = waypointTimes.get(3);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
-                Command dropAndRunIntake = IntakeFactory.runIntake();
-                createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
-                    .ifPresent(timedActions::add);
-
-                Command raiseIntake = IntakeFactory.setIntakeHomePos();
-                createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
-                    .ifPresent(timedActions::add);
-
-                // Aiming and flywheel/hood control are handled continuously by default commands.
-
-                choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions("StartATrench", timedActions);
+                choreoStartATrench = AutoConfig.buildChoreoAutoWithTimedActions(
+                        "StartATrench",
+                        timedActions);
             }
         }
         if (choreoStartATrench.isEmpty()) {
@@ -318,31 +314,19 @@ public class NemesisAutoBuilder {
             List<AutoConfig.TrajectorySample> samples = trajectory.getSamples();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/StartATrenchReturn/SamplesSize", samples.size());
-            if (waypointTimes.size() >= 15) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command deployAndRunIntake1 = Commands.parallel(
+                Command deployAndRunIntake = Commands.parallel(
                         IntakeFactory.deployIntake(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
-                double intakeStart1 = waypointTimes.get(2);
-                double intakeEnd1 = waypointTimes.get(10);
-                timedActions.add(new AutoConfig.TimedAction(intakeStart1, intakeEnd1, deployAndRunIntake1));
+                double intakeStart = waypointTimes.get(2);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
-                Command retractIntake = IntakeFactory.setIntakeHomePos();
-                double retractStart = waypointTimes.get(10);
-                double retractEnd = waypointTimes.get(14);
-                timedActions.add(new AutoConfig.TimedAction(retractStart, retractEnd, retractIntake));
-
-                Command deployAndRunIntake2 = Commands.parallel(
-                        IntakeFactory.deployIntake(),
-                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
-                double intakeStart2 = waypointTimes.get(14);
-                double intakeEnd2 = trajectory.getTotalTime();
-                timedActions.add(new AutoConfig.TimedAction(intakeStart2, intakeEnd2, deployAndRunIntake2));
-
-                // Aiming and flywheel/hood control are handled continuously by default commands.
-
-                choreoStartATrenchReturn = AutoConfig.buildChoreoAutoWithTimedActions("StartATrenchReturn", timedActions);
+                choreoStartATrenchReturn = AutoConfig.buildChoreoAutoWithTimedActions(
+                        "StartATrenchReturn",
+                        timedActions);
             }
         }
         if (choreoStartATrenchReturn.isEmpty()) {
@@ -414,21 +398,17 @@ public class NemesisAutoBuilder {
             if (waypointTimes.size() >= 4) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
-                Command dropIntake = IntakeFactory.stowIntake();
-                createTimedActionAtWaypoint(3, waypointTimes, samples, dropIntake)
-                    .ifPresent(timedActions::add);
+                Command deployAndRunIntake = Commands.parallel(
+                        IntakeFactory.deployIntake(),
+                        RobotState.getIntake().runIntakeVoltage(
+                                SubsystemConstants.IntakeConstantsMilano.INTAKE_VOLTAGE));
+                double intakeStart = waypointTimes.get(3);
+                double intakeEnd = trajectory.getTotalTime();
+                timedActions.add(new AutoConfig.TimedAction(intakeStart, intakeEnd, deployAndRunIntake));
 
-                Command dropAndRunIntake = IntakeFactory.runIntake();
-                createTimedActionAtWaypoint(4, waypointTimes, samples, dropAndRunIntake)
-                    .ifPresent(timedActions::add);
-
-                Command raiseIntake = IntakeFactory.setIntakeHomePos();
-                createTimedActionAtWaypoint(5, waypointTimes, samples, raiseIntake)
-                    .ifPresent(timedActions::add);
-
-                // Aiming and flywheel/hood control are handled continuously by default commands.
-
-                choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions("StartCTrench", timedActions);
+                choreoStartCTrench = AutoConfig.buildChoreoAutoWithTimedActions(
+                        "StartCTrench",
+                        timedActions);
             }
         }
         if (choreoStartCTrench.isEmpty()) {
