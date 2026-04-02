@@ -55,6 +55,21 @@ public class TurretUtil {
 
     }
 
+    public static double clampVelocityFeedforwardNearLimits(
+            double currentTurretDeg, double velocityDegreesPerSec) {
+        double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
+        double maxAllowed = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+        double margin = SubsystemConstants.TurretConstants.VELOCITY_FF_NEAR_LIMIT_DEG;
+
+        if (velocityDegreesPerSec > 0 && currentTurretDeg >= maxAllowed - margin) {
+            return 0.0;
+        }
+        if (velocityDegreesPerSec < 0 && currentTurretDeg <= minAllowed + margin) {
+            return 0.0;
+        }
+        return velocityDegreesPerSec;
+    }
+
     private static double wrapTo180(double degrees) {
         degrees %= 360.0;
         if (degrees >= 180.0)
