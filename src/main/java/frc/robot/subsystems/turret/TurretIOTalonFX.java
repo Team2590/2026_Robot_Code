@@ -183,8 +183,14 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
+    double ff;
+    if (turretSetpoint.get() < 0) {
+      ff = -0.35;
+    } else {
+      ff = 0.3;
+    }
     talon.setControl(
-        motionMagicRequest.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+        motionMagicRequest.withPosition(Units.degreesToRotations(positionDegrees) * reduction).withFeedForward(ff));
     this.targetDegrees = positionDegrees;
   }
 

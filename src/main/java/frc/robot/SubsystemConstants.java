@@ -40,7 +40,7 @@ public final class SubsystemConstants {
   }
 
   public final class SpindexerConstants {
-    public static final double SPINDEXER_VOLTAGE = 12;
+    public static final double SPINDEXER_VOLTAGE = 8;
     public static final double SPINDEXER_DEJAM_VOLTAGE = -12;
   }
 

@@ -19,6 +19,7 @@ public class IntakeArm extends SubsystemBase {
   public void periodic() {
     intakeArmIO.updateInputs(inputs);
     Logger.processInputs("IntakeArm", inputs);
+    Logger.recordOutput("IntakeArm/intakeAtTarget", intakeArmAtTarget());
   }
 
   private static final double ARM_TOLERANCE_DEG = 2.0; // tune later

@@ -30,7 +30,7 @@ public class IntakeFactory {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntakeArm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()),
-      Commands.runOnce(() -> RobotState.getIntake().getIO().setVoltage(0)));
+      RobotState.getIntake().runIntakeVoltage(0));
 }
 // should with timeout be implemented?
 
