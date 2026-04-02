@@ -281,7 +281,7 @@ public class RobotState extends SubsystemBase {
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
-        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, true, false, 10));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, true, false, 31.6667));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
