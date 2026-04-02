@@ -256,4 +256,8 @@ public class Localization extends SubsystemBase {
         double timestampSeconds,
         Matrix<N3, N1> visionMeasurementStdDevs);
   }
+
+  public Pose2d getCurrentPose() {
+    return RobotState.getDrive().getPose();
+  }
 }
