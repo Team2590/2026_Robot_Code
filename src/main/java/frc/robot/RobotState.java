@@ -190,7 +190,7 @@ public class RobotState extends SubsystemBase {
         });
         turret = new Turret(new TurretIO(){
             public void stop(){}
-            public void setPositionDegrees(double positionDegrees){}
+            public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec){}
             public void updateInputs(TurretIOInputs inputs){}
             public void resetRotationCount(){}
             public void resetPositionDegreesAbsolute(double positionDegrees){}
@@ -249,7 +249,7 @@ public class RobotState extends SubsystemBase {
         });
         turret = new Turret(new TurretIO(){
             public void stop(){}
-            public void setPositionDegrees(double positionDegrees){}
+            public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec){}
             public void updateInputs(TurretIOInputs inputs){}
             public void resetRotationCount(){}
             public void resetPositionDegreesAbsolute(double positionDegrees){}

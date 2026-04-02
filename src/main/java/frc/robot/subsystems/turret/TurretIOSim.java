@@ -27,7 +27,7 @@ public class TurretIOSim implements TurretIO {
   }
 
   @Override
-  public void setPositionDegrees(double positionDegrees) {
+  public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec) {
     closedLoop = true;
     this.targetDegrees = positionDegrees;
   }

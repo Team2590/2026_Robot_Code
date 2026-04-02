@@ -8,6 +8,7 @@ import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import frc.robot.FieldConstants;
@@ -20,6 +21,7 @@ public class ShootWhileMove {
   public static class ShootWhileMoveOutputs {
     public double flywheelRPM = 0.0;
     public double turretPositionDegrees = 0.0;
+    public double turretVelocityDegreesPerSec = 0.0;
     public double hoodPositionDegrees = 0.0;
 
     public double shotTime = 0.0;
@@ -143,23 +145,63 @@ public class ShootWhileMove {
     Pose2d estimatedPose = Localization.getEstimatedPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
     RobotState.ShootTarget target = RobotState.getShootTarget();
+    final Pose2d targetPose;
+    ShootWhileMoveOutputs outputs;
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
-      return shootAtPose(getDepotTarget(), estimatedPose, robotRelativeVelocity);
+      targetPose = getDepotTarget();
+      outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else if (target == RobotState.ShootTarget.PASSING_OUTPOST) {
-      return shootAtPose(getOutpostTarget(), estimatedPose, robotRelativeVelocity);
+      targetPose = getOutpostTarget();
+      outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else {
-      return calculateNemesis(estimatedPose, robotRelativeVelocity);
+      targetPose = new Pose2d(getHubTarget(), new Rotation2d());
+      outputs = shootAtHub(targetPose, estimatedPose, robotRelativeVelocity);
     }
+    outputs.turretVelocityDegreesPerSec =
+        computeFieldTrackingVelocityDegreesPerSec(estimatedPose, targetPose);
+    return outputs;
   }
 
-  public static ShootWhileMoveOutputs calculateNemesis(Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
+  private static double computeFieldTrackingVelocityDegreesPerSec(
+      Pose2d estimatedPose, Pose2d targetPose) {
+    Translation2d target = targetPose.getTranslation();
+
+    Translation2d robotToTurret = PhysicalConstants.ROBOT_TO_TURRET;
+    Translation2d robotToTurretField = robotToTurret.rotateBy(estimatedPose.getRotation());
+    Translation2d turretPosition =
+        estimatedPose.getTranslation().plus(robotToTurretField);
+
+    Translation2d turretToTarget = target.minus(turretPosition);
+    double turretToTargetDistSq = turretToTarget.getNorm() * turretToTarget.getNorm();
+    if (turretToTargetDistSq < 1e-8) {
+      return 0.0;
+    }
+
+    ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
+    double omegaChassis = robotRelativeVelocity.omegaRadiansPerSecond;
+    ChassisSpeeds fieldRelativeCmVelocity =
+        ChassisSpeeds.fromRobotRelativeSpeeds(robotRelativeVelocity, estimatedPose.getRotation());
+
+    double vTurretX =
+        fieldRelativeCmVelocity.vxMetersPerSecond - omegaChassis * robotToTurretField.getY();
+    double vTurretY =
+        fieldRelativeCmVelocity.vyMetersPerSecond + omegaChassis * robotToTurretField.getX();
+
+    double omegaFieldRadPerSec =
+        (turretToTarget.getY() * vTurretX - turretToTarget.getX() * vTurretY) / turretToTargetDistSq;
+    double omegaTurretRobotRadPerSec = omegaFieldRadPerSec - omegaChassis;
+    return Units.radiansToDegrees(omegaTurretRobotRadPerSec);
+  }
+
+  public static ShootWhileMoveOutputs shootAtHub(
+      Pose2d hubTarget, Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
     ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
 
     estimatedPose = estimatedPose.exp(new Twist2d(robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
         robotRelativeVelocity.vyMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
         robotRelativeVelocity.omegaRadiansPerSecond * NEMESIS_PHASE_DELAY_SECONDS));
 
-    Translation2d target = getHubTarget();
+    Translation2d target = hubTarget.getTranslation();
 
     Translation2d robotToTurret = PhysicalConstants.ROBOT_TO_TURRET;
 
