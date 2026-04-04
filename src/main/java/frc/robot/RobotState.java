@@ -179,7 +179,6 @@ public class RobotState extends SubsystemBase {
             public void stop(){}
             public void setVoltage(double voltage){}
             public void setPosition(double positionDegrees){}
-            public void setPositionWithFF(double positionDegrees){}
             public void updateInputs(IntakeArmIOInputs io){}
             public void resetRotationCount(){}
         });
@@ -240,7 +239,6 @@ public class RobotState extends SubsystemBase {
             public void setVoltage(double voltage){}
             public void setPosition(double positionDegrees){}
             public void updateInputs(IntakeArmIOInputs io){}
-            public void setPositionWithFF(double positionDegrees){}
             public void resetRotationCount(){}
         });
         turret = new Turret(new TurretIO(){

@@ -20,8 +20,6 @@ public interface IntakeArmIO {
 
   public void setPosition(double positionDegrees);
 
-  public void setPositionWithFF(double positionDegrees);
-
   public void updateInputs(IntakeArmIOInputs io);
 
   public void resetRotationCount();

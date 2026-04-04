@@ -32,11 +32,6 @@ public class IntakeArm extends SubsystemBase {
         .withName("Set IntakeArm Position (deg)");
   }
 
-  public Command setIntakeArmPositionFF(double positionDegrees) {
-    return runOnce(() -> intakeArmIO.setPositionWithFF(positionDegrees))
-        .withName("Set IntakeArm Position (deg)");
-  }
-
   public void setIntakeArm(double positionDegrees) {
     intakeArmIO.setPosition(positionDegrees);
   }
@@ -48,11 +43,6 @@ public class IntakeArm extends SubsystemBase {
 // Intake 0
 public Command deployIntakeArm() {
   return setIntakeArmPosition(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS)
-      .withName("Deploy Intake Arm");
-}
-
-public Command deployIntakeArmWithFF() {
-  return setIntakeArmPositionFF(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS)
       .withName("Deploy Intake Arm");
 }
 
