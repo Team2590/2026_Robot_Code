@@ -46,6 +46,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private StatusSignal<Current> supplyCurrent;
     private double reduction;
     private double targetDegrees = 0.0;
+  private MotionMagicVoltage request = new MotionMagicVoltage(0);
 
     public IntakeArmIOTalonFX(
             int canID,
@@ -164,15 +165,13 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
 
     @Override
     public void setPosition(double positionDegrees) {
-        MotionMagicVoltage request = new MotionMagicVoltage(0);
         leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)));
         targetDegrees = positionDegrees;
     }
 
    @Override
    public void setPositionWithFF(double positionDegrees) {
-        MotionMagicVoltage request = new MotionMagicVoltage(0);
-        leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)).withFeedForward(1));
+        leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)));
         targetDegrees = positionDegrees;
     } 
 
