@@ -20,6 +20,7 @@ import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.SubsystemConstants;
 
 public class IntakeArmIOTalonFX implements IntakeArmIO {
     private TalonFX leader;
@@ -108,6 +109,10 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     }
 
     public void updateTunableNumbers() {
+    if (!SubsystemConstants.tuningMode) {
+      return;
+    }
+
     boolean configChanged = false;
 
     if (kS.hasChanged(0)) {
