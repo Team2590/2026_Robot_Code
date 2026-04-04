@@ -19,6 +19,7 @@ import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.util.LoggedTunableNumber;
 import frc.robot.PhysicalConstants;
+import frc.robot.SubsystemConstants;
 
 public class HoodIOTalonFX implements HoodIO {
   private final TalonFX talon;
@@ -42,6 +43,7 @@ public class HoodIOTalonFX implements HoodIO {
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Hood/jerk", 3000);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
+  private MotionMagicVoltage mmv = new MotionMagicVoltage(0);
   private double targetDegrees = 0.0;
   private LoggedTunableNumber hoodSetpoint = new LoggedTunableNumber("Hood/setpoint", 0);
 
@@ -116,6 +118,10 @@ public class HoodIOTalonFX implements HoodIO {
   }
 
   public void updateTunableNumbers() {
+    if (!SubsystemConstants.tuningMode) {
+      return;
+    }
+
     boolean configChanged = false;
 
     if (kS.hasChanged(0)) {
@@ -175,14 +181,12 @@ public class HoodIOTalonFX implements HoodIO {
 
   @Override
   public void setPositionDegrees(double degrees) {
-    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(degrees) * reduction));
     this.targetDegrees = degrees;
   }
 
   @Override
   public void setPositionDegreesTuning() {
-    MotionMagicVoltage mmv = new MotionMagicVoltage(0);
     talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
     this.targetDegrees = hoodSetpoint.get();
   }

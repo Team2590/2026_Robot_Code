@@ -18,7 +18,7 @@ import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
-
+import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
 public class FlywheelIOTalonFX implements FlywheelIO {
@@ -129,6 +129,10 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   }
 
   private void updateTunableNumbers() {
+    if (!SubsystemConstants.tuningMode) {
+      return;
+    }
+
     boolean configChanged = false;
 
     if (kS.hasChanged(0)) {
