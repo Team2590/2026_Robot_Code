@@ -37,13 +37,13 @@ public class HoodDefaultCommand extends Command {
           return;
       }
 
-      double chassisSpeedMps = Math.hypot(
-          chassisSpeeds.vxMetersPerSecond,
-          chassisSpeeds.vyMetersPerSecond);
-      if (chassisSpeedMps > 0.7 * drive.getMaxLinearSpeedMetersPerSec()) {
-          hood.setPositionDegrees(15.1);
-          return;
-      }
+      // double chassisSpeedMps = Math.hypot(
+      //     chassisSpeeds.vxMetersPerSecond,
+      //     chassisSpeeds.vyMetersPerSecond);
+      // if (chassisSpeedMps > 0.7 * drive.getMaxLinearSpeedMetersPerSec()) {
+      //     hood.setPositionDegrees(15.1);
+      //     return;
+      // }
       hood.setPositionDegrees(shootWhileMove.hoodPositionDegrees);
     }
   }
