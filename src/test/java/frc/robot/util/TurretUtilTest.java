@@ -47,8 +47,8 @@ public class TurretUtilTest {
             Arguments.of(45.0, 0.0, 50.0, 45.0, 
                 "Minor adjustment: from 50° to 45°"),
             
-            Arguments.of(100.0, 0.0, 0.0, 100.0,
-                "Normal case: 100° rotation"),
+            Arguments.of(100.0, 0.0, 0.0, -260.0,
+                "Field 100°: +100° and -260° both in range; above CLOSE_THRESHOLD from 0° so midpoint rule picks -260°"),
             
             Arguments.of(-100.0, 0.0, 0.0, -100.0,
                 "Normal case: -100° rotation"),
