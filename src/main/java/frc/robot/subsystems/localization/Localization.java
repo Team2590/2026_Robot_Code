@@ -10,6 +10,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.numbers.N1;
 import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotState;
 import frc.robot.subsystems.localization.LocalizationIO.LocalizationIOInputs;
@@ -257,7 +258,17 @@ public class Localization extends SubsystemBase {
         Matrix<N3, N1> visionMeasurementStdDevs);
   }
 
-  public Pose2d getCurrentPose() {
-    return RobotState.getDrive().getPose();
+  public static Pose2d getEstimatedPose() {
+    if (RobotBase.isSimulation()) {
+      return RobotState.getDrive().getPose();
+    }
+
+    var questNav = RobotState.getLocalization().getQuestNavIO();
+
+    if (questNav == null || questNav.isQuestInvalid() || !questNav.isConnected()) {
+      return RobotState.getDrive().getPose();
+    }
+
+    return questNav.getRobotPose();
   }
 }
