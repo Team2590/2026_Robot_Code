@@ -7,9 +7,9 @@ import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
-import com.ctre.phoenix6.signals.GravityTypeValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -21,6 +21,20 @@ import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
 public class TurretIOTalonFX implements TurretIO {
+  private static final InterpolatingDoubleTreeMap springCompensationVoltsMap = new InterpolatingDoubleTreeMap();
+
+  static {
+    double minDeg = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
+    double maxDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+    springCompensationVoltsMap.put(minDeg, 0.0);
+    springCompensationVoltsMap.put(0.0, 0.0);
+    springCompensationVoltsMap.put(maxDeg, 0.0);
+  }
+
+  public static double springCompensationVolts(double turretAngleDegrees) {
+    return springCompensationVoltsMap.get(turretAngleDegrees);
+  }
+
   private final TalonFX talon;
   private final TalonFXConfiguration cfg;
   private double reduction;
@@ -183,23 +197,21 @@ public class TurretIOTalonFX implements TurretIO {
 
   @Override
   public void setPositionDegrees(double positionDegrees) {
+    double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
     talon.setControl(
-        motionMagicRequest.withPosition(Units.degreesToRotations(positionDegrees) * reduction));
+        motionMagicRequest
+            .withPosition(Units.degreesToRotations(positionDegrees) * reduction)
+            .withFeedForward(springCompensationVolts(angleDeg)));
     this.targetDegrees = positionDegrees;
   }
 
   @Override
   public void setPositionDegreesTuning() {
-    double ff;
-    if (turretSetpoint.get() < 0) {
-      ff = -0.35;
-    } else {
-      ff = 0.3;
-    }
+    double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
     talon.setControl(
         motionMagicRequest
             .withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction)
-            .withFeedForward(ff));
+            .withFeedForward(springCompensationVolts(angleDeg)));
     this.targetDegrees = turretSetpoint.get();
   }
 

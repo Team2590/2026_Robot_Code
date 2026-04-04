@@ -11,6 +11,7 @@ import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.CommandFactories.IntakeFactory;
 import frc.robot.commands.HoodCharacterization;
+import frc.robot.commands.TurretCharacterization;
 import frc.robot.commands.IntakeJiggle;
 import frc.robot.commands.Shoot;
 
@@ -42,7 +43,7 @@ public class NemesisAutoBuilder {
         autoChooser.setDefaultOption("None", Commands.none());
         autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
         autoChooser.addOption("IntakeArm FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage, RobotState.getIntakeArm()::getCharacterizationVelocity));
-        autoChooser.addOption("Turret FF Characterization", new HoodCharacterization(RobotState.getTurret(), RobotState.getTurret()::setVoltage, RobotState.getTurret()::getCharacterizationVelocity));
+        autoChooser.addOption("Turret FF Characterization", new TurretCharacterization(RobotState.getTurret()));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
         Logger.recordOutput("Auto/System/Initialized", true);
