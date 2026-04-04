@@ -26,9 +26,21 @@ public class TurretIOTalonFX implements TurretIO {
   static {
     double minDeg = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
     double maxDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
-    springCompensationVoltsMap.put(minDeg, 0.0);
-    springCompensationVoltsMap.put(0.0, 0.0);
-    springCompensationVoltsMap.put(maxDeg, 0.0);
+    springCompensationVoltsMap.put(0.0, 0.5);
+    springCompensationVoltsMap.put(30.0, 1.3);
+    springCompensationVoltsMap.put(60.0, 1.5);
+    springCompensationVoltsMap.put(90.0, 2.0);
+    springCompensationVoltsMap.put(120.0, 2.3);
+    springCompensationVoltsMap.put(maxDeg, 2.3);
+    springCompensationVoltsMap.put(-30.0, -0.3);
+    springCompensationVoltsMap.put(-60.0, -0.5);
+    springCompensationVoltsMap.put(-90.0, -2.0);
+    springCompensationVoltsMap.put(-120.0, -1.0);
+    springCompensationVoltsMap.put(-148.0, -2.0);
+    springCompensationVoltsMap.put(-179.0, -0.9);
+    springCompensationVoltsMap.put(-210.0, -1.5);
+    springCompensationVoltsMap.put(-230.0, -1.3);
+    springCompensationVoltsMap.put(minDeg, -1.3);
   }
 
   public static double springCompensationVolts(double turretAngleDegrees) {
@@ -43,13 +55,13 @@ public class TurretIOTalonFX implements TurretIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.428);
-  private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 2.8);
+  private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.68052);
+  private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 1.24826);
   private LoggedTunableNumber kP = new LoggedTunableNumber("Turret/kP", 15);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Turret/kI", 0);
-  private LoggedTunableNumber kD = new LoggedTunableNumber("Turret/kD", 0.3);
-  private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("Turret/cruiseVelocity", 100);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Turret/acceleration", 25);
+  private LoggedTunableNumber kD = new LoggedTunableNumber("Turret/kD", 0.8);
+  private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("Turret/cruiseVelocity", 200);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Turret/acceleration", 60);
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Turret/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
