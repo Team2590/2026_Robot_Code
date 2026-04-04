@@ -66,4 +66,10 @@ public class IntakeArmIOSim implements IntakeArmIO {
     closedLoop = true;
     this.targetDegrees = positionDegrees;
   }
+
+  @Override
+  public void setPositionWithFF(double positionDegrees) {
+    closedLoop = true;
+    this.targetDegrees = positionDegrees;
+  }
 }

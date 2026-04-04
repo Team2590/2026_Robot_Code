@@ -14,12 +14,23 @@ public class IntakeFactory {
                 Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
     }
 
-    public static Command runIntake() {
-    return Commands.sequence(
-      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
-      RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
-}
+    public static Command deployIntakeWithFF() {
+        return Commands.sequence(
+                RobotState.getIntakeArm().deployIntakeArmWithFF(),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
+    }
 
+    public static Command runIntake() {
+        return Commands.sequence(
+        Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
+        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+    }
+
+    public static Command runIntakeAuton() {
+        return Commands.sequence(
+        Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntakeWithFF())),
+        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+    }
 
     public static Command setIntakeHomePos() {
         return Commands.parallel(RobotState.getIntakeArm().stowIntakeArm(),

@@ -19,7 +19,6 @@ public class IntakeArm extends SubsystemBase {
   public void periodic() {
     intakeArmIO.updateInputs(inputs);
     Logger.processInputs("IntakeArm", inputs);
-    Logger.recordOutput("IntakeArm/intakeAtTarget", intakeArmAtTarget());
   }
 
   private static final double ARM_TOLERANCE_DEG = 2.0; // tune later
@@ -30,6 +29,11 @@ public class IntakeArm extends SubsystemBase {
 
   public Command setIntakeArmPosition(double positionDegrees) {
     return runOnce(() -> intakeArmIO.setPosition(positionDegrees))
+        .withName("Set IntakeArm Position (deg)");
+  }
+
+  public Command setIntakeArmPositionFF(double positionDegrees) {
+    return runOnce(() -> intakeArmIO.setPositionWithFF(positionDegrees))
         .withName("Set IntakeArm Position (deg)");
   }
 
@@ -44,6 +48,11 @@ public class IntakeArm extends SubsystemBase {
 // Intake 0
 public Command deployIntakeArm() {
   return setIntakeArmPosition(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS)
+      .withName("Deploy Intake Arm");
+}
+
+public Command deployIntakeArmWithFF() {
+  return setIntakeArmPositionFF(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS)
       .withName("Deploy Intake Arm");
 }
 

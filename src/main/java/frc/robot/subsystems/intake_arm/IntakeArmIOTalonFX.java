@@ -169,6 +169,13 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         targetDegrees = positionDegrees;
     }
 
+   @Override
+   public void setPositionWithFF(double positionDegrees) {
+        MotionMagicVoltage request = new MotionMagicVoltage(0);
+        leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)).withFeedForward(1));
+        targetDegrees = positionDegrees;
+    } 
+
     @Override
     public void stop() {
         leader.stopMotor();
