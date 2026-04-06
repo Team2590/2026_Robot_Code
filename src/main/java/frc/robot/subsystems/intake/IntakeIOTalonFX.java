@@ -27,6 +27,7 @@ public class IntakeIOTalonFX implements IntakeIO {
       int canId,
       String canBus,
       int currentLimitAmps,
+      int statorLimitAmps,
       boolean invert,
       boolean brake,
       double reduction) {
@@ -37,6 +38,8 @@ public class IntakeIOTalonFX implements IntakeIO {
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    cfg.CurrentLimits.StatorCurrentLimit = statorLimitAmps;
+    cfg.CurrentLimits.StatorCurrentLimitEnable = true;
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
