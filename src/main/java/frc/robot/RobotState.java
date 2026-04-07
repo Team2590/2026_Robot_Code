@@ -399,7 +399,7 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
 
         odometryField.setRobotPose(drive.getPose());
-        if (SubsystemConstants.currentMode == Mode.MEDUSA) {
+        if (SubsystemConstants.currentMode == Mode.MEDUSA || SubsystemConstants.currentMode == Mode.MARVIN) {
           questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
         }
         
