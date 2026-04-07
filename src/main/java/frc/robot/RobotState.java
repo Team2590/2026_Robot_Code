@@ -138,7 +138,8 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
-  private static final Field2d field = new Field2d();
+  private static final Field2d odometryField = new Field2d();
+  private static final Field2d questField = new Field2d();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -396,8 +397,11 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
 
-        field.setRobotPose(drive.getPose());
-        SmartDashboard.putData("Field", field);
+        odometryField.setRobotPose(drive.getPose());
+        questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
+        
+        SmartDashboard.putData("OdometryField", odometryField);
+        SmartDashboard.putData("QuestField", questField);
     }
 
   public void updateComponentPoses() {
