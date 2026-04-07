@@ -51,6 +51,7 @@ public class TurretIOTalonFX implements TurretIO {
   private final TalonFXConfiguration cfg;
   private double reduction;
   private StatusSignal<Angle> position;
+  private StatusSignal<Temperature> tempCelsius;
   private double targetDegrees;
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
@@ -123,10 +124,11 @@ public class TurretIOTalonFX implements TurretIO {
     velocity = talon.getVelocity();
     appliedVoltage = talon.getMotorVoltage();
     supplyCurrent = talon.getSupplyCurrent();
+    tempCelsius = talon.getDeviceTemp();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent
+        50.0, position, velocity, appliedVoltage, supplyCurrent, tempCelsius
     );
     talon.optimizeBusUtilization(0, 1);
   }
@@ -141,6 +143,7 @@ public class TurretIOTalonFX implements TurretIO {
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
     inputs.targetDegrees = this.targetDegrees;
     inputs.velocityRotationsPerSec = velocity.getValueAsDouble() / reduction;
+    inputs.tempCelsius = tempCelsius.getValueAsDouble();
 
     inputs.potentiometerConnected = true;
     inputs.potentiometerPositionDegrees = potentiometer.get();
