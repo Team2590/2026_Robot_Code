@@ -24,6 +24,7 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.SubsystemConstants.Mode;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
@@ -398,7 +399,9 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
 
         odometryField.setRobotPose(drive.getPose());
-        questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
+        if (SubsystemConstants.currentMode == Mode.MEDUSA) {
+          questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
+        }
         
         SmartDashboard.putData("OdometryField", odometryField);
         SmartDashboard.putData("QuestField", questField);
