@@ -30,8 +30,6 @@ public class FeederDefaultCommand extends Command {
       } else {
         RobotState.getFeeder().getIO().stop();
       }
-    } else if (DriverStation.isAutonomous() && RobotZone.getZone().equals(Zones.ALLIANCE)) {
-        RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
     }
   }
 }

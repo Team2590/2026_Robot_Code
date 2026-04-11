@@ -40,8 +40,6 @@ public class SpindexerDefaultCommand extends Command {
       } else {
         RobotState.getSpindexer().getIO().stop();
       }
-    } else if (DriverStation.isAutonomous() && RobotZone.getZone().equals(Zones.ALLIANCE)) {
-        RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
     }
   }
 }
