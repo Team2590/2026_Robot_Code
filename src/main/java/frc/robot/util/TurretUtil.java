@@ -1,6 +1,7 @@
 package frc.robot.util;
 
 import frc.robot.SubsystemConstants;
+import frc.robot.subsystems.localization.Localization;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.RobotState;
@@ -10,10 +11,7 @@ public class TurretUtil {
             double desiredFieldDeg,
             double currentTurretDeg) {
 
-        Pose2d estimatedPose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null
-                || RobotState.getLocalization().getQuestNavIO().isQuestInvalid()
-                || !RobotState.getLocalization().getQuestNavIO().isConnected()) ? RobotState.getDrive().getPose()
-                        : RobotState.getLocalization().getQuestNavIO().getRobotPose();
+        Pose2d estimatedPose = Localization.getEstimatedPose();
         double targetRobotRelative = (desiredFieldDeg - estimatedPose.getRotation().getDegrees() + 3600) % 360;
 
         double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;

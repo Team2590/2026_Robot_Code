@@ -7,6 +7,8 @@ import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
+import frc.robot.subsystems.localization.Localization;
+
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
@@ -165,7 +167,7 @@ public class RobotZone {
     // -----------------------------------------------------------------------
     public static Zones getZone() {
         LoggedTunableNumber.ifChanged(RobotZone.class.hashCode(), RobotZone::updatePolygons, deltaXFar, deltaYFar, deltaXClose, deltaYClose);
-        Translation2d pose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose().getTranslation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getTranslation();
+        Translation2d pose = Localization.getEstimatedPose().getTranslation();
 
         if (!DriverStation.getAlliance().isPresent()) {
             return Zones.DEPOT;
