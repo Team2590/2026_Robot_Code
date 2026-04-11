@@ -11,12 +11,13 @@ import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.Angle;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 
 public class IntakeIOTalonFX implements IntakeIO {
-  private final TalonFX talon;
-  private final TalonFXConfiguration cfg;
+  private final TalonFX leader;
+  private final TalonFX follower;
+  private final TalonFXConfiguration leaderCfg;
+  private final TalonFXConfiguration followerCfg;
   private double reduction;
   private StatusSignal<Angle> positionRotations;
   private StatusSignal<AngularVelocity> velocityRoPS;
@@ -24,29 +25,48 @@ public class IntakeIOTalonFX implements IntakeIO {
   private StatusSignal<Current> supplyCurrent;
 
   public IntakeIOTalonFX(
-      int canId,
-      String canBus,
+      int leaderCanId,
+      String leaderCanBus,
+      int followerCanId,
+      String followerCanBus,
       int currentLimitAmps,
       boolean invert,
       boolean brake,
-      double reduction) {
-    talon = new TalonFX(canId, new CANBus(canBus));
-    cfg = new TalonFXConfiguration();
+      double reduction,
+      boolean followerOpposeLeader) {
+    leader = new TalonFX(leaderCanId, new CANBus(leaderCanBus));
+    follower = new TalonFX(followerCanId, new CANBus(followerCanBus));
 
-    cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
-    cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
-    cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
-    cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
-    cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
-    cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
-    cfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    leaderCfg = new TalonFXConfiguration();
+    followerCfg = new TalonFXConfiguration();
 
-    talon.getConfigurator().apply(cfg);
+    leaderCfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    leaderCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
+    leaderCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
+    leaderCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
 
-    positionRotations = talon.getPosition();
-    velocityRoPS = talon.getVelocity();
-    appliedVoltage = talon.getMotorVoltage();
-    supplyCurrent = talon.getSupplyCurrent();
+    boolean followerInverted = followerOpposeLeader ? !invert : invert;
+
+    followerCfg.MotorOutput.Inverted =
+        followerInverted ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    followerCfg.MotorOutput.NeutralMode =
+        brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
+    followerCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
+    followerCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    followerCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
+    followerCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
+    followerCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+
+    leader.getConfigurator().apply(leaderCfg);
+    follower.getConfigurator().apply(followerCfg);
+
+    positionRotations = leader.getPosition();
+    velocityRoPS = leader.getVelocity();
+    appliedVoltage = leader.getMotorVoltage();
+    supplyCurrent = leader.getSupplyCurrent();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
@@ -54,9 +74,11 @@ public class IntakeIOTalonFX implements IntakeIO {
     // cancoderPosition,
     // cancoderAbsPosition
     );
-    talon.optimizeBusUtilization(0, 1);
+    leader.optimizeBusUtilization(0, 1);
+    follower.optimizeBusUtilization(0, 1);
   }
 
+  @Override
   public void updateInputs(IntakeIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
         positionRotations, velocityRoPS, appliedVoltage, supplyCurrent)
@@ -69,16 +91,19 @@ public class IntakeIOTalonFX implements IntakeIO {
 
   @Override
   public void setVoltage(double voltage) {
-    talon.setVoltage(voltage);
+    leader.setVoltage(voltage);
+    follower.setVoltage(voltage);
   }
 
   @Override
   public void stop() {
-    talon.set(0);
+    leader.set(0);
+    follower.set(0);
   }
 
   @Override
   public void resetRotationCount() {
-    talon.setPosition(0);
+    leader.setPosition(0);
+    follower.setPosition(0);
   }
 }

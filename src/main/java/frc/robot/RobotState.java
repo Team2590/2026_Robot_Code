@@ -224,7 +224,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, true, false, 3){
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){ // change follower id
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
@@ -278,10 +278,7 @@ public class RobotState extends SubsystemBase {
             constantsWrapper);
         turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 332.806));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 40, false, false, 1));
-        // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
-        //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
-        // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true)); // change follower id
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25));
         localization = new Localization(
             drive::addVisionMeasurement,
