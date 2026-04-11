@@ -20,8 +20,11 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.SubsystemConstants.Mode;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
@@ -135,6 +138,9 @@ public class RobotState extends SubsystemBase {
 
   @Getter
   private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
+
+  private static final Field2d odometryField = new Field2d();
+  private static final Field2d questField = new Field2d();
 
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
@@ -376,6 +382,8 @@ public class RobotState extends SubsystemBase {
           setShootTarget(ShootTarget.NONE);
         }
 
+        Logger.recordOutput("Shoot/target", shootTarget);
+
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         // updateAim();
@@ -389,6 +397,14 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
         Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
+
+        odometryField.setRobotPose(drive.getPose());
+        if (localization.getQuestNavIO() != null) {
+          questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
+        }
+        
+        SmartDashboard.putData("OdometryField", odometryField);
+        SmartDashboard.putData("QuestField", questField);
     }
 
   public void updateComponentPoses() {
