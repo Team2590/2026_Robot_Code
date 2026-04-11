@@ -1,12 +1,17 @@
 package frc.robot.util;
 
 import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Twist2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.FieldConstants;
 import frc.robot.RobotState;
+import java.awt.geom.Line2D;
+import java.awt.geom.PathIterator;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
 
@@ -164,8 +169,21 @@ public class RobotZone {
     // ZONE LOOKUP
     // -----------------------------------------------------------------------
     public static Zones getZone() {
-        LoggedTunableNumber.ifChanged(RobotZone.class.hashCode(), RobotZone::updatePolygons, deltaXFar, deltaYFar, deltaXClose, deltaYClose);
-        Translation2d pose = (RobotBase.isSimulation() || RobotState.getLocalization().getQuestNavIO() == null || RobotState.getLocalization().getQuestNavIO().isQuestInvalid() || !RobotState.getLocalization().getQuestNavIO().isConnected())? RobotState.getDrive().getPose().getTranslation() : RobotState.getLocalization().getQuestNavIO().getRobotPose().getTranslation();
+        return getZoneAt(RobotState.getDrive().getPose().getTranslation());
+    }
+
+    public static Zones getZoneAt(Pose2d pose) {
+        return getZoneAt(pose.getTranslation());
+    }
+
+    public static Zones getZoneAt(Translation2d pose) {
+        LoggedTunableNumber.ifChanged(
+            RobotZone.class.hashCode(),
+            RobotZone::updatePolygons,
+            deltaXFar,
+            deltaYFar,
+            deltaXClose,
+            deltaYClose);
 
         if (!DriverStation.getAlliance().isPresent()) {
             return Zones.DEPOT;
@@ -213,6 +231,89 @@ public class RobotZone {
         } else {
             return (pose.getY() > midlineY) ? Zones.DEPOT : Zones.OUTPOST;
         }
+    }
+
+    public static Pose2d predictPose(
+        Pose2d startPose,
+        ChassisSpeeds robotRelativeSpeeds,
+        double horizonSeconds) {
+        return startPose.exp(
+            new Twist2d(
+                robotRelativeSpeeds.vxMetersPerSecond * horizonSeconds,
+                robotRelativeSpeeds.vyMetersPerSecond * horizonSeconds,
+            robotRelativeSpeeds.omegaRadiansPerSecond * horizonSeconds));
+    }
+
+    public static boolean willCrossTrenchWithin(
+        Pose2d startPose,
+        ChassisSpeeds robotRelativeSpeeds,
+        double horizonSeconds) {
+        Pose2d predictedPose = predictPose(startPose, robotRelativeSpeeds, horizonSeconds);
+        return willCrossTrenchBetween(startPose, predictedPose);
+    }
+
+    public static boolean willCrossTrenchBetween(
+        Pose2d startPose,
+        Pose2d predictedPose) {
+        LoggedTunableNumber.ifChanged(
+            RobotZone.class.hashCode(),
+            RobotZone::updatePolygons,
+            deltaXFar,
+            deltaYFar,
+            deltaXClose,
+            deltaYClose);
+
+        Translation2d start = startPose.getTranslation();
+        Translation2d end = predictedPose.getTranslation();
+        return lineIntersectsPolygon(TRENCH_ZONE, start, end);
+    }
+
+    private static boolean lineIntersectsPolygon(
+        FRCPolygon polygon,
+        Translation2d start,
+        Translation2d end) {
+        if (polygon.contains(start) || polygon.contains(end)) {
+            return true;
+        }
+
+        PathIterator iterator = polygon.getPath().getPathIterator(null);
+        double[] coords = new double[6];
+        double startX = start.getX();
+        double startY = start.getY();
+        double endX = end.getX();
+        double endY = end.getY();
+
+        double firstX = 0.0;
+        double firstY = 0.0;
+        double lastX = 0.0;
+        double lastY = 0.0;
+        boolean hasPoint = false;
+
+        while (!iterator.isDone()) {
+            int type = iterator.currentSegment(coords);
+            if (type == PathIterator.SEG_MOVETO) {
+                firstX = coords[0];
+                firstY = coords[1];
+                lastX = firstX;
+                lastY = firstY;
+                hasPoint = true;
+            } else if (type == PathIterator.SEG_LINETO) {
+                double x = coords[0];
+                double y = coords[1];
+                if (Line2D.linesIntersect(startX, startY, endX, endY, lastX, lastY, x, y)) {
+                    return true;
+                }
+                lastX = x;
+                lastY = y;
+            } else if (type == PathIterator.SEG_CLOSE && hasPoint) {
+                if (Line2D.linesIntersect(startX, startY, endX, endY, lastX, lastY, firstX, firstY)) {
+                    return true;
+                }
+            }
+            iterator.next();
+        }
+
+        return false;
     }
 
     public static void logZones() {
