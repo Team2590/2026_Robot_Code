@@ -113,7 +113,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        1000.0, position, velocity, appliedVoltage, supplyCurrent);
+        50.0, position, velocity, appliedVoltage, supplyCurrent);
   }
 
   @Override

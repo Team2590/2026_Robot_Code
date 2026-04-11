@@ -20,8 +20,11 @@ import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.SubsystemConstants.Mode;
 import frc.robot.commands.FeederDefaultCommand;
 import frc.robot.commands.FlywheelDefaultCommand;
 import frc.robot.commands.HoodCharacterization;
@@ -136,6 +139,9 @@ public class RobotState extends SubsystemBase {
   @Getter
   private static final Map<Integer, Pose3d> fuelPoses = new ConcurrentHashMap<>();
 
+  private static final Field2d odometryField = new Field2d();
+  private static final Field2d questField = new Field2d();
+
   public RobotState() {
     constantsWrapper = new TunerConstantsWrapper();
     switch (SubsystemConstants.currentMode) {
@@ -218,7 +224,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 20, 40, true, false, 3){
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, 40, true, false, 3, false){
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
@@ -270,9 +276,9 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, 60, false, true, 9.77777777778, true, 0, -821.8678, 332.806));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, 60, true, true, 29.33333333331, true, 1, -818.1818181818, 331.47));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 40, 120, false, false, 1));
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, 120, false, false, 1, true));
         // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
         //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
         // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
@@ -286,7 +292,7 @@ public class RobotState extends SubsystemBase {
 
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
         // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
-        feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 30, true, false, 3));
+        feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
         flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
         // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // Use a no-op implementation for fuel detection on Medusa to avoid sim overhead.
@@ -376,6 +382,8 @@ public class RobotState extends SubsystemBase {
           setShootTarget(ShootTarget.NONE);
         }
 
+        Logger.recordOutput("Shoot/target", shootTarget);
+
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
         // updateAim();
@@ -389,6 +397,14 @@ public class RobotState extends SubsystemBase {
         Logger.recordOutput("AllianceShift/RemainingTime", shiftInfo.remainingTime());
         Logger.recordOutput("AllianceShift/HubActive", shiftInfo.hubActive());
         Logger.recordOutput("AllianceShift/OurAllianceActiveFirst", AllianceShiftUtil.isOurAllianceActiveFirst());
+
+        odometryField.setRobotPose(drive.getPose());
+        if (localization.getQuestNavIO() != null) {
+          questField.setRobotPose(localization.getQuestNavIO().getRobotPose());
+        }
+        
+        SmartDashboard.putData("OdometryField", odometryField);
+        SmartDashboard.putData("QuestField", questField);
     }
 
   public void updateComponentPoses() {
