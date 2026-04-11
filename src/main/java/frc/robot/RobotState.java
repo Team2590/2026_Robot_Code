@@ -224,7 +224,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){ // change follower id
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
@@ -276,9 +276,9 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, false, true, 9.77777777778, true, 0, -821.8678, 332.806));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, true, true, 29.33333333331, true, 1, -818.1818181818, 331.47));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true)); // change follower id
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true));
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25));
         localization = new Localization(
             drive::addVisionMeasurement,
@@ -290,7 +290,7 @@ public class RobotState extends SubsystemBase {
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
         // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
-        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, true, false, 1, true));
         // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // Use a no-op implementation for fuel detection on Medusa to avoid sim overhead.
         fuelDetection = new FuelDetection(new FuelDetectionIO() {
