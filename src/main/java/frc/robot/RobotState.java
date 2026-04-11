@@ -224,7 +224,7 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){ // change follower id
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
