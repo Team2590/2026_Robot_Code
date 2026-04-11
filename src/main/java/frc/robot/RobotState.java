@@ -278,7 +278,7 @@ public class RobotState extends SubsystemBase {
             constantsWrapper);
         turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, true, true, 29.33333333331, true, 1, -818.1818181818, 331.47));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true)); // change follower id
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true));
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25));
         localization = new Localization(
             drive::addVisionMeasurement,

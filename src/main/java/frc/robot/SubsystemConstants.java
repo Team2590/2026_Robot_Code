@@ -36,7 +36,7 @@ public final class SubsystemConstants {
   }
 
   public final class IntakeConstants {
-    public static final double INTAKE_VOLTAGE = -1;
+    public static final double INTAKE_VOLTAGE = -12;
   }
 
   public final class SpindexerConstants {
