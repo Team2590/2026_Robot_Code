@@ -191,16 +191,8 @@ public class ShootWhileMove {
     outputs.hoodPositionDegrees = hoodAngleMap.get(lookaheadDistance).getDegrees();
     outputs.flywheelRPM = flywheelSpeedMap.get(lookaheadDistance) * (MOTOR_TO_FLYWHEEL_RATIO);
 
-    Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
-        .plus(new Translation2d(
-            fieldRelativeTurretVelocity.vxMetersPerSecond * timeOfFlightMap.get(lookaheadDistance),
-            fieldRelativeTurretVelocity.vyMetersPerSecond * timeOfFlightMap.get(lookaheadDistance)));
-
-    Rotation2d fieldAngleToTarget = target.minus(robotLookaheadPosition).getAngle();
-
-    Rotation2d crossTrackOffsetAngle = new Rotation2d(Math.asin(
-        Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
-    double rawTurretDeg = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
+    double rawTurretDeg = fieldAngleToTarget.getDegrees();
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
 
     outputs.isPossible = true;
@@ -228,7 +220,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = Localization.getEstimatedPose().getRotation();
+    Rotation2d robotAngle = estimatedPose.getRotation();
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
@@ -251,16 +243,8 @@ public class ShootWhileMove {
     outputs.hoodPositionDegrees = PASSING_HOOD_ANGLE_DEG;
     outputs.flywheelRPM = passingFlywheelSpeedMap.get(lookaheadDistance) * (MOTOR_TO_FLYWHEEL_RATIO);
 
-    Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
-        .plus(new Translation2d(
-            fieldRelativeTurretVelocity.vxMetersPerSecond * passingTimeOfFlightMap.get(lookaheadDistance),
-            fieldRelativeTurretVelocity.vyMetersPerSecond * passingTimeOfFlightMap.get(lookaheadDistance)));
-
-    Rotation2d fieldAngleToTarget = target.minus(robotLookaheadPosition).getAngle();
-
-    Rotation2d crossTrackOffsetAngle = new Rotation2d(
-        Math.asin(Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
-    double rawTurretDeg = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
+    double rawTurretDeg = fieldAngleToTarget.getDegrees();
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
 
     outputs.isPossible = true;
