@@ -14,12 +14,25 @@ public class IntakeFactory {
                 Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
     }
 
-    public static Command runIntake() {
-    return Commands.sequence(
-      Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
-      RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
-}
+    public static Command deployIntakeWithFF() {
+        return Commands.sequence(
+                Commands.runOnce(() -> RobotState.getIntakeArm().setVoltage(1)),
+                Commands.waitSeconds(0.5),
+                RobotState.getIntakeArm().deployIntakeArm(),
+                Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
+    }
 
+    public static Command runIntake() {
+        return Commands.sequence(
+        Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntake())),
+        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+    }
+
+    public static Command runIntakeAuton() {
+        return Commands.sequence(
+        Commands.runOnce(() -> CommandScheduler.getInstance().schedule(deployIntakeWithFF())),
+        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+    }
 
     public static Command setIntakeHomePos() {
         return Commands.parallel(RobotState.getIntakeArm().stowIntakeArm(),
@@ -30,7 +43,7 @@ public class IntakeFactory {
   return Commands.sequence(
       RobotState.getIntakeArm().stowIntakeArm(),
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()),
-      Commands.runOnce(() -> RobotState.getIntake().getIO().setVoltage(0)));
+      RobotState.getIntake().runIntakeVoltage(0));
 }
 // should with timeout be implemented?
 

@@ -7,6 +7,8 @@ import com.ctre.phoenix6.configs.MotionMagicConfigs;
 import com.ctre.phoenix6.configs.Slot0Configs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicDutyCycle;
+import com.ctre.phoenix6.controls.MotionMagicVelocityVoltage;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.GravityTypeValue;
@@ -27,9 +29,9 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private LoggedTunableNumber kS =
       new LoggedTunableNumber("IntakeArm/kS", 0.27331);
   private LoggedTunableNumber kV =
-      new LoggedTunableNumber("IntakeArm/kV", 0.4);
+      new LoggedTunableNumber("IntakeArm/kV", 9);
   private LoggedTunableNumber kG = new LoggedTunableNumber("IntakeArm/kG", 0);
-  private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 3.7);
+  private LoggedTunableNumber kP = new LoggedTunableNumber("IntakeArm/kP", 50);
   private LoggedTunableNumber kI = new LoggedTunableNumber("IntakeArm/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("IntakeArm/kD", 0);
   private LoggedTunableNumber cruiseVelocity =
@@ -45,6 +47,7 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
     private StatusSignal<Current> supplyCurrent;
     private double reduction;
     private double targetDegrees = 0.0;
+  private MotionMagicVoltage request = new MotionMagicVoltage(0);
 
     public IntakeArmIOTalonFX(
             int canID,
@@ -167,7 +170,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
 
     @Override
     public void setPosition(double positionDegrees) {
-        MotionMagicDutyCycle request = new MotionMagicDutyCycle(0);
         leader.setControl(request.withPosition(Units.degreesToRotations(positionDegrees)));
         targetDegrees = positionDegrees;
     }
