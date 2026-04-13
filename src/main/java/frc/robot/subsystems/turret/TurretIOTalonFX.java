@@ -27,20 +27,6 @@ public class TurretIOTalonFX implements TurretIO {
     double minDeg = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
     double maxDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
     springCompensationVoltsMap.put(0.0, 0.0);
-    // springCompensationVoltsMap.put(30.0, 1.3);
-    // springCompensationVoltsMap.put(60.0, 1.5);
-    // springCompensationVoltsMap.put(90.0, 2.0);
-    // springCompensationVoltsMap.put(120.0, 2.3);
-    // springCompensationVoltsMap.put(maxDeg, 2.3);
-    // springCompensationVoltsMap.put(-30.0, -0.3);
-    // springCompensationVoltsMap.put(-60.0, -0.5);
-    // springCompensationVoltsMap.put(-90.0, -2.0);
-    // springCompensationVoltsMap.put(-120.0, -1.0);
-    // springCompensationVoltsMap.put(-148.0, -2.0);
-    // springCompensationVoltsMap.put(-179.0, -0.9);
-    // springCompensationVoltsMap.put(-210.0, -1.5);
-    // springCompensationVoltsMap.put(-230.0, -1.3);
-    // springCompensationVoltsMap.put(minDeg, -1.3);
   }
 
   public static double springCompensationVolts(double turretAngleDegrees) {

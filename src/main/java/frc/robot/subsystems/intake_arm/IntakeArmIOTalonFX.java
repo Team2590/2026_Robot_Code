@@ -101,10 +101,8 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
 
         if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
       talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-      // leader.getConfigurator().apply(talonFXConfig);
     } else {
       talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
-      // leader.getConfigurator().apply(talonFXConfig);
     }
 
         updateTunableNumbers();
