@@ -18,7 +18,6 @@ public interface TurretIO {
 
   public void stop();
 
-  /** @param velocityDegreesPerSec mechanism angular rate feedforward (e.g. field tracking); use 0 if none */
   public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec);
 
   public void updateInputs(TurretIOInputs inputs);
