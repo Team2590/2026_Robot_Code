@@ -57,7 +57,7 @@ public class AllianceShiftUtil {
         manualFirstInactiveAlliance = Optional.ofNullable(alliance);
     }
 
-    private static LoggedTunableNumber hubActiveOverride = new LoggedTunableNumber("AllianceShift/hubActiveOveerride", 1);
+    private static LoggedTunableNumber hubActiveOverride = new LoggedTunableNumber("AllianceShift/hubActiveOveerride", 0);
 
     public static Command weLostAuto() {
         return Commands.runOnce(() -> {

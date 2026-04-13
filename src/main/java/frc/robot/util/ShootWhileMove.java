@@ -41,7 +41,7 @@ public class ShootWhileMove {
   private static final InterpolatingDoubleTreeMap timeOfFlightMap = new InterpolatingDoubleTreeMap();
 
   // Passing shot maps (fixed 41° hood angle)
-  private static final double PASSING_HOOD_ANGLE_DEG = 38.0;
+  private static final double PASSING_HOOD_ANGLE_DEG = 37.5;
   private static final InterpolatingDoubleTreeMap passingFlywheelSpeedMap = new InterpolatingDoubleTreeMap();
   private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap = new InterpolatingDoubleTreeMap();
 
@@ -121,13 +121,13 @@ public class ShootWhileMove {
     timeOfFlightMap.put(8.3209159, 1.42);
 
     // Passing shot data
-    passingFlywheelSpeedMap.put(2.540, 1000.0);
-    passingFlywheelSpeedMap.put(3.454, 1200.0);
-    passingFlywheelSpeedMap.put(4.267, 1400.0);
-    passingFlywheelSpeedMap.put(5.182, 1600.0);
-    passingFlywheelSpeedMap.put(6.401, 1800.0);
-    passingFlywheelSpeedMap.put(7.010, 2000.0);
-    passingFlywheelSpeedMap.put(10.058, 3000.0);
+    passingFlywheelSpeedMap.put(2.540, 1015.0);
+    passingFlywheelSpeedMap.put(3.454, 1215.0);
+    passingFlywheelSpeedMap.put(4.267, 1415.0);
+    passingFlywheelSpeedMap.put(5.182, 1615.0);
+    passingFlywheelSpeedMap.put(6.401, 1815.0);
+    passingFlywheelSpeedMap.put(7.010, 2015.0);
+    passingFlywheelSpeedMap.put(10.058, 3015.0);
 
     passingTimeOfFlightMap.put(2.540, 0.85);
     passingTimeOfFlightMap.put(3.454, 0.92);
