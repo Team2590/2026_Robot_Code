@@ -100,26 +100,12 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(8.1080494, 2325.0);
     flywheelSpeedMap.put(8.3209159, 2355.0);
 
-    timeOfFlightMap.put(2.6661523, 1.11);
-    timeOfFlightMap.put(2.9995008, 1.14);
-    timeOfFlightMap.put(3.2962463, 1.05);
-    timeOfFlightMap.put(3.5855331, 1.05);
-    timeOfFlightMap.put(3.8819366, 1.11);
-    timeOfFlightMap.put(4.1760092, 1.12);
-    timeOfFlightMap.put(4.4695036, 1.12);
-    timeOfFlightMap.put(4.7940864, 1.09);
-    timeOfFlightMap.put(5.0800071, 1.17);
-    timeOfFlightMap.put(5.3869278, 1.16);
-    timeOfFlightMap.put(5.6727242, 1.08);
-    timeOfFlightMap.put(5.9751710, 1.26);
-    timeOfFlightMap.put(6.3015248, 1.24);
-    timeOfFlightMap.put(6.6016039, 1.33);
-    timeOfFlightMap.put(6.8905955, 1.30);
-    timeOfFlightMap.put(7.1685952, 1.28);
-    timeOfFlightMap.put(7.4845547, 1.32);
-    timeOfFlightMap.put(7.7727586, 1.40);
-    timeOfFlightMap.put(8.1080494, 1.41);
-    timeOfFlightMap.put(8.3209159, 1.42);
+    timeOfFlightMap.put(1.4718244, 0.85333333);
+    timeOfFlightMap.put(2.3850090, 1.0);
+    timeOfFlightMap.put(3.2962463, 1.12);
+    timeOfFlightMap.put(4.1760092, 1.21);
+    timeOfFlightMap.put(5.0800071, 1.26333333);
+    timeOfFlightMap.put(5.9751710, 1.38);
 
     // Passing shot data
     passingFlywheelSpeedMap.put(2.540, 1000.0);
