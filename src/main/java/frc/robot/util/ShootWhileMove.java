@@ -10,11 +10,10 @@ import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.FieldConstants;
+import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.localization.Localization;
-import frc.robot.PhysicalConstants;
 
 public class ShootWhileMove {
 
@@ -32,6 +31,8 @@ public class ShootWhileMove {
 
   private static final double NEMESIS_PHASE_DELAY_SECONDS = 0.03;
   private static final int NEMESIS_LOOKAHEAD_ITERATIONS = 20;
+
+  private static final double TURRET_ROTATION_OFFSET = 3;
 
   private static final InterpolatingTreeMap<Double, Rotation2d> hoodAngleMap = new InterpolatingTreeMap<>(
       InverseInterpolator.forDouble(), Rotation2d::interpolate);
@@ -53,15 +54,15 @@ public class ShootWhileMove {
     hoodAngleMap.put(1.7935466, Rotation2d.fromDegrees(16.0));
     hoodAngleMap.put(2.0749384, Rotation2d.fromDegrees(17.0));
     hoodAngleMap.put(2.3850090, Rotation2d.fromDegrees(18.0));
-    hoodAngleMap.put(2.6661523, Rotation2d.fromDegrees(21.0));
-    hoodAngleMap.put(2.9995008, Rotation2d.fromDegrees(24.0));
-    hoodAngleMap.put(3.2962463, Rotation2d.fromDegrees(27.0));
-    hoodAngleMap.put(3.5855331, Rotation2d.fromDegrees(30.0));
-    hoodAngleMap.put(3.8819366, Rotation2d.fromDegrees(33.0));
-    hoodAngleMap.put(4.1760092, Rotation2d.fromDegrees(36.6));
-    hoodAngleMap.put(4.4695036, Rotation2d.fromDegrees(39.0));
-    hoodAngleMap.put(4.7940864, Rotation2d.fromDegrees(40.0));
-    hoodAngleMap.put(5.0800071, Rotation2d.fromDegrees(40.0));
+    hoodAngleMap.put(2.6661523, Rotation2d.fromDegrees(19.0));
+    hoodAngleMap.put(2.9995008, Rotation2d.fromDegrees(21.0));
+    hoodAngleMap.put(3.2962463, Rotation2d.fromDegrees(24.0));
+    hoodAngleMap.put(3.5855331, Rotation2d.fromDegrees(27.0));
+    hoodAngleMap.put(3.8819366, Rotation2d.fromDegrees(30.0));
+    hoodAngleMap.put(4.1760092, Rotation2d.fromDegrees(32.0));
+    hoodAngleMap.put(4.4695036, Rotation2d.fromDegrees(34.0));
+    hoodAngleMap.put(4.7940864, Rotation2d.fromDegrees(36.0));
+    hoodAngleMap.put(5.0800071, Rotation2d.fromDegrees(38.0));
     hoodAngleMap.put(5.3869278, Rotation2d.fromDegrees(40.0));
     hoodAngleMap.put(5.6727242, Rotation2d.fromDegrees(40.0));
     hoodAngleMap.put(5.9751710, Rotation2d.fromDegrees(40.5));
@@ -76,17 +77,17 @@ public class ShootWhileMove {
 
     flywheelSpeedMap.put(1.4718244, 1230.0);
     flywheelSpeedMap.put(1.7935466, 1280.0);
-    flywheelSpeedMap.put(2.0749384, 1330.0);
-    flywheelSpeedMap.put(2.3850090, 1380.0);
-    flywheelSpeedMap.put(2.6661523, 1415.0);
-    flywheelSpeedMap.put(2.9995008, 1450.0);
-    flywheelSpeedMap.put(3.2962463, 1475.0);
-    flywheelSpeedMap.put(3.5855331, 1520.0);
-    flywheelSpeedMap.put(3.8819366, 1565.0);
-    flywheelSpeedMap.put(4.1760092, 1630.0);
-    flywheelSpeedMap.put(4.4695036, 1700.0);
-    flywheelSpeedMap.put(4.7940864, 1760.0);
-    flywheelSpeedMap.put(5.0800071, 1830.0);
+    flywheelSpeedMap.put(2.0749384, 1375.0);
+    flywheelSpeedMap.put(2.3850090, 1420.0);
+    flywheelSpeedMap.put(2.6661523, 1455.0);
+    flywheelSpeedMap.put(2.9995008, 1530.0);
+    flywheelSpeedMap.put(3.2962463, 1560.0);
+    flywheelSpeedMap.put(3.5855331, 1590.0);
+    flywheelSpeedMap.put(3.8819366, 1630.0);
+    flywheelSpeedMap.put(4.1760092, 1730.0);
+    flywheelSpeedMap.put(4.4695036, 1760.0);
+    flywheelSpeedMap.put(4.7940864, 1780.0);
+    flywheelSpeedMap.put(5.0800071, 1820.0);
     flywheelSpeedMap.put(5.3869278, 1875.0);
     flywheelSpeedMap.put(5.6727242, 1905.0);
     flywheelSpeedMap.put(5.9751710, 1950.0);
@@ -99,16 +100,16 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(8.1080494, 2325.0);
     flywheelSpeedMap.put(8.3209159, 2355.0);
 
-    timeOfFlightMap.put(2.6661523, 1.02);
-    timeOfFlightMap.put(2.9995008, 1.00);
-    timeOfFlightMap.put(3.2962463, 1.03);
-    timeOfFlightMap.put(3.5855331, 0.95);
-    timeOfFlightMap.put(3.8819366, 1.00);
-    timeOfFlightMap.put(4.1760092, 0.94);
-    timeOfFlightMap.put(4.4695036, 1.06);
-    timeOfFlightMap.put(4.7940864, 1.01);
-    timeOfFlightMap.put(5.0800071, 1.06);
-    timeOfFlightMap.put(5.3869278, 1.13);
+    timeOfFlightMap.put(2.6661523, 1.11);
+    timeOfFlightMap.put(2.9995008, 1.14);
+    timeOfFlightMap.put(3.2962463, 1.05);
+    timeOfFlightMap.put(3.5855331, 1.05);
+    timeOfFlightMap.put(3.8819366, 1.11);
+    timeOfFlightMap.put(4.1760092, 1.12);
+    timeOfFlightMap.put(4.4695036, 1.12);
+    timeOfFlightMap.put(4.7940864, 1.09);
+    timeOfFlightMap.put(5.0800071, 1.17);
+    timeOfFlightMap.put(5.3869278, 1.16);
     timeOfFlightMap.put(5.6727242, 1.08);
     timeOfFlightMap.put(5.9751710, 1.26);
     timeOfFlightMap.put(6.3015248, 1.24);
@@ -191,16 +192,8 @@ public class ShootWhileMove {
     outputs.hoodPositionDegrees = hoodAngleMap.get(lookaheadDistance).getDegrees();
     outputs.flywheelRPM = flywheelSpeedMap.get(lookaheadDistance) * (MOTOR_TO_FLYWHEEL_RATIO);
 
-    Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
-        .plus(new Translation2d(
-            fieldRelativeTurretVelocity.vxMetersPerSecond * timeOfFlightMap.get(lookaheadDistance),
-            fieldRelativeTurretVelocity.vyMetersPerSecond * timeOfFlightMap.get(lookaheadDistance)));
-
-    Rotation2d fieldAngleToTarget = target.minus(robotLookaheadPosition).getAngle();
-
-    Rotation2d crossTrackOffsetAngle = new Rotation2d(Math.asin(
-        Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
-    double rawTurretDeg = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
+    double rawTurretDeg = fieldAngleToTarget.getDegrees() - TURRET_ROTATION_OFFSET;
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
 
     outputs.isPossible = true;
@@ -228,7 +221,7 @@ public class ShootWhileMove {
 
     double turretToTargetDistance = target.getDistance(turretPosition);
 
-    Rotation2d robotAngle = Localization.getEstimatedPose().getRotation();
+    Rotation2d robotAngle = estimatedPose.getRotation();
     ChassisSpeeds turretRelativeVelocity = new ChassisSpeeds(
         robotRelativeVelocity.vxMetersPerSecond - robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getY(),
         robotRelativeVelocity.vyMetersPerSecond + robotRelativeVelocity.omegaRadiansPerSecond * robotToTurret.getX(),
@@ -251,16 +244,8 @@ public class ShootWhileMove {
     outputs.hoodPositionDegrees = PASSING_HOOD_ANGLE_DEG;
     outputs.flywheelRPM = passingFlywheelSpeedMap.get(lookaheadDistance) * (MOTOR_TO_FLYWHEEL_RATIO);
 
-    Translation2d robotLookaheadPosition = estimatedPose.getTranslation()
-        .plus(new Translation2d(
-            fieldRelativeTurretVelocity.vxMetersPerSecond * passingTimeOfFlightMap.get(lookaheadDistance),
-            fieldRelativeTurretVelocity.vyMetersPerSecond * passingTimeOfFlightMap.get(lookaheadDistance)));
-
-    Rotation2d fieldAngleToTarget = target.minus(robotLookaheadPosition).getAngle();
-
-    Rotation2d crossTrackOffsetAngle = new Rotation2d(
-        Math.asin(Math.max(-1.0, Math.min(1.0, robotToTurret.getY() / lookaheadDistance))));
-    double rawTurretDeg = fieldAngleToTarget.plus(crossTrackOffsetAngle).getDegrees();
+    Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
+    double rawTurretDeg = fieldAngleToTarget.getDegrees();
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
 
     outputs.isPossible = true;

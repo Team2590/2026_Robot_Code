@@ -15,7 +15,7 @@ import java.util.List;
  */
 public class TurretCharacterization extends Command {
   private static final double START_DELAY_SECS = 0.2;
-  private static final double RAMP_VOLTS_PER_SEC = 0.3;
+  private static final double RAMP_VOLTS_PER_SEC = -0.3;
 
   private FeedForwardCharacterizationData data;
   private final Turret turret;
