@@ -24,9 +24,11 @@ public class Turret extends SubsystemBase {
 
   public void setPositionDegreesFieldRelative(double positionDegrees, double velocityDegreesPerSec) {
     double currentDeg = getPositionDegreesRobotRelative();
+    double targetDeg = TurretUtil.getSafeTurretAngleDeg(positionDegrees, currentDeg);
+    double errorDegrees = targetDeg - currentDeg;
     turretIO.setPositionDegrees(
-        TurretUtil.getSafeTurretAngleDeg(positionDegrees, currentDeg),
-        TurretUtil.clampVelocityFeedforwardNearLimits(currentDeg, velocityDegreesPerSec));
+        targetDeg,
+        TurretUtil.clampVelocityFeedforward(currentDeg, velocityDegreesPerSec, errorDegrees));
   }
 
   public double getPositionDegreesRobotRelative() {
