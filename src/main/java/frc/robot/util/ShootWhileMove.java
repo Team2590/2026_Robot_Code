@@ -157,39 +157,22 @@ public class ShootWhileMove {
       targetPose = new Pose2d(getHubTarget(), new Rotation2d());
       outputs = shootAtHub(targetPose, estimatedPose, robotRelativeVelocity);
     }
-    outputs.turretVelocityDegreesPerSec =
-        computeFieldTrackingVelocityDegreesPerSec(estimatedPose, targetPose);
     return outputs;
   }
 
   private static double computeFieldTrackingVelocityDegreesPerSec(
-      Pose2d estimatedPose, Pose2d targetPose) {
+      Pose2d targetPose, Translation2d lookaheadTurretPosition, ChassisSpeeds fieldRelativeTurretVelocity) {
     Translation2d target = targetPose.getTranslation();
 
-    Translation2d robotToTurret = PhysicalConstants.ROBOT_TO_TURRET;
-    Translation2d robotToTurretField = robotToTurret.rotateBy(estimatedPose.getRotation());
-    Translation2d turretPosition =
-        estimatedPose.getTranslation().plus(robotToTurretField);
-
-    Translation2d turretToTarget = target.minus(turretPosition);
+    Translation2d turretToTarget = target.minus(lookaheadTurretPosition);
     double turretToTargetDistSq = turretToTarget.getNorm() * turretToTarget.getNorm();
     if (turretToTargetDistSq < 1e-8) {
       return 0.0;
     }
 
-    ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
-    double omegaChassis = robotRelativeVelocity.omegaRadiansPerSecond;
-    ChassisSpeeds fieldRelativeCmVelocity =
-        ChassisSpeeds.fromRobotRelativeSpeeds(robotRelativeVelocity, estimatedPose.getRotation());
-
-    double vTurretX =
-        fieldRelativeCmVelocity.vxMetersPerSecond - omegaChassis * robotToTurretField.getY();
-    double vTurretY =
-        fieldRelativeCmVelocity.vyMetersPerSecond + omegaChassis * robotToTurretField.getX();
-
     double omegaFieldRadPerSec =
-        (turretToTarget.getY() * vTurretX - turretToTarget.getX() * vTurretY) / turretToTargetDistSq;
-    double omegaTurretRobotRadPerSec = omegaFieldRadPerSec - omegaChassis;
+        (turretToTarget.getY() * fieldRelativeTurretVelocity.vxMetersPerSecond - turretToTarget.getX() * fieldRelativeTurretVelocity.vyMetersPerSecond) / turretToTargetDistSq;
+    double omegaTurretRobotRadPerSec = omegaFieldRadPerSec - fieldRelativeTurretVelocity.omegaRadiansPerSecond;
     return Units.radiansToDegrees(omegaTurretRobotRadPerSec);
   }
 
@@ -237,6 +220,8 @@ public class ShootWhileMove {
     Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
     double rawTurretDeg = fieldAngleToTarget.getDegrees() - TURRET_ROTATION_OFFSET;
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
+    outputs.turretVelocityDegreesPerSec = computeFieldTrackingVelocityDegreesPerSec(
+        hubTarget, lookaheadTurretPosition, fieldRelativeTurretVelocity);
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
@@ -289,6 +274,8 @@ public class ShootWhileMove {
     Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
     double rawTurretDeg = fieldAngleToTarget.getDegrees();
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
+    outputs.turretVelocityDegreesPerSec = computeFieldTrackingVelocityDegreesPerSec(
+        targetPose, lookaheadTurretPosition, fieldRelativeTurretVelocity);
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
