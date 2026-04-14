@@ -30,6 +30,7 @@ public class IntakeIOTalonFX implements IntakeIO {
       int followerCanId,
       String followerCanBus,
       int currentLimitAmps,
+      int statorLimitAmps,
       boolean invert,
       boolean brake,
       double reduction,
@@ -44,6 +45,8 @@ public class IntakeIOTalonFX implements IntakeIO {
     leaderCfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     leaderCfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     leaderCfg.CurrentLimits.SupplyCurrentLimitEnable = true;
+    leaderCfg.CurrentLimits.StatorCurrentLimit = statorLimitAmps;
+    leaderCfg.CurrentLimits.StatorCurrentLimitEnable = true;
     leaderCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     leaderCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     leaderCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
@@ -59,6 +62,8 @@ public class IntakeIOTalonFX implements IntakeIO {
     followerCfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     followerCfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
     followerCfg.ClosedLoopRamps.VoltageClosedLoopRampPeriod = .05;
+    followerCfg.CurrentLimits.StatorCurrentLimit = statorLimitAmps;
+    followerCfg.CurrentLimits.StatorCurrentLimitEnable = true;
 
     leader.getConfigurator().apply(leaderCfg);
     follower.getConfigurator().apply(followerCfg);
