@@ -106,6 +106,9 @@ public class ShootWhileMove {
     timeOfFlightMap.put(4.1760092, 1.21);
     timeOfFlightMap.put(5.0800071, 1.26333333);
     timeOfFlightMap.put(5.9751710, 1.38);
+    timeOfFlightMap.put(7.7727586, 1.40);
+    timeOfFlightMap.put(8.1080494, 1.41);
+    timeOfFlightMap.put(8.3209159, 1.42);
 
     // Passing shot data
     passingFlywheelSpeedMap.put(2.540, 1000.0);
