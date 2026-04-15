@@ -1,0 +1,75 @@
+package frc.robot.util;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import edu.wpi.first.util.datalog.DataLogReader;
+import edu.wpi.first.util.datalog.DataLogRecord;
+
+import java.io.File;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Offline utility to extract turret setpoints from a .wpilog file.
+ * This runs via a Gradle task.
+ */
+public class WpiLogExtractor {
+
+    public static void main(String[] args) throws IOException {
+        String logPath = args.length > 0 ? args[0] : "logs/akit_26-03-20_20-22-29.wpilog";
+        String outPath = "src/main/deploy/turret_replay.json";
+
+        File logFile = new File(logPath);
+        if (!logFile.exists()) {
+            System.err.println("Log file not found: " + logPath);
+            System.exit(1);
+        }
+
+        System.out.println("Reading " + logPath + "...");
+        DataLogReader reader = new DataLogReader(logPath);
+        
+        Map<Integer, String> entryNames = new HashMap<>();
+        Map<Integer, String> entryTypes = new HashMap<>();
+        List<Double> setpoints = new ArrayList<>();
+
+        for (DataLogRecord record : reader) {
+            if (record.isStart()) {
+                try {
+                    DataLogRecord.StartRecordData startData = record.getStartData();
+                    entryNames.put(startData.entry, startData.name);
+                    entryTypes.put(startData.entry, startData.type);
+                } catch (Exception e) {
+                }
+            } else if (!record.isControl()) {
+                String name = entryNames.get(record.getEntry());
+                String type = entryTypes.get(record.getEntry());
+                if ("/Turret/TargetDegrees".equals(name) && "double".equals(type)) {
+                    byte[] data = record.getRaw();
+                    if (data.length == 8) {
+                        double val = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).getDouble();
+                        setpoints.add(val);
+                    }
+                }
+            }
+        }
+
+        System.out.println("Extracted " + setpoints.size() + " setpoints (" + String.format("%.1f", setpoints.size() * 0.02) + "s at 20ms/step)");
+
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode root = mapper.createObjectNode();
+        root.put("description", "Turret replay from " + logFile.getName() + " (/Turret/TargetDegrees)");
+        ArrayNode arr = root.putArray("setpointsDeg");
+        for (Double pt : setpoints) {
+            arr.add(pt);
+        }
+
+        mapper.writerWithDefaultPrettyPrinter().writeValue(new File(outPath), root);
+        System.out.println("Written to " + outPath);
+    }
+}

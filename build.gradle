@@ -55,6 +55,17 @@ task(replayWatch, type: JavaExec) {
     classpath = sourceSets.main.runtimeClasspath
 }
 
+task(extractTurretSetpoints, type: JavaExec) {
+    group = "FRC"
+    description = "Extracts turret setpoints from a .wpilog file. Pass -PlogFile=path/to/log.wpilog to specify file."
+    mainClass = "frc.robot.util.WpiLogExtractor"
+    classpath = sourceSets.main.runtimeClasspath
+    
+    if (project.hasProperty("logFile")) {
+        args project.getProperty("logFile")
+    }
+}
+
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {

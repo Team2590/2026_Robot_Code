@@ -14,6 +14,7 @@ import frc.robot.commands.HoodCharacterization;
 import frc.robot.commands.TurretCharacterization;
 import frc.robot.commands.IntakeJiggle;
 import frc.robot.commands.Shoot;
+import frc.robot.commands.TurretReplayCommand;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -891,6 +892,8 @@ public class NemesisAutoBuilder {
         } else {
             Logger.recordOutput("Auto/Choreo/StartCTrenchReturnBumpNotFound", true);
         }
+
+        registerAuto("Turret Replay", new TurretReplayCommand().withName("TurretReplay"));
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);
