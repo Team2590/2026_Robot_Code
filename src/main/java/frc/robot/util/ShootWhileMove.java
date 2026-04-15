@@ -32,6 +32,14 @@ public class ShootWhileMove {
   private static final double NEMESIS_PHASE_DELAY_SECONDS = 0.03;
   private static final int NEMESIS_LOOKAHEAD_ITERATIONS = 20;
 
+  // β = ρ C_d A / (2m) (m⁻¹); used in lateral displacement (1/β) ln(1 + β|v|t).
+  private static final double AIR_DENSITY_KG_PER_M3 = 1.225;
+  private static final double BALL_DRAG_COEFFICIENT = 0.63;
+  private static final double BALL_CROSS_SECTION_M2 = 0.0177;
+  private static final double BALL_MASS_KG = 0.215;
+  private static final double BALL_DRAG_LATERAL_BETA_PER_M =
+      (AIR_DENSITY_KG_PER_M3 * BALL_DRAG_COEFFICIENT * BALL_CROSS_SECTION_M2) / (2.0 * BALL_MASS_KG);
+
   private static final double TURRET_ROTATION_OFFSET = 3;
 
   private static final InterpolatingTreeMap<Double, Rotation2d> hoodAngleMap = new InterpolatingTreeMap<>(
@@ -100,23 +108,12 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(8.1080494, 2325.0);
     flywheelSpeedMap.put(8.3209159, 2355.0);
 
-    timeOfFlightMap.put(2.6661523, 1.11);
-    timeOfFlightMap.put(2.9995008, 1.14);
-    timeOfFlightMap.put(3.2962463, 1.05);
-    timeOfFlightMap.put(3.5855331, 1.05);
-    timeOfFlightMap.put(3.8819366, 1.11);
-    timeOfFlightMap.put(4.1760092, 1.12);
-    timeOfFlightMap.put(4.4695036, 1.12);
-    timeOfFlightMap.put(4.7940864, 1.09);
-    timeOfFlightMap.put(5.0800071, 1.17);
-    timeOfFlightMap.put(5.3869278, 1.16);
-    timeOfFlightMap.put(5.6727242, 1.08);
-    timeOfFlightMap.put(5.9751710, 1.26);
-    timeOfFlightMap.put(6.3015248, 1.24);
-    timeOfFlightMap.put(6.6016039, 1.33);
-    timeOfFlightMap.put(6.8905955, 1.30);
-    timeOfFlightMap.put(7.1685952, 1.28);
-    timeOfFlightMap.put(7.4845547, 1.32);
+    timeOfFlightMap.put(1.4718244, 0.85333333);
+    timeOfFlightMap.put(2.3850090, 1.0);
+    timeOfFlightMap.put(3.2962463, 1.12);
+    timeOfFlightMap.put(4.1760092, 1.21);
+    timeOfFlightMap.put(5.0800071, 1.26333333);
+    timeOfFlightMap.put(5.9751710, 1.38);
     timeOfFlightMap.put(7.7727586, 1.40);
     timeOfFlightMap.put(8.1080494, 1.41);
     timeOfFlightMap.put(8.3209159, 1.42);
@@ -183,9 +180,14 @@ public class ShootWhileMove {
 
     for (int i = 0; i < NEMESIS_LOOKAHEAD_ITERATIONS; i++) {
       double tof = timeOfFlightMap.get(lookaheadDistance);
-      double offsetX = fieldRelativeTurretVelocity.vxMetersPerSecond * tof;
-      double offsetY = fieldRelativeTurretVelocity.vyMetersPerSecond * tof;
-      lookaheadTurretPosition = turretPosition.plus(new Translation2d(offsetX, offsetY));
+      Translation2d offset = lookaheadDisplacementForMovingShooter(
+          fieldRelativeTurretVelocity.vxMetersPerSecond,
+          fieldRelativeTurretVelocity.vyMetersPerSecond,
+          lookaheadTurretPosition,
+          target,
+          tof,
+          BALL_DRAG_LATERAL_BETA_PER_M);
+      lookaheadTurretPosition = turretPosition.plus(offset);
       lookaheadDistance = target.getDistance(lookaheadTurretPosition);
     }
 
@@ -235,9 +237,14 @@ public class ShootWhileMove {
 
     for (int i = 0; i < NEMESIS_LOOKAHEAD_ITERATIONS; i++) {
       double tof = passingTimeOfFlightMap.get(lookaheadDistance);
-      double offsetX = fieldRelativeTurretVelocity.vxMetersPerSecond * tof;
-      double offsetY = fieldRelativeTurretVelocity.vyMetersPerSecond * tof;
-      lookaheadTurretPosition = turretPosition.plus(new Translation2d(offsetX, offsetY));
+      Translation2d offset = lookaheadDisplacementForMovingShooter(
+          fieldRelativeTurretVelocity.vxMetersPerSecond,
+          fieldRelativeTurretVelocity.vyMetersPerSecond,
+          lookaheadTurretPosition,
+          target,
+          tof,
+          BALL_DRAG_LATERAL_BETA_PER_M);
+      lookaheadTurretPosition = turretPosition.plus(offset);
       lookaheadDistance = target.getDistance(lookaheadTurretPosition);
     }
 
@@ -254,6 +261,29 @@ public class ShootWhileMove {
     outputs.shotTime = passingTimeOfFlightMap.get(lookaheadDistance);
 
     return outputs;
+  }
+
+  private static Translation2d lookaheadDisplacementForMovingShooter(
+      double vx,
+      double vy,
+      Translation2d lookaheadTurretPosition,
+      Translation2d target,
+      double timeOfFlight,
+      double beta) {
+    Translation2d toTarget = target.minus(lookaheadTurretPosition);
+    double dist = toTarget.getNorm();
+    if (dist < 1e-6) {
+      return new Translation2d(vx * timeOfFlight, vy * timeOfFlight);
+    }
+    Translation2d uRadial = toTarget.div(dist);
+    Translation2d uLateral = new Translation2d(-uRadial.getY(), uRadial.getX());
+    double vRadial = vx * uRadial.getX() + vy * uRadial.getY();
+    double vLateral = vx * uLateral.getX() + vy * uLateral.getY();
+    double dRadial = vRadial * timeOfFlight;
+    double absLateral = Math.abs(vLateral);
+    double dLateralMag = (1.0 / beta) * Math.log(1.0 + beta * absLateral * timeOfFlight);
+    double dLateral = Math.signum(vLateral) * dLateralMag;
+    return uRadial.times(dRadial).plus(uLateral.times(dLateral));
   }
 
   private static Translation2d getHubTarget() {

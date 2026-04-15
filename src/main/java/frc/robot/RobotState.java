@@ -224,13 +224,13 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
 
-        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, true, false, 3, false){
+        intake = new Intake(new IntakeIOTalonFX(10, "Takeover", 11, "Takeover", 20, 40, true, false, 3, false){
             public void stop(){}
             public void setVoltage(double voltage){}
             public void updateInputs(IntakeIOInputs io){}
             public void resetRotationCount(){}
         });
-        spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, true, false, 10));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(6, "Takeover", 20, 120, true, false, 10));
         feeder = new Feeder(new FeederIOTalonFX(38, "Takeover", 20, true, false, 3));
 
         localization = new Localization(
@@ -276,21 +276,24 @@ public class RobotState extends SubsystemBase {
             new ModuleIOTalonFX(constantsWrapper.BackLeft, constantsWrapper),
             new ModuleIOTalonFX(constantsWrapper.BackRight, constantsWrapper),
             constantsWrapper);
-        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, true, true, 29.33333333331, true, 1, -818.1818181818, 331.47));
+        turret = new Turret(new TurretIOTalonFX(24, "Takeover", 20, 60, true, true, 29.33333333331, true, 1, -818.1818181818, 331.47));
         // turret = new Turret(new TurretIOSim(DCMotor.getFalcon500(1), 50, 0.05));
-        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, false, false, 1, true));
+        intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 44, "Takeover", 40, 120, false, false, 1, true));
+        // intakeArm = new IntakeArm(new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05),
+        //     new IntakeArmIOSim(DCMotor.getFalcon500(1), 20, 0.05));
+        // intake = new Intake(new IntakeIOTalonFX(43, "Takeover", 0, false, false, 0), null);
         intakeArm = new IntakeArm(new IntakeArmIOTalonFX(1, "Takeover", 9, true, true, 101.25));
         localization = new Localization(
             drive::addVisionMeasurement,
             new LocalizationIOQuestNav("questnav"),
             new LocalizationIOPhotonVisionSim(List.of(), () -> drive.getPose()));
-        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, true, false, 31.6667));
+        spindexer = new Spindexer(new SpindexerIOTalonFX(25, "Takeover", 30, 120, true, false, 31.6667));
                 // spindexer = new Spindexer(new SpindexerIOSim(DCMotor.getFalcon500(1), 1, 1));
 
         hood = new Hood(new HoodIOTalonFX(2, "Takeover", 2, false, true, 190));
         // hood = new Hood(new HoodIOSim(DCMotor.getFalcon500(1), 75.0, 0.01));
         feeder = new Feeder(new FeederIOTalonFX(28, "Takeover", 20, true, false, 3));
-        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, true, false, 1, true));
+        flywheel = new Flywheel(new FlywheelIOTalonFX(0, "Takeover", 54, "Takeover", 0, false, false, 1, true));
         // flywheel = new Flywheel(new FlywheelIOSim(1, 0.01));
         // Use a no-op implementation for fuel detection on Medusa to avoid sim overhead.
         fuelDetection = new FuelDetection(new FuelDetectionIO() {

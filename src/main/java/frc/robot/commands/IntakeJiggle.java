@@ -1,6 +1,5 @@
 package frc.robot.commands;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -21,9 +20,7 @@ public class IntakeJiggle extends Command {
 
     @Override
     public void execute() {
-        ChassisSpeeds speeds = RobotState.getDrive().getChassisSpeeds();
-        double speed = Math.hypot(speeds.vxMetersPerSecond, speeds.vyMetersPerSecond);
-        if (speed < 0.1 && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
+        if (Timer.getTimestamp() >= resetTime || resetTime == 0.0) {
             if (RobotState.getIntakeArm().getIntakeArmTargetDegrees() == SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP) {
                 RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_DOWN);
                 resetTime = Timer.getTimestamp() + 0.5;
@@ -39,7 +36,7 @@ public class IntakeJiggle extends Command {
                 RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP);
                 resetTime = Timer.getTimestamp() + 0.5;
             }
-        } else if (speed > 0.1 && !DriverStation.isAutonomous()) {
+        } else {
             RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS);
         }
     }
