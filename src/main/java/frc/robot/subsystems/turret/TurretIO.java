@@ -14,6 +14,7 @@ public interface TurretIO {
     public double targetDegrees = 0.0;
     public boolean potentiometerConnected = false;
     public double potentiometerPositionDegrees = 0.0;
+    public double tempCelsius = 0.0;
   }
 
   public void stop();

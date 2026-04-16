@@ -27,6 +27,7 @@ public class SpindexerIOTalonFX implements SpindexerIO {
       int canId,
       String canBus,
       int currentLimitAmps,
+      int statorLimitAmps,
       boolean invert,
       boolean brake,
       double reduction) {
@@ -36,6 +37,8 @@ public class SpindexerIOTalonFX implements SpindexerIO {
     cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
+    cfg.CurrentLimits.StatorCurrentLimit = statorLimitAmps;
+    cfg.CurrentLimits.StatorCurrentLimitEnable = true;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
     cfg.ClosedLoopRamps.DutyCycleClosedLoopRampPeriod = .05;
     cfg.ClosedLoopRamps.TorqueClosedLoopRampPeriod = .05;
