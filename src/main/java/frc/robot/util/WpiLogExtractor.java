@@ -17,6 +17,8 @@ import java.util.Map;
 
 public class WpiLogExtractor {
 
+    private static final double DT_SECONDS = 0.02;
+
     public static void main(String[] args) throws IOException {
         String logPath = args.length > 0 ? args[0] : "logs/akit_26-04-16_15-46-23_mrcmp_q5.wpilog";
         String outPath = "src/main/deploy/turret_replay.json";
@@ -32,7 +34,7 @@ public class WpiLogExtractor {
 
         Map<Integer, String> entryNames = new HashMap<>();
         Map<Integer, String> entryTypes = new HashMap<>();
-        List<Double> setpoints = new ArrayList<>();
+        List<Double> positionsDeg = new ArrayList<>();
 
         try {
             for (DataLogRecord record : reader) {
@@ -50,7 +52,7 @@ public class WpiLogExtractor {
                         byte[] data = record.getRaw();
                         if (data.length == 8) {
                             double val = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).getDouble();
-                            setpoints.add(val);
+                            positionsDeg.add(val);
                         }
                     }
                 }
@@ -58,18 +60,35 @@ public class WpiLogExtractor {
         } catch (Exception e) {
             System.out.println(
                     "Note: log ended with incomplete record (normal if robot was disabled mid-match). Recovered "
-                            + setpoints.size() + " setpoints.");
+                            + positionsDeg.size() + " setpoints.");
         }
 
-        System.out.println("Extracted " + setpoints.size() + " setpoints ("
-                + String.format("%.1f", setpoints.size() * 0.02) + "s at 20ms/step)");
+        List<Double> velocitiesDegPerSec = new ArrayList<>();
+        for (int i = 0; i < positionsDeg.size(); i++) {
+            if (i == 0) {
+                velocitiesDegPerSec.add(0.0);
+            } else {
+                double delta = positionsDeg.get(i) - positionsDeg.get(i - 1);
+                velocitiesDegPerSec.add(delta / DT_SECONDS);
+            }
+        }
+
+        System.out.println("Extracted " + positionsDeg.size() + " setpoints ("
+                + String.format("%.1f", positionsDeg.size() * DT_SECONDS) + "s at 20ms/step)");
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
-        root.put("description", "Turret replay from " + logFile.getName() + " (/Turret/TargetDegrees)");
-        ArrayNode arr = root.putArray("setpointsDeg");
-        for (Double pt : setpoints) {
-            arr.add(pt);
+        root.put("description",
+                "Turret replay from " + logFile.getName() + " (/Turret/TargetDegrees)");
+
+        ArrayNode posArr = root.putArray("setpointsDeg");
+        for (Double pt : positionsDeg) {
+            posArr.add(pt);
+        }
+
+        ArrayNode velArr = root.putArray("velocitiesDegPerSec");
+        for (Double vel : velocitiesDegPerSec) {
+            velArr.add(vel);
         }
 
         mapper.writerWithDefaultPrettyPrinter().writeValue(new File(outPath), root);

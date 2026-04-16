@@ -10,90 +10,103 @@ import org.littletonrobotics.junction.Logger;
 import java.io.File;
 import java.io.IOException;
 
+
 public class TurretReplayCommand extends Command {
+ * 
 
-  private static final String JSON_FILENAME = "turret_replay.json";
+  priv
+ * ate static final String JSON_FILENAME = "turret_replay.json";
+ * 
   private static final double TOLERANCE_DEG  = 4.0;
+ * 
 
-  private double[] setpointsDeg = new double[0];
+  priv
+ * ate double[] setpointsDeg = new double[0];
+ * 
+  private double[] velocitiesDegPerSec = new double[0];
   private int    index;
   private int    inWindowCount;
   private int    totalCount;
-  private double maxAbsError;
+  private double maxAbsError; 
 
   public TurretReplayCommand() {
-    addRequirements(RobotState.getTurret(), RobotState.getFlywheel());
-  }
-
-  @Override
+    addRequirements(RobotState.getTurret());
+  } 
+ 
+  @Override 
   public void initialize() {
-    setpointsDeg = loadSetpoints();
-    RobotState.getFlywheel().runFlywheelRPM(0.0);
+    loadSetpoints();
 
-    index        = 0;
+    index         = 0;
     inWindowCount = 0;
-    totalCount   = 0;
-    maxAbsError  = 0.0;
+    totalCount    = 0;
+    maxAbsError   = 0.0;
 
     Logger.recordOutput("TurretReplay/totalSetpoints", setpointsDeg.length);
     Logger.recordOutput("TurretReplay/durationSec",    setpointsDeg.length * 0.02);
-    Logger.recordOutput("TurretReplay/status",         "RUNNING");
+    Logge utput("TurretReplay/status",         "RUNNING");
   }
-
-  @Override
+ 
+  @Override 
   public void execute() {
     if (index >= setpointsDeg.length) return;
+ 
+    double targetPos = setpointsDeg[index]; 
+    double targetVel = (index < velocitiesDegPerSec.length) ? velocitiesDegPerSec[index] : 0.0;
 
-    double target = setpointsDeg[index];
-    RobotState.getTurret().getIO().setPositionDegrees(target);
-    RobotState.getFlywheel().runFlywheelRPM(0.0);
+    RobotState.getTurret().getIO().setPositionDegrees(targetPos, targetVel);
 
-    double actual   = RobotState.getTurret().getPositionDegreesRobotRelative();
-    double error    = target - actual;
+    double actual   = RobotState.getT
+      rret().getPositionDegreesRobotRelative();
+    double error    = targetPos - actual;
     double absError = Math.abs(error);
 
     totalCount++;
     if (absError <= TOLERANCE_DEG) inWindowCount++;
     if (absError > maxAbsError)    maxAbsError = absError;
+ 
+    double track ct = 100.0 * inWindowCount / totalCount;
 
-    double trackingPct = 100.0 * inWindowCount / totalCount;
-
-    Logger.recordOutput("TurretReplay/targetDeg",   target);
-    Logger.recordOutput("TurretReplay/actualDeg",   actual);
-    Logger.recordOutput("TurretReplay/errorDeg",    error);
+    Logger.recordOutput("TurretReplay/targetDeg",   targetPos);
+    Logger.recordOutput("TurretReplay/targetVelDegPerSec", targetVel);
+    Logger.recordOutput("TurretRep
+      ay/actualDeg",   actual);
+    Logger.recordOutput("Turret
+      ay/errorDeg",    error);
     Logger.recordOutput("TurretReplay/inWindowPct", trackingPct);
     Logger.recordOutput("TurretReplay/index",       index);
 
-    index++;
+    index++; 
   }
-
-  @Override
+ 
+  @Override 
   public void end(boolean interrupted) {
-    RobotState.getTurret().getIO().stop();
-    RobotState.getFlywheel().runFlywheelRPM(0.0);
+    RobotState.getTurret().getIO().stop(); 
 
     double finalPct = totalCount > 0 ? 100.0 * inWindowCount / totalCount : 0.0;
 
-    Logger.recordOutput("TurretReplay/Final/trackingPct",  finalPct);
+    Logger.recordOutput("TurretReplay/Final/trackingPct",    finalPct);
     Logger.recordOutput("TurretReplay/Final/maxAbsErrorDeg", maxAbsError);
-    Logger.recordOutput("TurretReplay/Final/totalCycles",  totalCount);
+    Logger.recordOutput("TurretReplay/Final/totalCycles",    totalCount);
     Logger.recordOutput("TurretReplay/status", interrupted ? "INTERRUPTED" : "COMPLETED");
 
     System.out.printf("[TurretReplay] DONE — tracking: %.1f%% within ±%.0f°, max error: %.2f°, cycles: %d%n",
         finalPct, TOLERANCE_DEG, maxAbsError, totalCount);
-  }
+  } 
 
-  @Override
+  @Override 
   public boolean isFinished() {
     return index >= setpointsDeg.length;
   }
 
-  private static double[] loadSetpoints() {
+  private void loadSetpoints() {
     File file = new File(Filesystem.getDeployDirectory(), JSON_FILENAME);
     if (!file.exists()) {
       System.err.println("[TurretReplay] JSON not found: " + file.getAbsolutePath());
       Logger.recordOutput("TurretReplay/loadError", "File not found: " + file.getAbsolutePath());
-      return new double[0];
+      setpointsDeg = new double[0];
+      velocitiesDegPerSec = new double[0];
+      return;
     }
 
     try {
@@ -106,23 +119,38 @@ public class TurretReplayCommand extends Command {
         System.out.println("[TurretReplay] Source: " + desc.asText());
       }
 
-      JsonNode arr = root.get("setpointsDeg");
-      if (arr == null || !arr.isArray()) {
+      // Load position setpoints
+      JsonNode posArr = root.get("setpointsDeg");
+      if (posArr == null || !posArr.isArray()) {
         Logger.recordOutput("TurretReplay/loadError", "Missing 'setpointsDeg' array");
-        return new double[0];
+        setpointsDeg = new double[0];
+        velocitiesDegPerSec = new double[0];
+        return;
+      }
+      setpointsDeg = new double[posArr.size()];
+      for (int i = 0; i < posArr.size(); i++) {
+        setpointsDeg[i] = posArr.get(i).asDouble();
       }
 
-      double[] pts = new double[arr.size()];
-      for (int i = 0; i < arr.size(); i++) {
-        pts[i] = arr.get(i).asDouble();
+      // Load velocity feedforward (optional — falls back to 0 if missing)
+      JsonNode velArr = root.get("velocitiesDegPerSec");
+      if (velArr != null && velArr.isArray()) {
+        velocitiesDegPerSec = new double[velArr.size()];
+        for (int i = 0; i < velArr.size(); i++) {
+          velocitiesDegPerSec[i] = velArr.get(i).asDouble();
+        }
+      } else {
+        velocitiesDegPerSec = new double[0];
       }
-      System.out.printf("[TurretReplay] Loaded %d setpoints (%.1f s)%n", pts.length, pts.length * 0.02);
-      return pts;
+
+      System.out.printf("[TurretReplay] Loaded %d setpoints (%.1f s)%n",
+          setpointsDeg.length, setpointsDeg.length * 0.02);
 
     } catch (IOException e) {
       Logger.recordOutput("TurretReplay/loadError", e.getMessage());
       System.err.println("[TurretReplay] Failed to parse JSON: " + e.getMessage());
-      return new double[0];
+      setpointsDeg = new double[0];
+      velocitiesDegPerSec = new double[0];
     }
   }
 }
