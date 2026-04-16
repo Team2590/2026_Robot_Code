@@ -15,10 +15,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Offline utility to extract turret setpoints from a .wpilog file.
- * This runs via a Gradle task.
- */
 public class WpiLogExtractor {
 
     public static void main(String[] args) throws IOException {
@@ -33,33 +29,40 @@ public class WpiLogExtractor {
 
         System.out.println("Reading " + logPath + "...");
         DataLogReader reader = new DataLogReader(logPath);
-        
+
         Map<Integer, String> entryNames = new HashMap<>();
         Map<Integer, String> entryTypes = new HashMap<>();
         List<Double> setpoints = new ArrayList<>();
 
-        for (DataLogRecord record : reader) {
-            if (record.isStart()) {
-                try {
-                    DataLogRecord.StartRecordData startData = record.getStartData();
-                    entryNames.put(startData.entry, startData.name);
-                    entryTypes.put(startData.entry, startData.type);
-                } catch (Exception e) {
-                }
-            } else if (!record.isControl()) {
-                String name = entryNames.get(record.getEntry());
-                String type = entryTypes.get(record.getEntry());
-                if ("/Turret/TargetDegrees".equals(name) && "double".equals(type)) {
-                    byte[] data = record.getRaw();
-                    if (data.length == 8) {
-                        double val = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).getDouble();
-                        setpoints.add(val);
+        try {
+            for (DataLogRecord record : reader) {
+                if (record.isStart()) {
+                    try {
+                        DataLogRecord.StartRecordData startData = record.getStartData();
+                        entryNames.put(startData.entry, startData.name);
+                        entryTypes.put(startData.entry, startData.type);
+                    } catch (Exception e) {
+                    }
+                } else if (!record.isControl()) {
+                    String name = entryNames.get(record.getEntry());
+                    String type = entryTypes.get(record.getEntry());
+                    if ("/Turret/TargetDegrees".equals(name) && "double".equals(type)) {
+                        byte[] data = record.getRaw();
+                        if (data.length == 8) {
+                            double val = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN).getDouble();
+                            setpoints.add(val);
+                        }
                     }
                 }
             }
+        } catch (Exception e) {
+            System.out.println(
+                    "Note: log ended with incomplete record (normal if robot was disabled mid-match). Recovered "
+                            + setpoints.size() + " setpoints.");
         }
 
-        System.out.println("Extracted " + setpoints.size() + " setpoints (" + String.format("%.1f", setpoints.size() * 0.02) + "s at 20ms/step)");
+        System.out.println("Extracted " + setpoints.size() + " setpoints ("
+                + String.format("%.1f", setpoints.size() * 0.02) + "s at 20ms/step)");
 
         ObjectMapper mapper = new ObjectMapper();
         ObjectNode root = mapper.createObjectNode();
