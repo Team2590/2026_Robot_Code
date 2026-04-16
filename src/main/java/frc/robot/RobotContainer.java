@@ -64,6 +64,8 @@ public class RobotContainer {
     rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
     rightJoystick.button(11).onTrue(AllianceShiftUtil.weWonAuto());
     rightJoystick.button(15).onTrue(AllianceShiftUtil.weLostAuto());
+    leftJoystick.button(3).onTrue(IntakeFactory.stopIntake());
+    leftJoystick.button(4).onTrue(IntakeFactory.runOuttake());
   }
 
   public Command getAutonomousCommand() {

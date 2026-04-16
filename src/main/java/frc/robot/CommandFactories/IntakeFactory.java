@@ -45,6 +45,14 @@ public class IntakeFactory {
       Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()),
       RobotState.getIntake().runIntakeVoltage(0));
 }
+
+    public static Command runOuttake() {
+        return RobotState.getIntake().runIntakeVoltage(-SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE);
+    }
+
+    public static Command stopIntake() {
+        return RobotState.getIntake().runIntakeVoltage(0);
+    }
 // should with timeout be implemented?
 
 }
