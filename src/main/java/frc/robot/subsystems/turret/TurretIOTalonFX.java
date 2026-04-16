@@ -211,12 +211,14 @@ public class TurretIOTalonFX implements TurretIO {
   }
 
   @Override
-  public void setPositionDegrees(double positionDegrees) {
+  public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec) {
     double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    double velocityMotorRps = Units.degreesToRotations(velocityDegreesPerSec) * reduction;
+    double velocityFFVolts = kV.get() * velocityMotorRps;
     talon.setControl(
         motionMagicRequest
             .withPosition(Units.degreesToRotations(positionDegrees) * reduction)
-            .withFeedForward(springCompensationVolts(angleDeg)));
+            .withFeedForward(springCompensationVolts(angleDeg) + velocityFFVolts));
     this.targetDegrees = positionDegrees;
   }
 

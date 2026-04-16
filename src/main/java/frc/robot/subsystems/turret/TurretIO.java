@@ -19,7 +19,7 @@ public interface TurretIO {
 
   public void stop();
 
-  public void setPositionDegrees(double positionDegrees);
+  public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec);
 
   public void updateInputs(TurretIOInputs inputs);
 
