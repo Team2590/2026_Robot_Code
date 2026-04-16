@@ -22,12 +22,13 @@ public class TurretReplayCommand extends Command {
   private double maxAbsError;
 
   public TurretReplayCommand() {
-    addRequirements(RobotState.getTurret());
+    addRequirements(RobotState.getTurret(), RobotState.getFlywheel());
   }
 
   @Override
   public void initialize() {
     setpointsDeg = loadSetpoints();
+    RobotState.getFlywheel().runFlywheelRPM(0.0);
 
     index        = 0;
     inWindowCount = 0;
@@ -45,6 +46,7 @@ public class TurretReplayCommand extends Command {
 
     double target = setpointsDeg[index];
     RobotState.getTurret().getIO().setPositionDegrees(target);
+    RobotState.getFlywheel().runFlywheelRPM(0.0);
 
     double actual   = RobotState.getTurret().getPositionDegreesRobotRelative();
     double error    = target - actual;
@@ -68,6 +70,7 @@ public class TurretReplayCommand extends Command {
   @Override
   public void end(boolean interrupted) {
     RobotState.getTurret().getIO().stop();
+    RobotState.getFlywheel().runFlywheelRPM(0.0);
 
     double finalPct = totalCount > 0 ? 100.0 * inWindowCount / totalCount : 0.0;
 
