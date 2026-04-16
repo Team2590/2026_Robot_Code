@@ -7,7 +7,7 @@ import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.RobotState;
 
 public class TurretUtil {
-    private static final double VELOCITY_FF_RAMP_ERROR_DEG = 0.25;
+    private static final double VELOCITY_FF_RAMP_ERROR_DEG = 1.25;
 
     public static double getSafeTurretAngleDeg(
             double desiredFieldDeg,
