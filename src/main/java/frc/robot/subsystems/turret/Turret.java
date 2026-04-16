@@ -39,8 +39,8 @@ public class Turret extends SubsystemBase {
     return new Rotation3d(0, 0, Units.degreesToRadians(getPositionDegreesRobotRelative()));
   }
 
-  public boolean atTarget() {
-    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 4;
+  public boolean atTarget(){
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 8;
   }
 
   public void setVoltage(double voltage) {
