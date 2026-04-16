@@ -102,10 +102,16 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
         inputs.velocityRotationsPerSecond = velocityRoPS.getValueAsDouble() / reduction;
         inputs.targetDegrees = targetDegrees;
 
-        if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
-      talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      if (talonFXConfig.MotorOutput.NeutralMode != NeutralModeValue.Brake) {
+        talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        leader.getConfigurator().apply(talonFXConfig);
+      }
     } else {
-      talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+      if (talonFXConfig.MotorOutput.NeutralMode != NeutralModeValue.Coast) {
+        talonFXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        leader.getConfigurator().apply(talonFXConfig);
+      }
     }
 
         updateTunableNumbers();

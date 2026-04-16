@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
@@ -133,6 +134,16 @@ public class TurretIOTalonFX implements TurretIO {
 
     inputs.potentiometerConnected = true;
     inputs.potentiometerPositionDegrees = potentiometer.get();
+
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Brake){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      }
+    } else {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Coast){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+      }
+    }
     
     updateTunableNumbers();
   }
