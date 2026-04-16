@@ -16,7 +16,7 @@ public class IntakeFactory {
 
     public static Command deployIntakeWithFF() {
         return Commands.sequence(
-                Commands.runOnce(() -> RobotState.getIntakeArm().setVoltage(1)),
+                Commands.runOnce(() -> RobotState.getIntakeArm().setVoltage(10)),
                 Commands.waitSeconds(0.5),
                 RobotState.getIntakeArm().deployIntakeArm(),
                 Commands.waitUntil(() -> RobotState.getIntakeArm().intakeArmAtTarget()));
