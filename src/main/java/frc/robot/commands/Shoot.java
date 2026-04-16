@@ -17,9 +17,11 @@ import frc.robot.util.LoggedTunableNumber;
 public class Shoot extends Command {
     public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
       "Drive/maxVelocityScaler", 0.4);
+    private double resetTime = 0.0;
 
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
+        resetTime = 0.0;
     }
 
     @Override
@@ -35,12 +37,19 @@ public class Shoot extends Command {
         } else if (RobotZone.getZone() == RobotZone.Zones.OUTPOST || RobotZone.getZone() == RobotZone.Zones.DEPOT) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
             RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
+        } else if (Timer.getTimestamp() < resetTime && !RobotState.getTurret().isFarFromTarget()) {
+            RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
+            RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
+            if(RobotState.getTurret().atTarget() && RobotState.getHood().atTarget()){
+                resetTime = Timer.getTimestamp() + 0.3;
+            }
         } else if (!RobotState.getTurret().atTarget() || !RobotState.getHood().atTarget()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
         } else if (RobotZone.getZone().equals(Zones.ALLIANCE) && AllianceShiftUtil.getShiftInfo().hubActive()) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
             RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
+            resetTime = Timer.getTimestamp() + 0.3;
         } else {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();

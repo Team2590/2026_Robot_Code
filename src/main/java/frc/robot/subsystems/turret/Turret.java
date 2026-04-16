@@ -43,6 +43,10 @@ public class Turret extends SubsystemBase {
     return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 8;
   }
 
+  public boolean isFarFromTarget(){
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) > 50;
+  }
+
   public void setVoltage(double voltage) {
     turretIO.setVoltage(voltage);
   }
