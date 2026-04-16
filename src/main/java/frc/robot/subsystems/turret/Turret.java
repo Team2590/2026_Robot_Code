@@ -35,7 +35,7 @@ public class Turret extends SubsystemBase {
   }
 
   public boolean atTarget(){
-    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 4;
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 8;
   }
 
   public void setVoltage(double voltage) {
