@@ -18,7 +18,7 @@ import java.util.Map;
 public class WpiLogExtractor {
 
     public static void main(String[] args) throws IOException {
-        String logPath = args.length > 0 ? args[0] : "logs/akit_26-03-20_20-22-29.wpilog";
+        String logPath = args.length > 0 ? args[0] : "logs/akit_26-04-16_15-46-23_mrcmp_q5.wpilog";
         String outPath = "src/main/deploy/turret_replay.json";
 
         File logFile = new File(logPath);
