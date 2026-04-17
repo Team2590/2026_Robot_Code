@@ -192,6 +192,6 @@ public class IntakeArmIOTalonFX implements IntakeArmIO {
 
     @Override
     public void setVoltage(double volts) {
-        leader.setControl(new VoltageOut(volts));
+        leader.setVoltage(volts);
     }
 }
