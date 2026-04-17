@@ -7,6 +7,8 @@ import edu.wpi.first.wpilibj.RobotBase;
 import frc.robot.RobotState;
 
 public class TurretUtil {
+    private static final double VELOCITY_FF_RAMP_ERROR_DEG = 1.25;
+
     public static double getSafeTurretAngleDeg(
             double desiredFieldDeg,
             double currentTurretDeg) {
@@ -53,6 +55,26 @@ public class TurretUtil {
 
         return chosen;
 
+    }
+
+    public static double clampVelocityFeedforward(
+            double currentTurretDeg, double velocityDegreesPerSec, double errorDegrees) {
+
+        double minAllowed = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
+        double maxAllowed = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
+        double margin = SubsystemConstants.TurretConstants.VELOCITY_FF_NEAR_LIMIT_DEG;
+
+        boolean movingAwayFromTarget = velocityDegreesPerSec * errorDegrees > 0.0; // Error and velocity have same signs
+        boolean nearLimits = currentTurretDeg >= maxAllowed - margin || currentTurretDeg <= minAllowed + margin;
+
+        if (!movingAwayFromTarget || nearLimits) {
+            return 0.0;
+        }
+
+        // Scale down target velocity as the error decreases
+        double errorMagDeg = Math.abs(errorDegrees);
+        double rampScale = Math.min(1.0, errorMagDeg / VELOCITY_FF_RAMP_ERROR_DEG);
+        return velocityDegreesPerSec * rampScale;
     }
 
     private static double wrapTo180(double degrees) {

@@ -14,6 +14,7 @@ import frc.robot.commands.HoodCharacterization;
 import frc.robot.commands.TurretCharacterization;
 import frc.robot.commands.IntakeJiggle;
 import frc.robot.commands.Shoot;
+import frc.robot.commands.TurretReplayCommand;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -723,7 +724,7 @@ public class NemesisAutoBuilder {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeDA = Commands.parallel(
-                        IntakeFactory.deployIntake(),
+                        IntakeFactory.deployIntakeWithFF(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
                 timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeDA));
 
@@ -770,7 +771,7 @@ public class NemesisAutoBuilder {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeDC = Commands.parallel(
-                        IntakeFactory.deployIntake(),
+                        IntakeFactory.deployIntakeWithFF(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
                 timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeDC));
 
@@ -891,6 +892,8 @@ public class NemesisAutoBuilder {
         } else {
             Logger.recordOutput("Auto/Choreo/StartCTrenchReturnBumpNotFound", true);
         }
+
+        registerAuto("Turret Replay", new TurretReplayCommand().withName("TurretReplay"));
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
         Logger.recordOutput("Auto/ExampleAutos/Registered", true);

@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
@@ -27,6 +28,18 @@ public class TurretIOTalonFX implements TurretIO {
     double minDeg = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT;
     double maxDeg = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT;
     springCompensationVoltsMap.put(0.0, 0.0);
+    springCompensationVoltsMap.put(30.0, 0.1);
+    springCompensationVoltsMap.put(60.0, 0.2);
+    springCompensationVoltsMap.put(90.0, 0.2);
+    springCompensationVoltsMap.put(120.0, 0.3);
+    springCompensationVoltsMap.put(-30.0, 0.0);
+    springCompensationVoltsMap.put(-60.0, -0.2);
+    springCompensationVoltsMap.put(-90.0, -0.2);
+    springCompensationVoltsMap.put(-120.0, -0.3);
+    springCompensationVoltsMap.put(-150.0, -0.3);
+    springCompensationVoltsMap.put(-180.0, -0.3);
+    springCompensationVoltsMap.put(-210.0, -0.3);
+    springCompensationVoltsMap.put(-250.0, -0.3);
   }
 
   public static double springCompensationVolts(double turretAngleDegrees) {
@@ -42,13 +55,13 @@ public class TurretIOTalonFX implements TurretIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
-  private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.4);
-  private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 0.16836);
+  private LoggedTunableNumber kS = new LoggedTunableNumber("Turret/kS", 0.2);
+  private LoggedTunableNumber kV = new LoggedTunableNumber("Turret/kV", 0.12);
   private LoggedTunableNumber kP = new LoggedTunableNumber("Turret/kP", 8);
   private LoggedTunableNumber kI = new LoggedTunableNumber("Turret/kI", 0);
   private LoggedTunableNumber kD = new LoggedTunableNumber("Turret/kD", 0);
-  private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("Turret/cruiseVelocity", 500);
-  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Turret/acceleration", 250);
+  private LoggedTunableNumber cruiseVelocity = new LoggedTunableNumber("Turret/cruiseVelocity", 400);
+  private LoggedTunableNumber acceleration = new LoggedTunableNumber("Turret/acceleration", 300);
   private LoggedTunableNumber jerk = new LoggedTunableNumber("Turret/jerk", 1500);
   private Slot0Configs slot0Configs;
   private MotionMagicConfigs motionMagicConfigs;
@@ -133,6 +146,18 @@ public class TurretIOTalonFX implements TurretIO {
 
     inputs.potentiometerConnected = true;
     inputs.potentiometerPositionDegrees = potentiometer.get();
+
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Brake){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        talon.getConfigurator().apply(cfg);
+      }
+    } else {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Coast){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        talon.getConfigurator().apply(cfg);
+      }
+    }
     
     updateTunableNumbers();
   }
@@ -200,12 +225,14 @@ public class TurretIOTalonFX implements TurretIO {
   }
 
   @Override
-  public void setPositionDegrees(double positionDegrees) {
+  public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec) {
     double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    double velocityMotorRps = Units.degreesToRotations(velocityDegreesPerSec) * reduction;
+    double velocityFFVolts = kV.get() * velocityMotorRps;
     talon.setControl(
         motionMagicRequest
             .withPosition(Units.degreesToRotations(positionDegrees) * reduction)
-            .withFeedForward(springCompensationVolts(angleDeg)));
+            .withFeedForward(springCompensationVolts(angleDeg) + velocityFFVolts));
     this.targetDegrees = positionDegrees;
   }
 

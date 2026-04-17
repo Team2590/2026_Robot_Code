@@ -22,8 +22,13 @@ public class Turret extends SubsystemBase {
     Logger.processInputs("Turret", inputs);
   }
 
-  public void setPositionDegreesFieldRelative(double positionDegrees) {
-    turretIO.setPositionDegrees(TurretUtil.getSafeTurretAngleDeg(positionDegrees, getPositionDegreesRobotRelative()));
+  public void setPositionDegreesFieldRelative(double positionDegrees, double velocityDegreesPerSec) {
+    double currentDeg = getPositionDegreesRobotRelative();
+    double targetDeg = TurretUtil.getSafeTurretAngleDeg(positionDegrees, currentDeg);
+    double errorDegrees = targetDeg - currentDeg;
+    turretIO.setPositionDegrees(
+        targetDeg,
+        TurretUtil.clampVelocityFeedforward(currentDeg, velocityDegreesPerSec, errorDegrees));
   }
 
   public double getPositionDegreesRobotRelative() {
@@ -31,11 +36,15 @@ public class Turret extends SubsystemBase {
   }
 
   public Rotation3d getTurretRotation3d() {
-      return new Rotation3d(0,0,Units.degreesToRadians(getPositionDegreesRobotRelative()));
+    return new Rotation3d(0, 0, Units.degreesToRadians(getPositionDegreesRobotRelative()));
   }
 
-  public boolean atTarget(){
-    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 4;
+  public boolean atTarget() {
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) <= 8;
+  }
+
+  public boolean isFarFromTarget(){
+    return Math.abs(inputs.positionDegrees - inputs.targetDegrees) > 50;
   }
 
   public void setVoltage(double voltage) {
