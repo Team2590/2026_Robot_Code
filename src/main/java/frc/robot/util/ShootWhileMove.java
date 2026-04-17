@@ -128,6 +128,7 @@ public class ShootWhileMove {
     passingFlywheelSpeedMap.put(6.401, 1800.0);
     passingFlywheelSpeedMap.put(7.010, 2000.0);
     passingFlywheelSpeedMap.put(10.058, 3000.0);
+    passingFlywheelSpeedMap.put(13.0, 3600.0);
 
     passingTimeOfFlightMap.put(2.540, 0.85);
     passingTimeOfFlightMap.put(3.454, 0.92);
@@ -136,6 +137,7 @@ public class ShootWhileMove {
     passingTimeOfFlightMap.put(6.401, 1.25);
     passingTimeOfFlightMap.put(7.010, 1.35);
     passingTimeOfFlightMap.put(10.058, 1.80);
+    passingTimeOfFlightMap.put(13.0, 2.1);
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
