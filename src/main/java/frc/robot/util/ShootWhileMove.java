@@ -94,8 +94,8 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(3.2962463, 1560.0);
     flywheelSpeedMap.put(3.5855331, 1590.0);
     flywheelSpeedMap.put(3.8819366, 1630.0);
-    flywheelSpeedMap.put(4.1760092, 1730.0);
-    flywheelSpeedMap.put(4.4695036, 1760.0);
+    flywheelSpeedMap.put(4.1760092, 1705.0);
+    flywheelSpeedMap.put(4.4695036, 1750.0);
     flywheelSpeedMap.put(4.7940864, 1780.0);
     flywheelSpeedMap.put(5.0800071, 1820.0);
     flywheelSpeedMap.put(5.3869278, 1875.0);
@@ -111,11 +111,11 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(8.3209159, 2355.0);
 
     timeOfFlightMap.put(1.4718244, 0.85333333);
-    timeOfFlightMap.put(2.3850090, 1.0);
-    timeOfFlightMap.put(3.2962463, 1.12);
-    timeOfFlightMap.put(4.1760092, 1.21);
-    timeOfFlightMap.put(5.0800071, 1.26333333);
-    timeOfFlightMap.put(5.9751710, 1.38);
+    timeOfFlightMap.put(2.3850090, 0.95);
+    timeOfFlightMap.put(3.2962463, 1.08);
+    timeOfFlightMap.put(4.1760092, 1.14);
+    timeOfFlightMap.put(5.0800071, 1.15);
+    timeOfFlightMap.put(5.9751710, 1.26);
     timeOfFlightMap.put(7.7727586, 1.40);
     timeOfFlightMap.put(8.1080494, 1.41);
     timeOfFlightMap.put(8.3209159, 1.42);
