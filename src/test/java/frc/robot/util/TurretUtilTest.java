@@ -71,7 +71,7 @@ public class TurretUtilTest {
 
             Arguments.of(-SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - 1.0,
                          0.0, 0.0, 86,
-                "Safety near negative edge: field one degree past CW limit wraps to 89° in [-270, 135]"),
+                "Safety near negative edge: field one degree past CW limit wraps to 86° in [-273, 135]"),
 
             Arguments.of(350.0, 0.0, 10.0, -10.0,
                 "Wrap around 0 reverse: current 10°, target -10° (equiv 350°)"),

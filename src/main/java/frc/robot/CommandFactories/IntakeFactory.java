@@ -53,6 +53,4 @@ public class IntakeFactory {
     public static Command stopIntake() {
         return RobotState.getIntake().runIntakeVoltage(0);
     }
-// should with timeout be implemented?
-
 }
