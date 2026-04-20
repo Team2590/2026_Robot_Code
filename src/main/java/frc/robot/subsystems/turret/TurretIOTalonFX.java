@@ -17,6 +17,7 @@ import edu.wpi.first.units.measure.Current;
 import edu.wpi.first.units.measure.Temperature;
 import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.AnalogPotentiometer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.robot.SubsystemConstants;
 import frc.robot.util.LoggedTunableNumber;
 
@@ -133,6 +134,16 @@ public class TurretIOTalonFX implements TurretIO {
 
     inputs.potentiometerConnected = true;
     inputs.potentiometerPositionDegrees = potentiometer.get();
+
+    if (DriverStation.isDSAttached() && DriverStation.isEnabled()) {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Brake){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+      }
+    } else {
+      if(cfg.MotorOutput.NeutralMode != NeutralModeValue.Coast){
+        cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+      }
+    }
     
     updateTunableNumbers();
   }
@@ -200,12 +211,14 @@ public class TurretIOTalonFX implements TurretIO {
   }
 
   @Override
-  public void setPositionDegrees(double positionDegrees) {
+  public void setPositionDegrees(double positionDegrees, double velocityDegreesPerSec) {
     double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    double velocityMotorRps = Units.degreesToRotations(velocityDegreesPerSec) * reduction;
+    double velocityFFVolts = kV.get() * velocityMotorRps;
     talon.setControl(
         motionMagicRequest
             .withPosition(Units.degreesToRotations(positionDegrees) * reduction)
-            .withFeedForward(springCompensationVolts(angleDeg)));
+            .withFeedForward(springCompensationVolts(angleDeg) + velocityFFVolts));
     this.targetDegrees = positionDegrees;
   }
 

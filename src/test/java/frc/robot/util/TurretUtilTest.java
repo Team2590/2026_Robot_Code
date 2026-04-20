@@ -47,8 +47,8 @@ public class TurretUtilTest {
             Arguments.of(45.0, 0.0, 50.0, 45.0, 
                 "Minor adjustment: from 50° to 45°"),
             
-            Arguments.of(100.0, 0.0, 0.0, 100.0,
-                "Normal case: 100° rotation"),
+            Arguments.of(100.0, 0.0, 0.0, -260.0,
+                "Field 100°: +100° and -260° both in range; above CLOSE_THRESHOLD from 0° so midpoint rule picks -260°"),
             
             Arguments.of(-100.0, 0.0, 0.0, -100.0,
                 "Normal case: -100° rotation"),
@@ -70,8 +70,8 @@ public class TurretUtilTest {
                 "Safety near positive edge: 181° field target becomes -179° within [-244, 135]"),
 
             Arguments.of(-SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT - 1.0,
-                         0.0, 0.0, 89.0,
-                "Safety near negative edge: field one degree past CW limit wraps to 89° in [-270, 135]"),
+                         0.0, 0.0, 86,
+                "Safety near negative edge: field one degree past CW limit wraps to 86° in [-273, 135]"),
 
             Arguments.of(350.0, 0.0, 10.0, -10.0,
                 "Wrap around 0 reverse: current 10°, target -10° (equiv 350°)"),

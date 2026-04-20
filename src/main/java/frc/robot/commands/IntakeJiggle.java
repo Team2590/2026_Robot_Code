@@ -20,6 +20,7 @@ public class IntakeJiggle extends Command {
 
     @Override
     public void execute() {
+        
         if (Timer.getTimestamp() >= resetTime || resetTime == 0.0) {
             if (RobotState.getIntakeArm().getIntakeArmTargetDegrees() == SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP) {
                 RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_DOWN);
@@ -28,16 +29,6 @@ public class IntakeJiggle extends Command {
                 RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP);
                 resetTime = Timer.getTimestamp() + 0.5;
             }
-        } else if (DriverStation.isAutonomous() && (Timer.getTimestamp() >= resetTime || resetTime == 0.0)) {
-            if (RobotState.getIntakeArm().getIntakeArmTargetDegrees() == SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP) {
-                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_DOWN);
-                resetTime = Timer.getTimestamp() + 0.5;
-            } else {
-                RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_JIGGLE_UP);
-                resetTime = Timer.getTimestamp() + 0.5;
-            }
-        } else {
-            RobotState.getIntakeArm().setIntakeArm(SubsystemConstants.IntakeArmConstants.INTAKE_DOWN_POS);
         }
     }
 

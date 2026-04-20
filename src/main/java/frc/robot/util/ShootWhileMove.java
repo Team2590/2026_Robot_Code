@@ -8,6 +8,7 @@ import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import frc.robot.FieldConstants;
@@ -20,6 +21,7 @@ public class ShootWhileMove {
   public static class ShootWhileMoveOutputs {
     public double flywheelRPM = 0.0;
     public double turretPositionDegrees = 0.0;
+    public double turretVelocityDegreesPerSec = 0.0;
     public double hoodPositionDegrees = 0.0;
 
     public double shotTime = 0.0;
@@ -92,8 +94,8 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(3.2962463, 1560.0);
     flywheelSpeedMap.put(3.5855331, 1590.0);
     flywheelSpeedMap.put(3.8819366, 1630.0);
-    flywheelSpeedMap.put(4.1760092, 1730.0);
-    flywheelSpeedMap.put(4.4695036, 1760.0);
+    flywheelSpeedMap.put(4.1760092, 1705.0);
+    flywheelSpeedMap.put(4.4695036, 1750.0);
     flywheelSpeedMap.put(4.7940864, 1780.0);
     flywheelSpeedMap.put(5.0800071, 1820.0);
     flywheelSpeedMap.put(5.3869278, 1875.0);
@@ -109,11 +111,11 @@ public class ShootWhileMove {
     flywheelSpeedMap.put(8.3209159, 2355.0);
 
     timeOfFlightMap.put(1.4718244, 0.85333333);
-    timeOfFlightMap.put(2.3850090, 1.0);
-    timeOfFlightMap.put(3.2962463, 1.12);
-    timeOfFlightMap.put(4.1760092, 1.21);
-    timeOfFlightMap.put(5.0800071, 1.26333333);
-    timeOfFlightMap.put(5.9751710, 1.38);
+    timeOfFlightMap.put(2.3850090, 0.95);
+    timeOfFlightMap.put(3.2962463, 1.08);
+    timeOfFlightMap.put(4.1760092, 1.14);
+    timeOfFlightMap.put(5.0800071, 1.15);
+    timeOfFlightMap.put(5.9751710, 1.26);
     timeOfFlightMap.put(7.7727586, 1.40);
     timeOfFlightMap.put(8.1080494, 1.41);
     timeOfFlightMap.put(8.3209159, 1.42);
@@ -126,6 +128,7 @@ public class ShootWhileMove {
     passingFlywheelSpeedMap.put(6.401, 1800.0);
     passingFlywheelSpeedMap.put(7.010, 2000.0);
     passingFlywheelSpeedMap.put(10.058, 3000.0);
+    passingFlywheelSpeedMap.put(13.0, 3600.0);
 
     passingTimeOfFlightMap.put(2.540, 0.85);
     passingTimeOfFlightMap.put(3.454, 0.92);
@@ -134,29 +137,53 @@ public class ShootWhileMove {
     passingTimeOfFlightMap.put(6.401, 1.25);
     passingTimeOfFlightMap.put(7.010, 1.35);
     passingTimeOfFlightMap.put(10.058, 1.80);
+    passingTimeOfFlightMap.put(13.0, 2.1);
   }
 
   public static ShootWhileMoveOutputs updateOutputs() {
     Pose2d estimatedPose = Localization.getEstimatedPose();
     ChassisSpeeds robotRelativeVelocity = RobotState.getDrive().getChassisSpeeds();
     RobotState.ShootTarget target = RobotState.getShootTarget();
+    final Pose2d targetPose;
+    ShootWhileMoveOutputs outputs;
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
-      return shootAtPose(getDepotTarget(), estimatedPose, robotRelativeVelocity);
+      targetPose = getDepotTarget();
+      outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else if (target == RobotState.ShootTarget.PASSING_OUTPOST) {
-      return shootAtPose(getOutpostTarget(), estimatedPose, robotRelativeVelocity);
+      targetPose = getOutpostTarget();
+      outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else {
-      return calculateNemesis(estimatedPose, robotRelativeVelocity);
+      targetPose = new Pose2d(getHubTarget(), new Rotation2d());
+      outputs = shootAtHub(targetPose, estimatedPose, robotRelativeVelocity);
     }
+    return outputs;
   }
 
-  public static ShootWhileMoveOutputs calculateNemesis(Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
+  private static double computeFieldTrackingVelocityDegreesPerSec(
+      Pose2d targetPose, Translation2d lookaheadTurretPosition, ChassisSpeeds fieldRelativeTurretVelocity) {
+    Translation2d target = targetPose.getTranslation();
+
+    Translation2d turretToTarget = target.minus(lookaheadTurretPosition);
+    double turretToTargetDistSq = turretToTarget.getNorm() * turretToTarget.getNorm();
+    if (turretToTargetDistSq < 1e-8) {
+      return 0.0;
+    }
+
+    double omegaFieldRadPerSec =
+        (turretToTarget.getY() * fieldRelativeTurretVelocity.vxMetersPerSecond - turretToTarget.getX() * fieldRelativeTurretVelocity.vyMetersPerSecond) / turretToTargetDistSq;
+    double omegaTurretRobotRadPerSec = omegaFieldRadPerSec - fieldRelativeTurretVelocity.omegaRadiansPerSecond;
+    return Units.radiansToDegrees(omegaTurretRobotRadPerSec);
+  }
+
+  public static ShootWhileMoveOutputs shootAtHub(
+      Pose2d hubTarget, Pose2d estimatedPose, ChassisSpeeds robotRelativeVelocity) {
     ShootWhileMoveOutputs outputs = new ShootWhileMoveOutputs();
 
     estimatedPose = estimatedPose.exp(new Twist2d(robotRelativeVelocity.vxMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
         robotRelativeVelocity.vyMetersPerSecond * NEMESIS_PHASE_DELAY_SECONDS,
         robotRelativeVelocity.omegaRadiansPerSecond * NEMESIS_PHASE_DELAY_SECONDS));
 
-    Translation2d target = getHubTarget();
+    Translation2d target = hubTarget.getTranslation();
 
     Translation2d robotToTurret = PhysicalConstants.ROBOT_TO_TURRET;
 
@@ -197,6 +224,8 @@ public class ShootWhileMove {
     Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
     double rawTurretDeg = fieldAngleToTarget.getDegrees() - TURRET_ROTATION_OFFSET;
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
+    outputs.turretVelocityDegreesPerSec = computeFieldTrackingVelocityDegreesPerSec(
+        hubTarget, lookaheadTurretPosition, fieldRelativeTurretVelocity);
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
@@ -254,6 +283,8 @@ public class ShootWhileMove {
     Rotation2d fieldAngleToTarget = target.minus(lookaheadTurretPosition).getAngle();
     double rawTurretDeg = fieldAngleToTarget.getDegrees();
     outputs.turretPositionDegrees = ((rawTurretDeg % 360) + 360) % 360;
+    outputs.turretVelocityDegreesPerSec = computeFieldTrackingVelocityDegreesPerSec(
+        targetPose, lookaheadTurretPosition, fieldRelativeTurretVelocity);
 
     outputs.isPossible = true;
     outputs.distToHub = turretToTargetDistance;
