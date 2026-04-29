@@ -41,8 +41,10 @@ public class NemesisAutoBuilder {
 
         autoChooser = new SendableChooser<>();
         autoChooser.setDefaultOption("None", Commands.none());
-        autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(), RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
-        autoChooser.addOption("IntakeArm FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(), RobotState.getIntakeArm()::setVoltage, RobotState.getIntakeArm()::getCharacterizationVelocity));
+        autoChooser.addOption("Hood FF Characterization", new HoodCharacterization(RobotState.getHood(),
+                RobotState.getHood()::setVoltage, RobotState.getHood()::getCharacterizationVelocity));
+        autoChooser.addOption("IntakeArm FF Characterization", new HoodCharacterization(RobotState.getIntakeArm(),
+                RobotState.getIntakeArm()::setVoltage, RobotState.getIntakeArm()::getCharacterizationVelocity));
         autoChooser.addOption("Turret FF Characterization", new TurretCharacterization(RobotState.getTurret()));
         SmartDashboard.putData("Auto Chooser", autoChooser);
 
@@ -294,18 +296,19 @@ public class NemesisAutoBuilder {
         }
 
         // if (choreoStartATrench.isPresent()) {
-        //     Command postPathActions = Commands.parallel(
-        //             Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
-        //             new frc.robot.commands.Shoot(),
-        //             new frc.robot.commands.IntakeJiggle(),
-        //             RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
-        //     new NemesisAutoBuilder("Start A Trench")
-        //             .startWith(choreoStartATrench.get())
-        //             .thenAction(postPathActions)
-        //             .buildAndRegister();
-        //     registerAutoPath("Start A Trench", "StartATrench");
+        // Command postPathActions = Commands.parallel(
+        // Commands.run(() ->
+        // RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+        // new frc.robot.commands.Shoot(),
+        // new frc.robot.commands.IntakeJiggle(),
+        // RobotState.getIntake().runIntake0Voltage(SubsystemConstants.Intake0ConstantsMilano.INTAKE_VOLTAGE));
+        // new NemesisAutoBuilder("Start A Trench")
+        // .startWith(choreoStartATrench.get())
+        // .thenAction(postPathActions)
+        // .buildAndRegister();
+        // registerAutoPath("Start A Trench", "StartATrench");
         // } else {
-        //     Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
+        // Logger.recordOutput("Auto/Choreo/StartATrenchNotFound", true);
         // }
 
         Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrenchReturn = AutoConfig.getPath("StartATrenchReturn");
@@ -643,7 +646,8 @@ public class NemesisAutoBuilder {
                 Command deployAndRunIntakeSA = Commands.parallel(
                         IntakeFactory.deployIntake(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeSA));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(),
+                        deployAndRunIntakeSA));
 
                 Command shootAndJiggleSA = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -684,7 +688,8 @@ public class NemesisAutoBuilder {
                 Command deployAndRunIntakeSC = Commands.parallel(
                         IntakeFactory.deployIntake(),
                         RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(), deployAndRunIntakeSC));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(2), trajectory.getTotalTime(),
+                        deployAndRunIntakeSC));
 
                 Command shootAndJiggleSC = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -806,8 +811,9 @@ public class NemesisAutoBuilder {
         } else {
             Logger.recordOutput("Auto/Choreo/DoubleSwipeTrenchCNotFound", true);
         }
-      // StartATrenchReturnBump — same commands as StartATrenchReturn
-        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrenchReturnBump = AutoConfig.getPath("StartATrenchReturnBump");
+        // StartATrenchReturnBump — same commands as StartATrenchReturn
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartATrenchReturnBump = AutoConfig
+                .getPath("StartATrenchReturnBump");
         Optional<Command> choreoStartATrenchReturnBump = Optional.empty();
         if (choreoPathStartATrenchReturnBump.isPresent()) {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathStartATrenchReturnBump.get();
@@ -850,7 +856,8 @@ public class NemesisAutoBuilder {
         }
 
         // StartCTrenchReturnBump — same commands as StartCTrenchReturn
-        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartCTrenchReturnBump = AutoConfig.getPath("StartCTrenchReturnBump");
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathStartCTrenchReturnBump = AutoConfig
+                .getPath("StartCTrenchReturnBump");
         Optional<Command> choreoStartCTrenchReturnBump = Optional.empty();
         if (choreoPathStartCTrenchReturnBump.isPresent()) {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathStartCTrenchReturnBump.get();
@@ -890,6 +897,194 @@ public class NemesisAutoBuilder {
             registerAutoPath("Start C Trench Return Bump", "StartCTrenchReturnBump");
         } else {
             Logger.recordOutput("Auto/Choreo/StartCTrenchReturnBumpNotFound", true);
+        }
+
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathLeftBump2 = AutoConfig.getPath("LeftBump2");
+        Optional<Command> choreoLeftBump2 = Optional.empty();
+        if (choreoPathLeftBump2.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathLeftBump2.get();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/LeftBump2/WaypointCount", waypointTimes.size());
+            if (waypointTimes.size() >= 9) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command deployAndRunIntakeLB2 = Commands.parallel(
+                        IntakeFactory.deployIntakeWithFF(),
+                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+                timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeLB2));
+
+                Command shootHubLB2 = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(2), shootHubLB2));
+
+                Command shootAndJiggleLB2 = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleLB2));
+
+                choreoLeftBump2 = AutoConfig.buildChoreoAutoWithTimedActions("LeftBump2", timedActions);
+            }
+        }
+        if (choreoLeftBump2.isEmpty()) {
+            choreoLeftBump2 = AutoConfig.buildChoreoAuto("LeftBump2");
+        }
+        if (choreoLeftBump2.isPresent()) {
+            Command postLB2 = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new Shoot(),
+                    new IntakeJiggle(),
+                    RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Left Bump 2")
+                    .startWith(choreoLeftBump2.get())
+                    .thenAction(postLB2)
+                    .buildAndRegister();
+            registerAutoPath("Left Bump 2", "LeftBump2");
+        } else {
+            Logger.recordOutput("Auto/Choreo/LeftBump2NotFound", true);
+        }
+
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathRightBump2 = AutoConfig.getPath("RightBump2");
+        Optional<Command> choreoRightBump2 = Optional.empty();
+        if (choreoPathRightBump2.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathRightBump2.get();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/RightBump2/WaypointCount", waypointTimes.size());
+            if (waypointTimes.size() >= 9) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command deployAndRunIntakeRB2 = Commands.parallel(
+                        IntakeFactory.deployIntakeWithFF(),
+                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+                timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeRB2));
+
+                Command shootHubRB2 = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(2), shootHubRB2));
+
+                Command shootAndJiggleRB2 = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleRB2));
+
+                choreoRightBump2 = AutoConfig.buildChoreoAutoWithTimedActions("RightBump2", timedActions);
+            }
+        }
+        if (choreoRightBump2.isEmpty()) {
+            choreoRightBump2 = AutoConfig.buildChoreoAuto("RightBump2");
+        }
+        if (choreoRightBump2.isPresent()) {
+            Command postRB2 = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new Shoot(),
+                    new IntakeJiggle(),
+                    RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Right Bump 2")
+                    .startWith(choreoRightBump2.get())
+                    .thenAction(postRB2)
+                    .buildAndRegister();
+            registerAutoPath("Right Bump 2", "RightBump2");
+        } else {
+            Logger.recordOutput("Auto/Choreo/RightBump2NotFound", true);
+        }
+
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathLeftBumpTrench = AutoConfig.getPath("LeftBumpTrench");
+        Optional<Command> choreoLeftBumpTrench = Optional.empty();
+        if (choreoPathLeftBumpTrench.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathLeftBumpTrench.get();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/LeftBumpTrench/WaypointCount", waypointTimes.size());
+            if (waypointTimes.size() >= 10) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command deployAndRunIntakeLBT = Commands.parallel(
+                        IntakeFactory.deployIntakeWithFF(),
+                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+                timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeLBT));
+
+                Command shootHubLBT = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(3), shootHubLBT));
+
+                Command shootAndJiggleLBT = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(9), 30.0, shootAndJiggleLBT));
+
+                choreoLeftBumpTrench = AutoConfig.buildChoreoAutoWithTimedActions("LeftBumpTrench", timedActions);
+            }
+        }
+        if (choreoLeftBumpTrench.isEmpty()) {
+            choreoLeftBumpTrench = AutoConfig.buildChoreoAuto("LeftBumpTrench");
+        }
+        if (choreoLeftBumpTrench.isPresent()) {
+            Command postLBT = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new Shoot(),
+                    new IntakeJiggle(),
+                    RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Left Bump Trench")
+                    .startWith(choreoLeftBumpTrench.get())
+                    .thenAction(postLBT)
+                    .buildAndRegister();
+            registerAutoPath("Left Bump Trench", "LeftBumpTrench");
+        } else {
+            Logger.recordOutput("Auto/Choreo/LeftBumpTrenchNotFound", true);
+        }
+
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathRightBumpTrench = AutoConfig.getPath("RightBumpTrench");
+        Optional<Command> choreoRightBumpTrench = Optional.empty();
+        if (choreoPathRightBumpTrench.isPresent()) {
+            AutoConfig.ChoreoTrajectory trajectory = choreoPathRightBumpTrench.get();
+            List<Double> waypointTimes = trajectory.getWaypointTimes();
+            Logger.recordOutput("Auto/Choreo/RightBumpTrench/WaypointCount", waypointTimes.size());
+            if (waypointTimes.size() >= 10) {
+                List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
+
+                Command deployAndRunIntakeRBT = Commands.parallel(
+                        IntakeFactory.deployIntakeWithFF(),
+                        RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+                timedActions.add(new AutoConfig.TimedAction(0, trajectory.getTotalTime(), deployAndRunIntakeRBT));
+
+                Command shootHubRBT = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(3), shootHubRBT));
+
+                Command shootAndJiggleRBT = Commands.parallel(
+                        Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                        new Shoot(),
+                        new IntakeJiggle());
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(9), 30.0, shootAndJiggleRBT));
+
+                choreoRightBumpTrench = AutoConfig.buildChoreoAutoWithTimedActions("RightBumpTrench", timedActions);
+            }
+        }
+        if (choreoRightBumpTrench.isEmpty()) {
+            choreoRightBumpTrench = AutoConfig.buildChoreoAuto("RightBumpTrench");
+        }
+        if (choreoRightBumpTrench.isPresent()) {
+            Command postRBT = Commands.parallel(
+                    Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
+                    new Shoot(),
+                    new IntakeJiggle(),
+                    RobotState.getIntake().runIntakeVoltage(SubsystemConstants.IntakeConstants.INTAKE_VOLTAGE));
+            new NemesisAutoBuilder("Right Bump Trench")
+                    .startWith(choreoRightBumpTrench.get())
+                    .thenAction(postRBT)
+                    .buildAndRegister();
+            registerAutoPath("Right Bump Trench", "RightBumpTrench");
+        } else {
+            Logger.recordOutput("Auto/Choreo/RightBumpTrenchNotFound", true);
         }
 
         Logger.recordOutput("Auto/Builder/TotalRegistered", autoRegistry.size());
