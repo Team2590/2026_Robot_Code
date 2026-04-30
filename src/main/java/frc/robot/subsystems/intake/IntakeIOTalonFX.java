@@ -23,6 +23,7 @@ public class IntakeIOTalonFX implements IntakeIO {
   private StatusSignal<AngularVelocity> velocityRoPS;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
+  private StatusSignal<Current> followerSupplyCurrent;
 
   public IntakeIOTalonFX(
       int leaderCanId,
@@ -72,10 +73,11 @@ public class IntakeIOTalonFX implements IntakeIO {
     velocityRoPS = leader.getVelocity();
     appliedVoltage = leader.getMotorVoltage();
     supplyCurrent = leader.getSupplyCurrent();
+    followerSupplyCurrent = follower.getSupplyCurrent();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent
+        50.0, positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, followerSupplyCurrent
     // cancoderPosition,
     // cancoderAbsPosition
     );
@@ -86,12 +88,13 @@ public class IntakeIOTalonFX implements IntakeIO {
   @Override
   public void updateInputs(IntakeIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        positionRotations, velocityRoPS, appliedVoltage, supplyCurrent)
+        positionRotations, velocityRoPS, appliedVoltage, supplyCurrent, followerSupplyCurrent)
         .isOK();
     inputs.positionRads = Units.rotationsToRadians(positionRotations.getValueAsDouble()) / reduction;
     inputs.velocityRadsPerSec = Units.rotationsToRadians(velocityRoPS.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
   }
 
   @Override

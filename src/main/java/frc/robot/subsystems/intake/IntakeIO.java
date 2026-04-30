@@ -10,6 +10,7 @@ public interface IntakeIO {
     public double velocityRadsPerSec = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;
+    public double followerSupplyCurrentAmps = 0.0;
   }
 
   public void stop();

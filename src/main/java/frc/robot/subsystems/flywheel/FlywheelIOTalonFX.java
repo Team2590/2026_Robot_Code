@@ -28,6 +28,7 @@ public class FlywheelIOTalonFX implements FlywheelIO {
   private StatusSignal<AngularVelocity> velocity;
   private StatusSignal<Voltage> appliedVoltage;
   private StatusSignal<Current> supplyCurrent;
+  private StatusSignal<Current> followerSupplyCurrent;
 
   private LoggedTunableNumber kS = new LoggedTunableNumber("Flywheel/kS", 0.35);
   private LoggedTunableNumber kV = new LoggedTunableNumber("Flywheel/kV", 0.123);
@@ -110,20 +111,22 @@ public class FlywheelIOTalonFX implements FlywheelIO {
     velocity = leader.getVelocity();
     appliedVoltage = leader.getMotorVoltage();
     supplyCurrent = leader.getSupplyCurrent();
+    followerSupplyCurrent = follower.getSupplyCurrent();
     this.reduction = reduction;
 
     BaseStatusSignal.setUpdateFrequencyForAll(
-        50.0, position, velocity, appliedVoltage, supplyCurrent);
+        50.0, position, velocity, appliedVoltage, supplyCurrent, followerSupplyCurrent);
   }
 
   @Override
   public void updateInputs(FlywheelIOInputs inputs) {
     inputs.connected = BaseStatusSignal.refreshAll(
-        position, velocity, appliedVoltage, supplyCurrent)
+        position, velocity, appliedVoltage, supplyCurrent, followerSupplyCurrent)
         .isOK();
     inputs.velocityRPM = (velocity.getValueAsDouble() / reduction) * 60;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
     inputs.supplyCurrentAmps = supplyCurrent.getValueAsDouble();
+    inputs.followerSupplyCurrentAmps = followerSupplyCurrent.getValueAsDouble();
     inputs.targetRPM = targetRPM;
     updateTunableNumbers();
   }
