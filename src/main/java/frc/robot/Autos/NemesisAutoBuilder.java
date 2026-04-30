@@ -923,7 +923,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleLB2));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), 30.0, shootAndJiggleLB2));
 
                 choreoLeftBump2 = AutoConfig.buildChoreoAutoWithTimedActions("LeftBump2", timedActions);
             }
@@ -970,7 +970,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleRB2));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(7), 30.0, shootAndJiggleRB2));
 
                 choreoRightBump2 = AutoConfig.buildChoreoAutoWithTimedActions("RightBump2", timedActions);
             }
@@ -999,7 +999,7 @@ public class NemesisAutoBuilder {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathLeftBumpTrench.get();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/LeftBumpTrench/WaypointCount", waypointTimes.size());
-            if (waypointTimes.size() >= 10) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeLBT = Commands.parallel(
@@ -1011,13 +1011,13 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(3), shootHubLBT));
+                timedActions.add(new AutoConfig.TimedAction(0, waypointTimes.get(3), shootHubLBT));
 
                 Command shootAndJiggleLBT = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(9), 30.0, shootAndJiggleLBT));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleLBT));
 
                 choreoLeftBumpTrench = AutoConfig.buildChoreoAutoWithTimedActions("LeftBumpTrench", timedActions);
             }
@@ -1046,7 +1046,7 @@ public class NemesisAutoBuilder {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathRightBumpTrench.get();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/RightBumpTrench/WaypointCount", waypointTimes.size());
-            if (waypointTimes.size() >= 10) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeRBT = Commands.parallel(
@@ -1064,7 +1064,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(9), 30.0, shootAndJiggleRBT));
+                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(8), 30.0, shootAndJiggleRBT));
 
                 choreoRightBumpTrench = AutoConfig.buildChoreoAutoWithTimedActions("RightBumpTrench", timedActions);
             }
@@ -1128,7 +1128,7 @@ public class NemesisAutoBuilder {
             Logger.recordOutput("Auto/Choreo/LeftBumpDepotNotFound", true);
         }
 
-    Optional<AutoConfig.ChoreoTrajectory> choreoPathRightDepot = AutoConfig.getPath("RightBumpDepot");
+        Optional<AutoConfig.ChoreoTrajectory> choreoPathRightDepot = AutoConfig.getPath("RightBumpDepot");
         Optional<Command> choreoRightBumpDepot = Optional.empty();
         if (choreoPathRightDepot.isPresent()) {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathRightDepot.get();
