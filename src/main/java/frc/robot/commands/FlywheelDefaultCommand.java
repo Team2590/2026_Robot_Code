@@ -11,7 +11,7 @@ public class FlywheelDefaultCommand extends Command {
 
   @Override
     public void initialize() {
-        resetTime = Timer.getTimestamp();
+        resetTime = Timer.getTimestamp() + 2;
     }
 
   public FlywheelDefaultCommand() {
