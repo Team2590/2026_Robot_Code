@@ -59,8 +59,7 @@ public class HoodIOTalonFX implements HoodIO {
     slot0Configs = cfg.Slot0;
     motionMagicConfigs = cfg.MotionMagic;
 
-    cfg.MotorOutput.Inverted =
-        invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
+    cfg.MotorOutput.Inverted = invert ? InvertedValue.Clockwise_Positive : InvertedValue.CounterClockwise_Positive;
     cfg.MotorOutput.NeutralMode = brake ? NeutralModeValue.Brake : NeutralModeValue.Coast;
     cfg.CurrentLimits.SupplyCurrentLimit = currentLimitAmps;
     cfg.CurrentLimits.SupplyCurrentLimitEnable = true;
@@ -90,17 +89,17 @@ public class HoodIOTalonFX implements HoodIO {
 
     BaseStatusSignal.setUpdateFrequencyForAll(
         50.0, position, velocity, appliedVoltage, supplyCurrent
-        // cancoderPosition,
-        // cancoderAbsPosition
-        );
+    // cancoderPosition,
+    // cancoderAbsPosition
+    );
     talon.optimizeBusUtilization(0, 1);
   }
 
   public void updateInputs(HoodIOInputs inputs) {
     inputs.connected =
         BaseStatusSignal.refreshAll(
-                position, velocity, appliedVoltage, supplyCurrent)
-            .isOK();
+        position, velocity, appliedVoltage, supplyCurrent)
+        .isOK();
     inputs.positionDegrees = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
     inputs.velocityDegreesPerSec = Units.rotationsToDegrees(velocity.getValueAsDouble()) / reduction;
     inputs.appliedVoltage = appliedVoltage.getValueAsDouble();
@@ -193,8 +192,16 @@ public class HoodIOTalonFX implements HoodIO {
 
   @Override
   public void setPositionDegreesTuning() {
-    talon.setControl(mmv.withPosition(Units.degreesToRotations(hoodSetpoint.get()) * reduction));
-    this.targetDegrees = hoodSetpoint.get();
+    double limitedSetpoint = hoodSetpoint.get();
+    if (hoodSetpoint.get() > PhysicalConstants.HOOD_MAX) {
+      limitedSetpoint = PhysicalConstants.HOOD_MAX;
+    } else if (hoodSetpoint.get() < PhysicalConstants.HOOD_MIN) {
+      limitedSetpoint = PhysicalConstants.HOOD_MIN;
+    } else {
+      talon.setControl(mmv.withPosition(Units.degreesToRotations(limitedSetpoint) * reduction));
+    }
+    talon.setControl(mmv.withPosition(Units.degreesToRotations(limitedSetpoint) * reduction));
+    this.targetDegrees = limitedSetpoint;
   }
 
   public void setVoltage(double volts) {

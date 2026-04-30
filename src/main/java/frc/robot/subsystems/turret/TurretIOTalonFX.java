@@ -144,7 +144,7 @@ public class TurretIOTalonFX implements TurretIO {
         cfg.MotorOutput.NeutralMode = NeutralModeValue.Coast;
       }
     }
-    
+
     updateTunableNumbers();
   }
 
@@ -225,11 +225,22 @@ public class TurretIOTalonFX implements TurretIO {
   @Override
   public void setPositionDegreesTuning() {
     double angleDeg = Units.rotationsToDegrees(position.getValueAsDouble()) / reduction;
+    double limitedSetpoint = turretSetpoint.get();
+    if (turretSetpoint.get() > SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT) {
+      limitedSetpoint = SubsystemConstants.TurretConstants.TURRET_COUNTER_CLOCKWISE_LIMIT - 0.5;
+    } else if (turretSetpoint.get() < -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT) {
+      limitedSetpoint = -SubsystemConstants.TurretConstants.TURRET_CLOCKWISE_LIMIT + 0.5;
+    } else {
+      talon.setControl(
+          motionMagicRequest
+              .withPosition(Units.degreesToRotations(limitedSetpoint) * reduction)
+              .withFeedForward(springCompensationVolts(angleDeg)));
+    }
     talon.setControl(
         motionMagicRequest
-            .withPosition(Units.degreesToRotations(turretSetpoint.get()) * reduction)
+            .withPosition(Units.degreesToRotations(limitedSetpoint) * reduction)
             .withFeedForward(springCompensationVolts(angleDeg)));
-    this.targetDegrees = turretSetpoint.get();
+    this.targetDegrees = limitedSetpoint;
   }
 
   @Override
