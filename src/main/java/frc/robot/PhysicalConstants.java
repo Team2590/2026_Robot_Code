@@ -22,5 +22,5 @@ public class PhysicalConstants {
 
   public static final Translation2d ROBOT_TO_TURRET = new Translation2d(Units.inchesToMeters(7), 0.0);
   public static final double HOOD_MIN = 15.0;
-  public static final double HOOD_MAX = 41.5;
+  public static final double HOOD_MAX = 41.0;
 }

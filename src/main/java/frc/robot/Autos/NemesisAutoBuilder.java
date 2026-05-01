@@ -905,7 +905,7 @@ public class NemesisAutoBuilder {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathLeftBump2.get();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/LeftBump2/WaypointCount", waypointTimes.size());
-            if (waypointTimes.size() >= 9) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeLB2 = Commands.parallel(
@@ -917,7 +917,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(2), shootHubLB2));
+                timedActions.add(new AutoConfig.TimedAction(0, waypointTimes.get(2), shootHubLB2));
 
                 Command shootAndJiggleLB2 = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -952,7 +952,7 @@ public class NemesisAutoBuilder {
             AutoConfig.ChoreoTrajectory trajectory = choreoPathRightBump2.get();
             List<Double> waypointTimes = trajectory.getWaypointTimes();
             Logger.recordOutput("Auto/Choreo/RightBump2/WaypointCount", waypointTimes.size());
-            if (waypointTimes.size() >= 9) {
+            if (waypointTimes.size() >= 3) {
                 List<AutoConfig.TimedAction> timedActions = new ArrayList<>();
 
                 Command deployAndRunIntakeRB2 = Commands.parallel(
@@ -964,7 +964,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(2), shootHubRB2));
+                timedActions.add(new AutoConfig.TimedAction(0, waypointTimes.get(2), shootHubRB2));
 
                 Command shootAndJiggleRB2 = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
@@ -1058,7 +1058,7 @@ public class NemesisAutoBuilder {
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
                         new Shoot(),
                         new IntakeJiggle());
-                timedActions.add(new AutoConfig.TimedAction(waypointTimes.get(1), waypointTimes.get(3), shootHubRBT));
+                timedActions.add(new AutoConfig.TimedAction(0, waypointTimes.get(3), shootHubRBT));
 
                 Command shootAndJiggleRBT = Commands.parallel(
                         Commands.run(() -> RobotState.setShootTarget(RobotState.ShootTarget.SCORING_HUB)),
