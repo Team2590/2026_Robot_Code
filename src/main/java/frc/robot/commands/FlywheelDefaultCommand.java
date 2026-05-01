@@ -10,9 +10,9 @@ public class FlywheelDefaultCommand extends Command {
   private double resetTime = 0;
 
   @Override
-    public void initialize() {
-        resetTime = Timer.getTimestamp() + 2;
-    }
+  public void initialize() {
+    resetTime = Timer.getTimestamp();
+  }
 
   public FlywheelDefaultCommand() {
     addRequirements(RobotState.getFlywheel());
