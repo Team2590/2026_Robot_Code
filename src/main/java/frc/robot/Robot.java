@@ -62,9 +62,9 @@ public class Robot extends LoggedRobot {
     }
     Logger.recordMetadata("ProjectName", "2026_Robot_Code");
     Logger.recordMetadata("GitSHA", BuildInfo.GIT_SHA);
-    Logger.recordMetadata("GitSHAShort", BuildInfo.GIT_SHA_SHORT);
     Logger.recordMetadata("GitBranch", BuildInfo.GIT_BRANCH);
     Logger.recordMetadata("GitDirty", Boolean.toString(BuildInfo.GIT_DIRTY));
+    Logger.recordMetadata("GitPushed", Boolean.toString(BuildInfo.GIT_PUSHED));
 
     Logger.start();
     robotState = new RobotState();
