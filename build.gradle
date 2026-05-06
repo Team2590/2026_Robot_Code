@@ -62,6 +62,7 @@ def getGitValue = { List<String> command, String fallback = "UNKNOWN" ->
 }
 
 tasks.register('generateBuildInfo') {
+    outputs.upToDateWhen { false }
     outputs.dir(buildInfoDir)
     doLast {
         def packageDir = new File(buildInfoDir, 'frc/robot')
