@@ -1,5 +1,6 @@
 package frc.robot.subsystems.localization;
 
+import frc.robot.PhysicalConstants;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Quaternion;
@@ -36,6 +37,7 @@ public class LocalizationIOQuestNav implements LocalizationIO {
 
   // Tilt tracking for Quest validity detection
   private static final double TILT_THRESHOLD_RAD = Math.toRadians(10);
+  private static final double FIELD_BOUNDARY_BUFFER = 0.1;
   private boolean questInvalid = false;
 
   private final RollingAveragePose2d rollingAvg = new RollingAveragePose2d(10);
@@ -145,7 +147,14 @@ public class LocalizationIOQuestNav implements LocalizationIO {
   }
 
   public boolean isQuestInvalid() {
-    return questInvalid;
+    return questInvalid || isOutsideField();
+  }
+  private boolean isOutsideField() {
+    double x = robotPose.getX();
+    double y = robotPose.getY();
+    double maxX = PhysicalConstants.FIELD_LENGTH + FIELD_BOUNDARY_BUFFER;
+    double maxY = PhysicalConstants.FIELD_WIDTH + FIELD_BOUNDARY_BUFFER;
+    return x < -FIELD_BOUNDARY_BUFFER || x > maxX || y < -FIELD_BOUNDARY_BUFFER || y > maxY;
   }
 
   /**

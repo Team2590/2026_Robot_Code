@@ -10,6 +10,7 @@ public interface FlywheelIO {
     public double velocityRPM = 0.0;
     public double appliedVoltage = 0.0;
     public double supplyCurrentAmps = 0.0;
+    public double followerSupplyCurrentAmps = 0.0;
     public double batteryVoltage = 0.0;
   }
 

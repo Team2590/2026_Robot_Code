@@ -80,10 +80,10 @@ public class ShootWhileMove {
     hoodAngleMap.put(6.6016039, Rotation2d.fromDegrees(41.0));
     hoodAngleMap.put(6.8905955, Rotation2d.fromDegrees(41.0));
     hoodAngleMap.put(7.1685952, Rotation2d.fromDegrees(41.0));
-    hoodAngleMap.put(7.4845547, Rotation2d.fromDegrees(41.5));
-    hoodAngleMap.put(7.7727586, Rotation2d.fromDegrees(41.5));
-    hoodAngleMap.put(8.1080494, Rotation2d.fromDegrees(41.5));
-    hoodAngleMap.put(8.3209159, Rotation2d.fromDegrees(41.5));
+    hoodAngleMap.put(7.4845547, Rotation2d.fromDegrees(41.0));
+    hoodAngleMap.put(7.7727586, Rotation2d.fromDegrees(41.0));
+    hoodAngleMap.put(8.1080494, Rotation2d.fromDegrees(41.0));
+    hoodAngleMap.put(8.3209159, Rotation2d.fromDegrees(41.0));
 
     flywheelSpeedMap.put(1.4718244, 1230.0);
     flywheelSpeedMap.put(1.7935466, 1280.0);
