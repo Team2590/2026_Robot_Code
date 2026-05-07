@@ -60,8 +60,12 @@ public class Robot extends LoggedRobot {
         Logger.addDataReceiver(new NT4Publisher());
         break;
     }
-    Logger.recordMetadata("ProjectName", "2026_Robot_Code"); // Set a metadata value
-    
+    Logger.recordMetadata("ProjectName", "2026_Robot_Code");
+    Logger.recordMetadata("GitSHA", BuildInfo.GIT_SHA);
+    Logger.recordMetadata("GitBranch", BuildInfo.GIT_BRANCH);
+    Logger.recordMetadata("GitDirty", Boolean.toString(BuildInfo.GIT_DIRTY));
+    Logger.recordMetadata("GitPushed", Boolean.toString(BuildInfo.GIT_PUSHED));
+
     Logger.start();
     robotState = new RobotState();
     m_robotContainer = new RobotContainer();

@@ -43,6 +43,66 @@ deploy {
 
 def deployArtifact = deploy.targets.roborio.artifacts.frcJava
 
+def buildInfoDir = file("$buildDir/generated/sources/buildInfo/java")
+
+def getGitValue = { List<String> command, String fallback = "UNKNOWN" ->
+    def stdout = new ByteArrayOutputStream()
+    try {
+        exec {
+            commandLine command
+            standardOutput = stdout
+            errorOutput = new ByteArrayOutputStream()
+            ignoreExitValue = true
+        }
+        def value = stdout.toString().trim()
+        return value ? value : fallback
+    } catch (Exception ignored) {
+        return fallback
+    }
+}
+
+def runGitCommand = { List<String> command ->
+    try {
+        def result = exec {
+            commandLine command
+            errorOutput = new ByteArrayOutputStream()
+            ignoreExitValue = true
+        }
+        return result.exitValue
+    } catch (Exception ignored) {
+        return 1
+    }
+}
+
+tasks.register('generateBuildInfo') {
+    outputs.upToDateWhen { false }
+    outputs.dir(buildInfoDir)
+    doLast {
+        def packageDir = new File(buildInfoDir, 'frc/robot')
+        packageDir.mkdirs()
+
+        def gitSha = getGitValue(['git', 'rev-parse', 'HEAD'])
+        def gitBranch = getGitValue(['git', 'rev-parse', '--abbrev-ref', 'HEAD'])
+        def gitDirty = getGitValue(['git', 'status', '--porcelain'], '') ? 'true' : 'false'
+        def hasUpstream = runGitCommand(['git', 'rev-parse', '--verify', '@{u}']) == 0
+        def gitPushed = hasUpstream && runGitCommand(['git', 'merge-base', '--is-ancestor', 'HEAD', '@{u}']) == 0 ? 'true' : 'false'
+
+        new File(packageDir, 'BuildInfo.java').text = """package frc.robot;
+
+public final class BuildInfo {
+    public static final String GIT_SHA = \"${gitSha}\";
+    public static final String GIT_BRANCH = \"${gitBranch}\";
+    public static final boolean GIT_DIRTY = ${gitDirty};
+    public static final boolean GIT_PUSHED = ${gitPushed};
+
+    private BuildInfo() {}
+}
+"""
+    }
+}
+
+sourceSets.main.java.srcDir(buildInfoDir)
+
 // Set to true to use debug for all targets including JNI, which will drastically impact
 // performance.
 wpi.java.debugJni = false
@@ -112,6 +172,8 @@ jar {
 deployArtifact.jarTask = jar
 wpi.java.configureExecutableTasks(jar)
 wpi.java.configureTestTasks(test)
+
+compileJava.dependsOn(tasks.named('generateBuildInfo'))
 
 // Configure string concat to always inline compile
 tasks.withType(JavaCompile) {
