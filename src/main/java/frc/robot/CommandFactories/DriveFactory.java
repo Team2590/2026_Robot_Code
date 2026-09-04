@@ -21,9 +21,9 @@ public class DriveFactory {
 
     return DriveCommands.joystickDrive(
             RobotState.getDrive(),
-            () -> -RobotContainer.getLeftJoystick().getY(),
-            () -> -RobotContainer.getLeftJoystick().getX(),
-            () -> -RobotContainer.getRightJoystick().getX())
+            () -> -RobotContainer.getXboxController().getLeftY(),
+            () -> -RobotContainer.getXboxController().getLeftX(),
+            () -> -RobotContainer.getXboxController().getRightX())
         .withName("Joystick Drive");
   }
 
