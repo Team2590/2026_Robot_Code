@@ -26,10 +26,6 @@ import frc.robot.util.FuelVisualizer;
 import lombok.Getter;
 
 public class RobotContainer {
-  // @Getter
-  // private static final CommandJoystick leftJoystick = new CommandJoystick(0);
-  // @Getter
-  // private static final CommandJoystick rightJoystick = new CommandJoystick(1);
   @Getter
   private static final CommandXboxController xboxController = new CommandXboxController(2);
 
