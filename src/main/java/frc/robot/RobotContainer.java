@@ -59,7 +59,11 @@ public class RobotContainer {
     xboxController.a().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
     xboxController.povLeft().onTrue(AllianceShiftUtil.weWonAuto());
     xboxController.povRight().onTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
+
+    // Top left paddle
     xboxController.povDown().onTrue(IntakeFactory.stopIntake());
+
+    // Top right paddle
     xboxController.povUp().onTrue(IntakeFactory.runOuttake());
   }
 
