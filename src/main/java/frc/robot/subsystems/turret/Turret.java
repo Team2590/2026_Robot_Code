@@ -58,4 +58,8 @@ public class Turret extends SubsystemBase {
   public TurretIO getIO() {
     return turretIO;
   }
+
+  public double getSupplyCurrentAmps() {
+    return inputs.supplyCurrentAmps;
+  }
 }

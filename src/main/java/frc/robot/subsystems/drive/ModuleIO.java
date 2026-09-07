@@ -54,4 +54,6 @@ public interface ModuleIO {
 
   /** Run the turn motor to the specified rotation. */
   public void setTurnPosition(Rotation2d rotation);
+
+  public default void setSupplyLimits(double driveSupplyAmps, double turnSupplyAmps) {}
 }

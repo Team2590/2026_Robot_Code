@@ -58,4 +58,8 @@ public void setVoltage(double voltage) {
 public double getCharacterizationVelocity() {
 return inputs.velocityRotationsPerSecond;
 }
+
+public double getSupplyCurrentAmps() {
+  return inputs.supplyCurrentAmps;
+}
 }

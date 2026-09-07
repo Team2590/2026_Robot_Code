@@ -22,12 +22,16 @@ import edu.wpi.first.math.numbers.N3;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import frc.robot.RobotState;
 import frc.robot.SubsystemConstants;
 import frc.robot.generated.TunerConstantsWrapper;
 import frc.robot.util.LoggedTunableNumber;
+import frc.robot.util.energy.AdaptiveCurrentLimiter;
+import frc.robot.util.energy.CurrentLimits;
 import lombok.Setter;
 
 import java.util.concurrent.locks.Lock;
@@ -72,6 +76,10 @@ public class Drive extends SubsystemBase {
   public static double maxVelocityScaler = 1;
   @Setter
   public static boolean limitAcceleration = false;
+
+  private final AdaptiveCurrentLimiter currentLimiter = new AdaptiveCurrentLimiter();
+  private double adaptiveDriveLimit = CurrentLimits.DRIVE_MAX_AMPS;
+  private double adaptiveTurnLimit = CurrentLimits.TURN_MAX_AMPS;
   
   public Drive(
       GyroIO gyroIO,
@@ -164,6 +172,8 @@ public class Drive extends SubsystemBase {
       // Apply update
       poseEstimator.updateWithTime(sampleTimestamps[i], rawGyroRotation, odometryModulePositions);
     }
+
+    updateAdaptiveCurrentLimits();
   }
 
   /**
@@ -328,6 +338,45 @@ public class Drive extends SubsystemBase {
   /** Returns the maximum angular speed in radians per sec. */
   public double getMaxAngularSpeedRadPerSec() {
     return getMaxLinearSpeedMetersPerSec() / constantsWrapper.getDriveBaseRadius();
+  }
+
+  public double getDriveSupplyCurrentAmps() {
+    double total = 0.0;
+    for (Module module : modules) {
+      total += Math.abs(module.getDriveSupplyAmps());
+    }
+    return total;
+  }
+
+  @AutoLogOutput(key = "AdaptiveLimits/DriveLimit")
+  public double getAdaptiveDriveLimit() {
+    return adaptiveDriveLimit;
+  }
+
+  @AutoLogOutput(key = "AdaptiveLimits/TurnLimit")
+  public double getAdaptiveTurnLimit() {
+    return adaptiveTurnLimit;
+  }
+
+  private void updateAdaptiveCurrentLimits() {
+    double other = 0.0;
+    if (RobotState.getIntake() != null) other += Math.abs(RobotState.getIntake().getSupplyCurrentAmps());
+    if (RobotState.getIntakeArm() != null) other += Math.abs(RobotState.getIntakeArm().getSupplyCurrentAmps());
+    if (RobotState.getSpindexer() != null) other += Math.abs(RobotState.getSpindexer().getSupplyCurrentAmps());
+    if (RobotState.getFeeder() != null) other += Math.abs(RobotState.getFeeder().getSupplyCurrentAmps());
+    if (RobotState.getTurret() != null) other += Math.abs(RobotState.getTurret().getSupplyCurrentAmps());
+    if (RobotState.getHood() != null) other += Math.abs(RobotState.getHood().getSupplyCurrentAmps());
+    if (RobotState.getFlywheel() != null) other += Math.abs(RobotState.getFlywheel().getSupplyCurrentAmps());
+
+    other += Math.abs(RobotController.getInputCurrent()) + 1.0;
+
+    double driveCurrent = getDriveSupplyCurrentAmps();
+    currentLimiter.update(other, driveCurrent);
+    adaptiveDriveLimit = currentLimiter.getDriveLimit();
+    adaptiveTurnLimit = currentLimiter.getTurnLimit();
+    for (Module module : modules) {
+      module.setSupplyLimits(adaptiveDriveLimit, adaptiveTurnLimit);
+    }
   }
 
   /** Returns an array of module translations. */
