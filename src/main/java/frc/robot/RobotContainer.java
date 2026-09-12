@@ -27,7 +27,7 @@ import lombok.Getter;
 
 public class RobotContainer {
   @Getter
-  private static final CommandXboxController xboxController = new CommandXboxController(2);
+  private static final CommandXboxController xboxController = new CommandXboxController(0);
 
   private static final Pose2d RESET_POSE = new Pose2d(12.911, 4.0838, new Rotation2d());
 
