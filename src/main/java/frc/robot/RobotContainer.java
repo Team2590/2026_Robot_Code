@@ -52,9 +52,9 @@ public class RobotContainer {
     xboxController.leftBumper().whileTrue(new IntakeJiggle());
     xboxController.b().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
     xboxController.x().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
-    xboxController.a().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
+    xboxController.a().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
     xboxController.povLeft().onTrue(AllianceShiftUtil.weWonAuto());
-    xboxController.povRight().onTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
+    xboxController.povRight().onTrue(AllianceShiftUtil.weLostAuto());
 
     // Top left paddle
     xboxController.povDown().onTrue(IntakeFactory.stopIntake());
