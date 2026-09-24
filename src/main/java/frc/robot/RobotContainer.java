@@ -27,11 +27,7 @@ import lombok.Getter;
 
 public class RobotContainer {
   @Getter
-  private static final CommandJoystick leftJoystick = new CommandJoystick(0);
-  @Getter
-  private static final CommandJoystick rightJoystick = new CommandJoystick(1);
-  @Getter
-  private static final CommandXboxController xboxController = new CommandXboxController(2);
+  private static final CommandXboxController xboxController = new CommandXboxController(0);
 
   private static final Pose2d RESET_POSE = new Pose2d(12.911, 4.0838, new Rotation2d());
 
@@ -43,30 +39,28 @@ public class RobotContainer {
   public static void configureBindings() {
     RobotState.getDrive().setDefaultCommand(DriveFactory.joystickDrive());
 
-    rightJoystick.button(5)
-        .onTrue(
-            Commands.runOnce(() -> {
-              RobotState.getDrive().setPose(RESET_POSE);
-              RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
-            })
-                .ignoringDisable(true));
-    rightJoystick.trigger().whileTrue(new Shoot());
-    leftJoystick.trigger().onTrue(IntakeFactory.runIntake());
-    leftJoystick.button(2).onTrue(IntakeFactory.stowIntake());
-    leftJoystick.povUp().whileTrue(new ShootOverride());
-    leftJoystick.povDown().whileTrue(Commands.run(() -> {
-      RobotState.getSpindexer().getIO().setVoltage(-SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
-      RobotState.getFeeder().getIO().setVoltage(-SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
-    }));
-    rightJoystick.povUp().whileTrue(new IntakeJiggle());
-    rightJoystick.povDown().whileTrue(RobotState.getHood().lowerHood());
-    rightJoystick.button(4).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
-    rightJoystick.button(3).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
-    rightJoystick.button(2).whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
-    rightJoystick.button(11).onTrue(AllianceShiftUtil.weWonAuto());
-    rightJoystick.button(15).onTrue(AllianceShiftUtil.weLostAuto());
-    leftJoystick.button(3).onTrue(IntakeFactory.stopIntake());
-    leftJoystick.button(4).onTrue(IntakeFactory.runOuttake());
+    xboxController.y().onTrue(
+        Commands.runOnce(() -> {
+          RobotState.getDrive().setPose(RESET_POSE);
+          RobotState.getLocalization().setQuestPose(new Pose3d(RESET_POSE));
+        })
+    );
+
+    xboxController.rightTrigger().whileTrue(new Shoot());
+    xboxController.leftTrigger().onTrue(IntakeFactory.runIntake());
+    xboxController.rightBumper().whileTrue(new ShootOverride());
+    xboxController.leftBumper().whileTrue(new IntakeJiggle());
+    xboxController.b().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointRight(), new Shoot()));
+    xboxController.x().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointLeft(), new Shoot()));
+    xboxController.a().whileTrue(new SequentialCommandGroup(DriveCommands.atShootSetpointMiddle(), new Shoot()));
+    xboxController.povLeft().onTrue(AllianceShiftUtil.weWonAuto());
+    xboxController.povRight().onTrue(AllianceShiftUtil.weLostAuto());
+
+    // Top left paddle
+    xboxController.povDown().onTrue(IntakeFactory.stopIntake());
+
+    // Top right paddle
+    xboxController.povUp().onTrue(IntakeFactory.runOuttake());
   }
 
   public Command getAutonomousCommand() {
