@@ -11,8 +11,10 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Autos.NemesisAutoBuilder;
@@ -37,6 +39,8 @@ public class Robot extends LoggedRobot {
   private String lastDisabledAutoName;
   /** Refreshes auto start pose preview when alliance becomes available or changes. */
   private Optional<Alliance> lastDisabledAlliance = Optional.empty();
+  /** Headless sim: enable robot on first simulationPeriodic after start pose is applied. */
+  private boolean simHarnessEnablePending = false;
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -164,10 +168,41 @@ public class Robot extends LoggedRobot {
   /** This function is called once when the robot is first started up. */
   @Override
   public void simulationInit() {
+    String simAuto = System.getProperty("sim.auto");
+    if (simAuto == null || simAuto.isBlank()) {
+      return;
+    }
+
+    NemesisAutoBuilder.forceSelection(simAuto.trim());
+
+    AllianceStationID station = AllianceStationID.Blue1;
+    String simAlliance = System.getProperty("sim.alliance");
+    if (simAlliance != null && simAlliance.equalsIgnoreCase("red")) {
+      station = AllianceStationID.Red1;
+    }
+
+    DriverStationSim.setDsAttached(true);
+    DriverStationSim.setFmsAttached(true);
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.setAutonomous(true);
+    DriverStationSim.setEnabled(false);
+    DriverStationSim.setEStop(false);
+    DriverStationSim.notifyNewData();
+
+    simHarnessEnablePending = true;
+    Logger.recordOutput("SimHarness/Armed", true);
+    Logger.recordOutput("SimHarness/AllianceStation", station.toString());
   }
 
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
+    if (!simHarnessEnablePending) {
+      return;
+    }
+    simHarnessEnablePending = false;
+    DriverStationSim.setEnabled(true);
+    DriverStationSim.notifyNewData();
+    Logger.recordOutput("SimHarness/Enabled", true);
   }
 }
