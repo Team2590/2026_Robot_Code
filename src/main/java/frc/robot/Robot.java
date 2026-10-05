@@ -14,6 +14,9 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
@@ -42,12 +45,25 @@ public class Robot extends LoggedRobot {
   /** Headless sim: enable robot on first simulationPeriodic after start pose is applied. */
   private boolean simHarnessEnablePending = false;
 
+  /** Driver and operator ports. Button 5 is the Xbox left bumper. */
+  private static final int[] SIM_XBOX_PORTS = {0, 1};
+  private static final int SIM_XBOX_BUTTONS = XboxController.Button.kRightStick.value;
+  private static final int SIM_XBOX_AXES = 6;
+  private static final int SIM_XBOX_POVS = 1;
+
   /**
    * This function is run when the robot is first started up and should be used
    * for any
    * initialization code.
    */
   public Robot() {
+    // Joystick bindings are created below. In sim the ports are empty until we publish
+    // controllers, and the first read logs an unplugged-controller warning.
+    if (RobotBase.isSimulation()) {
+      connectSimXboxControllers();
+      DriverStation.refreshData();
+    }
+
     // Instantiate our RobotContainer. This will perform all our button bindings,
     // and put our
     // autonomous chooser on the dashboard.
@@ -168,6 +184,8 @@ public class Robot extends LoggedRobot {
   /** This function is called once when the robot is first started up. */
   @Override
   public void simulationInit() {
+    connectSimXboxControllers();
+
     String simAuto = System.getProperty("sim.auto");
     if (simAuto == null || simAuto.isBlank()) {
       return;
@@ -197,6 +215,8 @@ public class Robot extends LoggedRobot {
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
+    connectSimXboxControllers();
+
     if (!simHarnessEnablePending) {
       return;
     }
@@ -204,5 +224,31 @@ public class Robot extends LoggedRobot {
     DriverStationSim.setEnabled(true);
     DriverStationSim.notifyNewData();
     Logger.recordOutput("SimHarness/Enabled", true);
+  }
+
+  /**
+   * Headless sim has no driver station, so joystick ports start empty and every button binding
+   * logs an unplugged-controller warning. Present Xbox controllers on the ports the robot reads.
+   * Counts already supplied by the sim GUI are left alone.
+   */
+  private static void connectSimXboxControllers() {
+    boolean updated = false;
+    for (int port : SIM_XBOX_PORTS) {
+      if (DriverStation.getStickButtonCount(port) >= SIM_XBOX_BUTTONS
+          && DriverStation.getStickAxisCount(port) >= SIM_XBOX_AXES
+          && DriverStation.getStickPOVCount(port) >= SIM_XBOX_POVS) {
+        continue;
+      }
+      DriverStationSim.setJoystickButtonCount(port, SIM_XBOX_BUTTONS);
+      DriverStationSim.setJoystickAxisCount(port, SIM_XBOX_AXES);
+      DriverStationSim.setJoystickPOVCount(port, SIM_XBOX_POVS);
+      DriverStationSim.setJoystickIsXbox(port, true);
+      DriverStationSim.setJoystickType(port, GenericHID.HIDType.kXInputGamepad.value);
+      DriverStationSim.setJoystickName(port, "Sim Xbox " + port);
+      updated = true;
+    }
+    if (updated) {
+      DriverStationSim.notifyNewData();
+    }
   }
 }
