@@ -16,6 +16,7 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.RobotBase;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -44,6 +45,13 @@ public class Robot extends LoggedRobot {
   private Optional<Alliance> lastDisabledAlliance = Optional.empty();
   /** Headless sim: enable robot on first simulationPeriodic after start pose is applied. */
   private boolean simHarnessEnablePending = false;
+  /** FPGA time when the headless harness enabled autonomous. */
+  private double simAutoEnabledAtSec = Double.NaN;
+  /** Disable has been requested; exit on the following cycle after commands cancel. */
+  private boolean simAutoDisablePending = false;
+
+  /** Field autonomous period. Headless sim ends when this elapses. */
+  private static final double SIM_AUTO_PERIOD_SEC = 15.0;
 
   /** Driver and operator ports. Button 5 is the Xbox left bumper. */
   private static final int[] SIM_XBOX_PORTS = {0, 1};
@@ -217,13 +225,40 @@ public class Robot extends LoggedRobot {
   public void simulationPeriodic() {
     connectSimXboxControllers();
 
-    if (!simHarnessEnablePending) {
+    if (simHarnessEnablePending) {
+      simHarnessEnablePending = false;
+      simAutoEnabledAtSec = Timer.getFPGATimestamp();
+      DriverStationSim.setMatchTime(SIM_AUTO_PERIOD_SEC);
+      DriverStationSim.setEnabled(true);
+      DriverStationSim.notifyNewData();
+      Logger.recordOutput("SimHarness/Enabled", true);
+      System.out.println("[SimHarness] Autonomous enabled for " + SIM_AUTO_PERIOD_SEC + "s");
       return;
     }
-    simHarnessEnablePending = false;
-    DriverStationSim.setEnabled(true);
+
+    if (Double.isNaN(simAutoEnabledAtSec)) {
+      return;
+    }
+
+    // One full disabled cycle has run, so the scheduler has cancelled the auto.
+    if (simAutoDisablePending) {
+      Logger.recordOutput("SimHarness/Exiting", true);
+      System.out.println("[SimHarness] Autonomous period ended; exiting");
+      Logger.end();
+      System.exit(0);
+    }
+
+    double elapsedSec = Timer.getFPGATimestamp() - simAutoEnabledAtSec;
+    double matchTimeSec = Math.max(0.0, SIM_AUTO_PERIOD_SEC - elapsedSec);
+    DriverStationSim.setMatchTime(matchTimeSec);
+    if (elapsedSec >= SIM_AUTO_PERIOD_SEC) {
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.notifyNewData();
+      simAutoDisablePending = true;
+      Logger.recordOutput("SimHarness/AutoPeriodEnded", true);
+      return;
+    }
     DriverStationSim.notifyNewData();
-    Logger.recordOutput("SimHarness/Enabled", true);
   }
 
   /**
