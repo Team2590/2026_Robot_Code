@@ -14,13 +14,12 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Filesystem;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.FunctionalCommand;
+import frc.robot.Alliance;
 import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
@@ -415,20 +414,14 @@ public final class AutoConfig {
      * PathPlanner default).
      */
     public static Pose2d maybeFlipPose(Pose2d pose) {
-        if (DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red) {
-            return new Pose2d(
-                    FIELD_LENGTH - pose.getX(),
-                    FIELD_WIDTH - pose.getY(),
-                    pose.getRotation().minus(Rotation2d.kPi));
-        }
-        return pose;
+        return Alliance.apply(pose);
     }
 
     /**
      * Returns whether the robot should mirror paths (on red alliance).
      */
     public static boolean shouldMirrorPaths() {
-        return DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red;
+        return Alliance.mirrorsPaths();
     }
 
     public static void configureAutoBuilder() {

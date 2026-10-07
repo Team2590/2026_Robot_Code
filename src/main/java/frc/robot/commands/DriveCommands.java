@@ -14,14 +14,12 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Subsystem;
+import frc.robot.Alliance;
 import frc.robot.SubsystemConstants;
-import frc.robot.FieldConstants;
 import frc.robot.RobotContainer;
 import frc.robot.RobotState;
 import frc.robot.subsystems.drive.Drive;
@@ -89,14 +87,9 @@ public class DriveCommands {
               linearVelocity.getX() * drive.getMaxLinearSpeedMetersPerSec(),
               linearVelocity.getY() * drive.getMaxLinearSpeedMetersPerSec(),
               omega * drive.getMaxAngularSpeedRadPerSec());
-          boolean isFlipped = DriverStation.getAlliance().isPresent()
-              && DriverStation.getAlliance().get() == Alliance.Red;
           drive.runVelocity(
               ChassisSpeeds.fromFieldRelativeSpeeds(
-                  speeds,
-                  isFlipped
-                      ? drive.getRotation().plus(new Rotation2d(Math.PI))
-                      : drive.getRotation()));
+                  speeds, Alliance.driverHeading(drive.getRotation())));
         },
         drive);
   }
@@ -113,14 +106,9 @@ public class DriveCommands {
               xSupplier.getAsDouble() * drive.getMaxLinearSpeedMetersPerSec() * scaleFactor,
               ySupplier.getAsDouble() * drive.getMaxLinearSpeedMetersPerSec() * scaleFactor,
               omegaSupplier.getAsDouble() * drive.getMaxAngularSpeedRadPerSec() * scaleFactor);
-          boolean isFlipped = DriverStation.getAlliance().isPresent()
-              && DriverStation.getAlliance().get() == Alliance.Red;
           drive.runVelocity(
               ChassisSpeeds.fromFieldRelativeSpeeds(
-                  speeds,
-                  isFlipped
-                      ? drive.getRotation().plus(new Rotation2d(Math.PI))
-                      : drive.getRotation()));
+                  speeds, Alliance.driverHeading(drive.getRotation())));
         },
         drive);
   }
@@ -162,14 +150,9 @@ public class DriveCommands {
               linearVelocity.getX() * drive.getMaxLinearSpeedMetersPerSec(),
               linearVelocity.getY() * drive.getMaxLinearSpeedMetersPerSec(),
               omega);
-          boolean isFlipped = DriverStation.getAlliance().isPresent()
-              && DriverStation.getAlliance().get() == Alliance.Red;
           drive.runVelocity(
               ChassisSpeeds.fromFieldRelativeSpeeds(
-                  speeds,
-                  isFlipped
-                      ? drive.getRotation().plus(new Rotation2d(Math.PI))
-                      : drive.getRotation()));
+                  speeds, Alliance.driverHeading(drive.getRotation())));
         },
         drive)
 
@@ -319,37 +302,25 @@ public class DriveCommands {
 
   public static Command atShootSetpointRight() {
     return Commands.runOnce(() -> {
-      if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_BLUE);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_BLUE));
-      } else {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_RIGHT_RED);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_RIGHT_RED));
-      }
+      Pose2d pose = Alliance.shootRight();
+      RobotState.getDrive().setPose(pose);
+      RobotState.getLocalization().setQuestPose(new Pose3d(pose));
     });
   }
 
   public static Command atShootSetpointLeft() {
     return Commands.runOnce(() -> {
-      if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_BLUE);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_BLUE));
-      } else {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_LEFT_RED);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_LEFT_RED));
-      }
+      Pose2d pose = Alliance.shootLeft();
+      RobotState.getDrive().setPose(pose);
+      RobotState.getLocalization().setQuestPose(new Pose3d(pose));
     });
   }
 
   public static Command atShootSetpointMiddle() {
     return Commands.runOnce(() -> {
-      if (DriverStation.getAlliance().isPresent() && DriverStation.getAlliance().get().equals(Alliance.Blue)) {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_MIDDLE_BLUE);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_MIDDLE_BLUE));
-      } else {
-        RobotState.getDrive().setPose(FieldConstants.SHOOT_POSE_MIDDLE_RED);
-        RobotState.getLocalization().setQuestPose(new Pose3d(FieldConstants.SHOOT_POSE_MIDDLE_RED));
-      }
+      Pose2d pose = Alliance.shootMiddle();
+      RobotState.getDrive().setPose(pose);
+      RobotState.getLocalization().setQuestPose(new Pose3d(pose));
     });
   }
 }
