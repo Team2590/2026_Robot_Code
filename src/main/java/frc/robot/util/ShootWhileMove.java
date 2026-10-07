@@ -9,9 +9,7 @@ import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import frc.robot.FieldConstants;
+import frc.robot.Alliance;
 import frc.robot.PhysicalConstants;
 import frc.robot.RobotState;
 import frc.robot.subsystems.localization.Localization;
@@ -147,13 +145,13 @@ public class ShootWhileMove {
     final Pose2d targetPose;
     ShootWhileMoveOutputs outputs;
     if (target == RobotState.ShootTarget.PASSING_DEPOT) {
-      targetPose = getDepotTarget();
+      targetPose = Alliance.depot();
       outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else if (target == RobotState.ShootTarget.PASSING_OUTPOST) {
-      targetPose = getOutpostTarget();
+      targetPose = Alliance.outpost();
       outputs = shootAtPose(targetPose, estimatedPose, robotRelativeVelocity);
     } else {
-      targetPose = new Pose2d(getHubTarget(), new Rotation2d());
+      targetPose = new Pose2d(Alliance.hub(), new Rotation2d());
       outputs = shootAtHub(targetPose, estimatedPose, robotRelativeVelocity);
     }
     return outputs;
@@ -317,33 +315,4 @@ public class ShootWhileMove {
     return uRadial.times(dRadial).plus(uLateral.times(dLateral));
   }
 
-  private static Translation2d getHubTarget() {
-    boolean isRed = DriverStation.getAlliance().isPresent()
-        && DriverStation.getAlliance().get() == Alliance.Red;
-    if (isRed) {
-      return new Translation2d(FieldConstants.Red.HUB_CENTER_X, FieldConstants.Red.HUB_CENTER_Y);
-    } else {
-      return new Translation2d(FieldConstants.Blue.HUB_CENTER_X, FieldConstants.Blue.HUB_CENTER_Y);
-    }
-  }
-
-  private static Pose2d getDepotTarget() {
-    boolean isRed = DriverStation.getAlliance().isPresent()
-        && DriverStation.getAlliance().get() == Alliance.Red;
-    if (isRed) {
-      return new Pose2d(FieldConstants.Red.DEPOT_X, FieldConstants.Red.DEPOT_Y, new Rotation2d());
-    } else {
-      return new Pose2d(FieldConstants.Blue.DEPOT_X, FieldConstants.Blue.DEPOT_Y, new Rotation2d());
-    }
-  }
-
-  private static Pose2d getOutpostTarget() {
-    boolean isRed = DriverStation.getAlliance().isPresent()
-        && DriverStation.getAlliance().get() == Alliance.Red;
-    if (isRed) {
-      return new Pose2d(FieldConstants.Red.OUTPOST_X, FieldConstants.Red.OUTPOST_Y, new Rotation2d());
-    } else {
-      return new Pose2d(FieldConstants.Blue.OUTPOST_X, FieldConstants.Blue.OUTPOST_Y, new Rotation2d());
-    }
-  }
 }
