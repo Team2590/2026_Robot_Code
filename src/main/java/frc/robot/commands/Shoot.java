@@ -18,6 +18,7 @@ public class Shoot extends Command {
     public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
       "Drive/maxVelocityScaler", 0.4);
     private double resetTime = 0.0;
+    private boolean retractedForTrench = false;
 
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
@@ -26,11 +27,27 @@ public class Shoot extends Command {
 
     @Override
     public void execute() {
+        if (RobotState.getHood().isTrenchAhead()) {
+            RobotState.getSpindexer().getIO().stop();
+            RobotState.getFeeder().getIO().stop();
+            RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
+            if (RobotState.getHood().getPositionDegrees() <= PhysicalConstants.HOOD_MIN + 1.0) {
+                Drive.setMaxVelocityScaler(1);
+                Drive.setLimitAcceleration(false);
+            }
+            resetTime = 0.0;
+            retractedForTrench = true;
+            return;
+        }
         if (RobotZone.getZone() == RobotZone.Zones.ALLIANCE){
             Drive.setLimitAcceleration(true);
             Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         }
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
+        if (retractedForTrench) {
+            retractedForTrench = false;
+            return;
+        }
         if (DriverStation.isAutonomous() && RobotState.getHood().atTarget() && RobotZone.getZone() == RobotZone.Zones.ALLIANCE) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
             RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);

@@ -18,7 +18,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 public class Hood extends SubsystemBase {
   private final HoodIO io;
   private HoodIOInputsAutoLogged inputs = new HoodIOInputsAutoLogged();
-  private static final double TRENCH_LOOKAHEAD_SECONDS = 0.25;
+  private static final double TRENCH_LOOKAHEAD_SECONDS = 0.5;
   private boolean trenchAhead = false;
 
   public Hood(HoodIO io) {
@@ -29,12 +29,12 @@ public class Hood extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Hood", inputs);
-    trenchAhead = isTrenchAhead();
+    trenchAhead = computeTrenchAhead();
     Logger.recordOutput("Hood/TrenchAhead", trenchAhead);
   }
 
 
-  private boolean isTrenchAhead() {
+  private boolean computeTrenchAhead() {
     Pose2d pose = Localization.getEstimatedPose();
     ChassisSpeeds fieldVelocity = ChassisSpeeds.fromRobotRelativeSpeeds(
         RobotState.getDrive().getChassisSpeeds(), pose.getRotation());
@@ -42,18 +42,19 @@ public class Hood extends SubsystemBase {
     Translation2d predicted = current.plus(new Translation2d(
         fieldVelocity.vxMetersPerSecond * TRENCH_LOOKAHEAD_SECONDS,
         fieldVelocity.vyMetersPerSecond * TRENCH_LOOKAHEAD_SECONDS));
-    for (double t = 0.0; t <= 1.0; t += 0.1) {
-      if (RobotZone.TRENCH_ZONE.contains(current.interpolate(predicted, t))) {
+    for (int i = 0; i <= 20; i++) {
+      if (RobotZone.TRENCH_ZONE.contains(current.interpolate(predicted, i / 20.0))) {
         return true;
       }
     }
     return false;
   }
 
+  public boolean isTrenchAhead() {
+    return trenchAhead;
+  }
+
   public void setPositionDegrees(double degrees) {
-    if (trenchAhead) {
-      degrees = PhysicalConstants.HOOD_MIN + 0.1;
-    }
     double limitDegrees = Math.max(PhysicalConstants.HOOD_MIN, Math.min(degrees, PhysicalConstants.HOOD_MAX));
     io.setPositionDegrees(limitDegrees);
   }
