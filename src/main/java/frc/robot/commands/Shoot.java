@@ -18,7 +18,6 @@ public class Shoot extends Command {
     public static LoggedTunableNumber maxVelocityScaler = new LoggedTunableNumber(
       "Drive/maxVelocityScaler", 0.4);
     private double resetTime = 0.0;
-    private boolean retractedForTrench = false;
 
     public Shoot() {
         addRequirements(RobotState.getSpindexer(), RobotState.getFeeder(), RobotState.getHood());
@@ -36,7 +35,6 @@ public class Shoot extends Command {
                 Drive.setLimitAcceleration(false);
             }
             resetTime = 0.0;
-            retractedForTrench = true;
             return;
         }
         if (RobotZone.getZone() == RobotZone.Zones.ALLIANCE){
@@ -44,10 +42,6 @@ public class Shoot extends Command {
             Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         }
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
-        if (retractedForTrench) {
-            retractedForTrench = false;
-            return;
-        }
         if (DriverStation.isAutonomous() && RobotState.getHood().atTarget() && RobotZone.getZone() == RobotZone.Zones.ALLIANCE) {
             RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
             RobotState.getFeeder().getIO().setVoltage(SubsystemConstants.FeederConstants.FEEDER_VOLTAGE);
