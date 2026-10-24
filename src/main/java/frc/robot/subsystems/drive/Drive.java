@@ -348,6 +348,14 @@ public class Drive extends SubsystemBase {
     return total;
   }
 
+  public double getTurnSupplyCurrentAmps() {
+    double total = 0.0;
+    for (Module module : modules) {
+      total += Math.abs(module.getTurnSupplyAmps());
+    }
+    return total;
+  }
+
   @AutoLogOutput(key = "AdaptiveLimits/DriveLimit")
   public double getAdaptiveDriveLimit() {
     return adaptiveDriveLimit;
@@ -370,8 +378,7 @@ public class Drive extends SubsystemBase {
 
     other += Math.abs(RobotController.getInputCurrent()) + 1.0;
 
-    double driveCurrent = getDriveSupplyCurrentAmps();
-    currentLimiter.update(other, driveCurrent);
+    currentLimiter.update(other, getDriveSupplyCurrentAmps(), getTurnSupplyCurrentAmps());
     adaptiveDriveLimit = currentLimiter.getDriveLimit();
     adaptiveTurnLimit = currentLimiter.getTurnLimit();
     for (Module module : modules) {
