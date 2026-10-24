@@ -386,6 +386,7 @@ public class RobotState extends SubsystemBase {
 
         shootWhileMoveOutputs = ShootWhileMove.updateOutputs();
         updateComponentPoses();
+        Logger.recordOutput("sim/componentPoses", componentPoses);
         // updateAim();
         // RobotZone.logZones();
         Logger.recordOutput("Odometry/Zone", RobotZone.getZone());

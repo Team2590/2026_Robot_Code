@@ -24,6 +24,15 @@ public class ShootOverride extends Command {
 
     @Override
     public void execute() {
+        if (RobotState.getHood().isTrenchAhead()) {
+            RobotState.getSpindexer().getIO().stop();
+            RobotState.getFeeder().getIO().stop();
+            RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
+            if (RobotState.getHood().getPositionDegrees() <= PhysicalConstants.HOOD_MIN + 1.0) {
+                Drive.setMaxVelocityScaler(1);
+            }
+            return;
+        }
         Drive.setMaxVelocityScaler(maxVelocityScaler.get());
         RobotState.getHood().setPositionDegrees(RobotState.getShootWhileMoveOutputs().hoodPositionDegrees);
         RobotState.getSpindexer().getIO().setVoltage(SubsystemConstants.SpindexerConstants.SPINDEXER_VOLTAGE);
