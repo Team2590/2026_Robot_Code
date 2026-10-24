@@ -30,4 +30,8 @@ public class Feeder extends SubsystemBase {
   public double getVoltage() {
     return inputs.appliedVoltage;
   }
+
+  public double getSupplyCurrentAmps() {
+    return inputs.supplyCurrentAmps;
+  }
 }

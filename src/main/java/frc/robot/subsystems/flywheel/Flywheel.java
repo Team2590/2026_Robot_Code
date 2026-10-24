@@ -33,4 +33,8 @@ public class Flywheel extends SubsystemBase {
   public FlywheelIO getIO() {
     return flywheelIO;
   }
+
+  public double getSupplyCurrentAmps() {
+    return inputs.supplyCurrentAmps + inputs.followerSupplyCurrentAmps;
+  }
 }

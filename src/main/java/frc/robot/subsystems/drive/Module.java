@@ -153,4 +153,16 @@ public class Module {
   public double getFFCharacterizationVelocity() {
     return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
   }
+
+  public double getDriveSupplyAmps() {
+    return inputs.driveSupplyAmps;
+  }
+
+  public double getTurnSupplyAmps() {
+    return inputs.turnSupplyAmps;
+  }
+
+  public void setSupplyLimits(double driveSupplyAmps, double turnSupplyAmps) {
+    io.setSupplyLimits(driveSupplyAmps, turnSupplyAmps);
+  }
 }

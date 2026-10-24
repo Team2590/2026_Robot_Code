@@ -19,6 +19,7 @@ import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
+import com.ctre.phoenix6.configs.CurrentLimitsConfigs;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.PositionTorqueCurrentFOC;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -286,5 +287,32 @@ public class ModuleIOTalonFX implements ModuleIO {
           case TorqueCurrentFOC -> positionTorqueCurrentRequest.withPosition(
               rotation.getRotations());
         });
+  }
+
+  private double appliedDriveSupplyLimit = 50.0;
+  private double appliedTurnSupplyLimit = 20.0;
+
+  @Override
+  public void setSupplyLimits(double driveSupplyAmps, double turnSupplyAmps) {
+    if (Math.abs(driveSupplyAmps - appliedDriveSupplyLimit) < 0.5
+        && Math.abs(turnSupplyAmps - appliedTurnSupplyLimit) < 0.5) {
+      return;
+    }
+    CurrentLimitsConfigs driveLimits =
+        new com.ctre.phoenix6.configs.CurrentLimitsConfigs()
+            .withSupplyCurrentLimit(driveSupplyAmps)
+            .withSupplyCurrentLimitEnable(true)
+            .withStatorCurrentLimit(120)
+            .withStatorCurrentLimitEnable(true);
+    CurrentLimitsConfigs turnLimits =
+        new com.ctre.phoenix6.configs.CurrentLimitsConfigs()
+            .withSupplyCurrentLimit(turnSupplyAmps)
+            .withSupplyCurrentLimitEnable(true)
+            .withStatorCurrentLimit(60)
+            .withStatorCurrentLimitEnable(true);
+    driveTalon.getConfigurator().apply(driveLimits, 0.05);
+    turnTalon.getConfigurator().apply(turnLimits, 0.05);
+    appliedDriveSupplyLimit = driveSupplyAmps;
+    appliedTurnSupplyLimit = turnSupplyAmps;
   }
 }

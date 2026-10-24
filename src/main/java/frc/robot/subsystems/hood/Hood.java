@@ -49,6 +49,10 @@ public class Hood extends SubsystemBase {
     return io;
   }
 
+  public double getSupplyCurrentAmps() {
+    return inputs.supplyCurrentAmps;
+  }
+
   public double getPositionDegrees() {
     return inputs.positionDegrees;
   }
