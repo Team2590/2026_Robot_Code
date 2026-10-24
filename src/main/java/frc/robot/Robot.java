@@ -11,8 +11,11 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGReader;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
+import edu.wpi.first.hal.AllianceStationID;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.simulation.DriverStationSim;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.Autos.NemesisAutoBuilder;
@@ -37,6 +40,15 @@ public class Robot extends LoggedRobot {
   private String lastDisabledAutoName;
   /** Refreshes auto start pose preview when alliance becomes available or changes. */
   private Optional<Alliance> lastDisabledAlliance = Optional.empty();
+  /** Headless sim: enable robot on first simulationPeriodic after start pose is applied. */
+  private boolean simHarnessEnablePending = false;
+  /** FPGA time when the headless harness enabled autonomous. */
+  private double simAutoEnabledAtSec = Double.NaN;
+  /** Disable has been requested; exit on the following cycle after commands cancel. */
+  private boolean simAutoDisablePending = false;
+
+  /** Field autonomous period. Headless sim ends when this elapses. */
+  private static final double SIM_AUTO_PERIOD_SEC = 15.0;
 
   /**
    * This function is run when the robot is first started up and should be used
@@ -164,10 +176,68 @@ public class Robot extends LoggedRobot {
   /** This function is called once when the robot is first started up. */
   @Override
   public void simulationInit() {
+    String simAuto = System.getProperty("sim.auto");
+    if (simAuto == null || simAuto.isBlank()) {
+      return;
+    }
+
+    NemesisAutoBuilder.forceSelection(simAuto.trim());
+
+    AllianceStationID station = AllianceStationID.Blue1;
+    String simAlliance = System.getProperty("sim.alliance");
+    if (simAlliance != null && simAlliance.equalsIgnoreCase("red")) {
+      station = AllianceStationID.Red1;
+    }
+
+    DriverStationSim.setDsAttached(true);
+    DriverStationSim.setFmsAttached(true);
+    DriverStationSim.setAllianceStationId(station);
+    DriverStationSim.setAutonomous(true);
+    DriverStationSim.setEnabled(false);
+    DriverStationSim.setEStop(false);
+    DriverStationSim.notifyNewData();
+
+    simHarnessEnablePending = true;
+    Logger.recordOutput("SimHarness/Armed", true);
+    Logger.recordOutput("SimHarness/AllianceStation", station.toString());
   }
 
   /** This function is called periodically whilst in simulation. */
   @Override
   public void simulationPeriodic() {
+    if (simHarnessEnablePending) {
+      simHarnessEnablePending = false;
+      simAutoEnabledAtSec = Timer.getFPGATimestamp();
+      DriverStationSim.setMatchTime(SIM_AUTO_PERIOD_SEC);
+      DriverStationSim.setEnabled(true);
+      DriverStationSim.notifyNewData();
+      Logger.recordOutput("SimHarness/Enabled", true);
+      System.out.println("[SimHarness] Autonomous enabled for " + SIM_AUTO_PERIOD_SEC + "s");
+      return;
+    }
+
+    if (Double.isNaN(simAutoEnabledAtSec)) {
+      return;
+    }
+
+    // One full disabled cycle has run, so the scheduler has cancelled the auto.
+    if (simAutoDisablePending) {
+      Logger.recordOutput("SimHarness/Exiting", true);
+      System.out.println("[SimHarness] Autonomous period ended; exiting");
+      Logger.end();
+      System.exit(0);
+    }
+
+    double elapsedSec = Timer.getFPGATimestamp() - simAutoEnabledAtSec;
+    double matchTimeSec = Math.max(0.0, SIM_AUTO_PERIOD_SEC - elapsedSec);
+    DriverStationSim.setMatchTime(matchTimeSec);
+    if (elapsedSec >= SIM_AUTO_PERIOD_SEC) {
+      DriverStationSim.setEnabled(false);
+      DriverStationSim.notifyNewData();
+      simAutoDisablePending = true;
+      Logger.recordOutput("SimHarness/AutoPeriodEnded", true);
+      return;
+    }
+    DriverStationSim.notifyNewData();
   }
 }

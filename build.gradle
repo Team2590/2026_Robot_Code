@@ -153,8 +153,23 @@ test {
 }
 
 // Simulation configuration (e.g. environment variables).
-wpi.sim.addGui().defaultEnabled = true
-wpi.sim.addDriverstation()
+def headlessSim = project.hasProperty('headless')
+if (!headlessSim) {
+    wpi.sim.addGui().defaultEnabled = true
+    wpi.sim.addDriverstation()
+}
+
+afterEvaluate {
+    // simulateJava delegates to simulateJavaRelease, which is the JVM that runs the robot.
+    tasks.withType(org.gradle.api.tasks.JavaExec).matching { it.name.startsWith('simulateJava') }.configureEach {
+        if (project.hasProperty('simAuto')) {
+            systemProperty 'sim.auto', project.property('simAuto')
+        }
+        if (project.hasProperty('simAlliance')) {
+            systemProperty 'sim.alliance', project.property('simAlliance')
+        }
+    }
+}
 
 // Setting up my Jar File. In this case, adding all libraries into the main jar ('fat jar')
 // in order to make them all available at runtime. Also adding the manifest so WPILib

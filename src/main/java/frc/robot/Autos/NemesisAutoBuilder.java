@@ -30,6 +30,9 @@ public class NemesisAutoBuilder {
 
     private static SendableChooser<Command> autoChooser;
 
+    /** When set (headless sim harness), overrides SmartDashboard auto selection. */
+    private static Optional<String> forcedAutoName = Optional.empty();
+
     private final String autoName;
 
     private final List<Command> commandSequence = new ArrayList<>();
@@ -51,7 +54,23 @@ public class NemesisAutoBuilder {
         Logger.recordOutput("Auto/System/Initialized", true);
     }
 
+    /**
+     * Forces autonomous selection by registered auto name (used by headless simulation).
+     */
+    public static void forceSelection(String autoName) {
+        forcedAutoName = Optional.of(autoName);
+        Logger.recordOutput("Auto/SimHarness/ForcedSelection", autoName);
+    }
+
     public static Command getSelectedAuto() {
+        if (forcedAutoName.isPresent()) {
+            Command forced = autoRegistry.get(forcedAutoName.get());
+            if (forced != null) {
+                return forced;
+            }
+            Logger.recordOutput("Auto/SimHarness/ForcedAutoMissing", forcedAutoName.get());
+            return Commands.none();
+        }
         if (autoChooser == null) {
             return Commands.none();
         }
@@ -72,6 +91,12 @@ public class NemesisAutoBuilder {
     }
 
     public static Optional<String> getSelectedAutoName() {
+        if (forcedAutoName.isPresent()) {
+            if (autoRegistry.containsKey(forcedAutoName.get())) {
+                return forcedAutoName;
+            }
+            return Optional.empty();
+        }
         if (autoChooser == null) {
             return Optional.empty();
         }
