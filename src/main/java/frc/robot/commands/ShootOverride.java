@@ -24,7 +24,7 @@ public class ShootOverride extends Command {
 
     @Override
     public void execute() {
-        if (RobotState.getHood().isTrenchAhead()) {
+        if (RobotState.getHood().isInTrenchZone()) {
             RobotState.getSpindexer().getIO().stop();
             RobotState.getFeeder().getIO().stop();
             RobotState.getHood().setPositionDegrees(PhysicalConstants.HOOD_MIN + 0.1);
